@@ -11,6 +11,7 @@ Run from project root:
     python tests/test_sandbox.py
 """
 import os
+import os
 import socket
 import subprocess
 import sys
@@ -81,6 +82,25 @@ def test_docker_run_flags_in_container_timeout():
          patch.object(sandbox.subprocess, "run", return_value=_proc(124)):
         assert sandbox.docker_run("x = 1", 10) == (124, "", "", True)
     print("PASS  docker: exit 124 from the in-container limit is reported as timed_out")
+
+
+def test_docker_program_is_readable_for_the_container_user():
+    modes = []
+
+    def fake_run(cmd, **kw):
+        d = Path(cmd[cmd.index("-v") + 1].removesuffix(":/work:ro"))
+        modes.extend([d.stat().st_mode & 0o005, (d / "t.py").stat().st_mode & 0o004])
+        return _proc(0)
+
+    old = os.umask(0o077)
+    try:
+        with patch.object(sandbox, "_docker", return_value="docker"), \
+             patch.object(sandbox.subprocess, "run", side_effect=fake_run):
+            sandbox.docker_run("x = 1", 10)
+    finally:
+        os.umask(old)
+    assert modes == [0o005, 0o004], f"folder and t.py must be open to other users, got {[oct(m) for m in modes]}"
+    print("PASS  docker: another user can read the program folder and t.py (only Linux and macOS can fail this)")
 
 
 def test_docker_run_outer_timeout_kills_container():
@@ -743,6 +763,7 @@ if __name__ == "__main__":
         test_check_fail_reports_last_stderr_line,
         test_check_timeout_string_unchanged,
         test_docker_run_flags_in_container_timeout,
+        test_docker_program_is_readable_for_the_container_user,
         test_docker_run_outer_timeout_kills_container,
         test_docker_failure_is_not_a_test_failure,
         test_docker_preflight_docker_missing,

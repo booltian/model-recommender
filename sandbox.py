@@ -110,6 +110,9 @@ def docker_run(program: str, timeout_s: int = 10) -> tuple[int, str, str, bool]:
     name = "mr_sbx_" + uuid.uuid4().hex[:12]
     with tempfile.TemporaryDirectory(prefix="mr_sbx_") as d:
         (Path(d) / "t.py").write_text(program, encoding="utf-8")
+        # mkdtemp folders are 0700: on native Linux the container's user could not read the program
+        os.chmod(Path(d) / "t.py", 0o644)
+        os.chmod(d, 0o755)
         cmd = build_command(docker, d, name, timeout_s)
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
