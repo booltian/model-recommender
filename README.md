@@ -21,7 +21,8 @@ BETTER: use hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS. It solves 14 of 22 tasks 
 
 - **Ollama**, running, with at least two chat models. `ollama list` shows what you have, `ollama pull qwen3.5:9b` gets
   one more (6.6 GB).
-- **Python 3.11 or newer** (used with 3.11 on Windows 11; other systems are not tested yet).
+- **Python 3.11 or newer** (used with 3.11 on Windows 11; tried on Ubuntu 24.04 in WSL without asking a model;
+  not tested on a Mac yet).
 - **This project**: download or clone it, and open a terminal in its folder.
 - **PyYAML**, the only package it needs:
 
@@ -29,12 +30,13 @@ BETTER: use hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS. It solves 14 of 22 tasks 
 python3 -m pip install pyyaml
 ```
 
-If Windows doesn't know `python3`, type `python` instead, here and below.
+If Windows doesn't know `python3`, type `python` instead, here and below. Ubuntu and Debian come without `pip`; use
+`sudo apt install python3-yaml` there.
 
 Tasks that ask for code need a sandbox, so that code from a model can't touch your files or the internet. Windows needs
 nothing extra. A Mac needs [Docker](https://www.docker.com), running. Linux has a built-in sandbox that needs systemd and
-does not work on Ubuntu 24.04 or later with its default settings; use Docker there. If something is missing, the command
-says so before any model is asked. Short-answer tasks need none of this.
+does not work on Ubuntu 24.04 or later with its default settings; use Docker there. In WSL it does work. If something is
+missing, the command says so before any model is asked. Short-answer tasks need none of this.
 
 ### 2. Write your tasks
 

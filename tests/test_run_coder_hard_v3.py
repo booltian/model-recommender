@@ -167,6 +167,9 @@ class BlockStart(unittest.TestCase):
         post.assert_not_called()
 
 
+needs_smoke_task = unittest.skipUnless(v3.SMOKE_TASK.exists(), f"needs {v3.SMOKE_TASK} (outside the repo)")
+
+
 class Smoke(unittest.TestCase):
     def _exit(self, argv):
         with patch.object(v3.runner, "_post") as post, patch.object(v3.store, "open_db") as open_db:
@@ -182,6 +185,7 @@ class Smoke(unittest.TestCase):
         self.assertIn("only for --smoke", self._exit(["--go", "--scratch-db", "x.db"]))
         self.assertIn("--resume", self._exit(["--go", "--smoke", "--resume", "r", "--scratch-db", "x.db"]))
 
+    @needs_smoke_task
     def test_smoke_task_is_outside_the_tier(self):
         t = v3.smoke_task()
         self.assertNotIn(v3.SMOKE_TASK.name, {x["id"] for x in ROLE["tasks"]})
@@ -414,6 +418,7 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(h.run(["--go"]), "1", "role guard (tasks_sha) exits 1")
         self.assertEqual(h.events, [])
 
+    @needs_smoke_task
     def test_smoke_pass_needs_exactly_4_rows_and_full_gpu_after_each_call(self):
         h = Harness()
         self.assertIsNone(h.run(["--go", "--smoke", "--scratch-db", str(h.tmp / "scratch.db")]))
@@ -423,6 +428,7 @@ class EndToEnd(unittest.TestCase):
         short = Harness(short_after_chat=True)
         self.assertEqual(short.run(["--go", "--smoke", "--scratch-db", str(short.tmp / "scratch.db")]), "1")
 
+    @needs_smoke_task
     def test_smoke_with_3_rows_exits_1(self):
         h = Harness()
         real = v3.store.save_run

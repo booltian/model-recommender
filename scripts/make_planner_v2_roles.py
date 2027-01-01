@@ -230,7 +230,7 @@ def make_roles(runner_commit: str, dry_run: bool = False) -> None:
             print(f"\n--- {path_str} ({len(content)} bytes) ---")
             print(content[:300] + ("..." if len(content) > 300 else ""))
         else:
-            p.write_text(content, encoding="utf-8-sig")
+            p.write_text(content, encoding="utf-8-sig", newline="\r\n")  # .gitattributes pins these files to CRLF
             print(f"Wrote {p}  ({len(content)} bytes)")
 
     if dry_run:
