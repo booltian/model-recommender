@@ -1,0 +1,81 @@
+recommend.py  --  Test GPU  (16380 MB total VRAM)
+All results measured on Test GPU 16380 MB. On a GPU with a different VRAM size, fit and picks are estimates.
+
+--------------------------------------------------------------------
+ROLE: CODER  |  status: FINAL  |  cost: vram_first
+runs: fx_coder
+note: fixture coder note
+
+  [NOTE] declared_pick 'bigModel' is in the tied group but cost rule (vram_first) picks 'smallModel'. Using cost-rule pick.
+  Pick: smallModel
+  Tie rule: n- <= 1  (round(0.06 x 10))
+  [CEILING] best model passes 10/10 (>= 90%): this tier cannot separate the models; it needs a harder tier before a pick is FINAL.
+
+  model                              k/n   rate  CI-95%             n-   tok/s  vram_mb     ctx  flags
+  bigModel                        10/10   1.000  [0.72, 1.00]    0    40.0     9000    8192   (tied)
+  smallModel                       9/10   0.900  [0.60, 0.98]    1    80.0     4000    8192   <- pick
+  partModel                        5/5    1.000  [0.57, 1.00]    ?    90.0     3000    8192  PARTIAL
+
+--------------------------------------------------------------------
+ROLE: CRITIC  |  status: FINAL  |  cost: tps_first
+runs: fx_critic
+
+  Pick: critA
+  Tie rule: n- <= 0  (round(0.06 x 4))
+
+  model                             TPR    TNR       J   n-   tok/s  vram_mb  flags
+  critA                           1.000  1.000   1.000    0    50.0     3500   <- pick
+  critB                           0.000  0.000  -1.000    4    50.0     3500  BELOW_FLOOR
+
+--------------------------------------------------------------------
+ROLE: FLOORFAIL  |  status: FINAL  |  cost: vram_first
+runs: fx_floor
+
+  NO PICK -- no model cleared the floor (0.9). Best: modelF at rate=0.500
+
+--------------------------------------------------------------------
+ROLE: MIXED  |  status: FINAL  |  cost: vram_first
+runs: fx_mix1, fx_mix2
+
+  ERROR: role 'mixed' mixes rows from different sandboxes ['docker:fixture', 'windows-appcontainer:fixture']; results from different sandboxes are not pooled (AGENTS.md rule 2). Register run_ids from one sandbox.
+
+--------------------------------------------------------------------
+ROLE: NOPICK  |  status: NO_PICK  |  cost: tps_first
+runs: fx_none
+
+  NO PICK -- no model cleared the floor. See notes.
+  Best candidate (informational only, NOT a pick): critA (think-on) J=1.000, informational
+
+--------------------------------------------------------------------
+ROLE: PLANNER  |  status: PROVISIONAL  |  cost: tps_first
+runs: fx_planner
+
+  Pick: modelP  [PROVISIONAL]  [DIRTY]  unvalidated (fixture)
+  Tie rule: n- <= 0  (round(0.06 x 5))
+
+  model                              k/n   rate  CI-95%             n-   tok/s  vram_mb     ctx  flags
+  modelP                           4/5    0.800  [0.38, 0.96]    0   120.0     4500    8192  DIRTY PROV <- pick
+
+--------------------------------------------------------------------
+COMBINATION FIT
+
+  Hardware:  Test GPU, 16380 MB
+  Headroom:  1500 MB  ->  14880 MB available
+  ESTIMATE: sums per-model nvidia-smi deltas from separate single-model loads.
+  Dual residency VALIDATED at num_ctx 8192 and 16384 (fit_check 82b0379, d28e47c).
+  32768 NOT validated: Ollama did not keep both models resident in two attempts (cause unexplained). Larger contexts raise VRAM.
+  Real combined load may differ (extra CUDA overhead, context-dependent VRAM).
+
+  Default combination (shared models counted once):
+    coder         smallModel  (4000 MB, num_ctx 8192)
+    critic        critA  (3500 MB, num_ctx 8192)
+    floorfail     NO PICK
+    mixed         NO PICK
+    nopick        NO PICK
+    planner       modelP  (4500 MB, num_ctx 8192)  unvalidated (fixture)
+
+  Unique-model VRAM total (excluding floorfail, mixed, nopick NO PICK): 12000 MB
+  Estimated fit without floorfail, mixed, nopick: fits
+  Note: gemma4:e4b measured ~6900 MB at num_ctx 131072 (default) vs ~4900 MB at 8192. Larger contexts raise VRAM substantially.
+  Run fit_check.py (with --go) to measure the two picks loaded together.
+

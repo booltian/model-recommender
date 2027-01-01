@@ -1,0 +1,89 @@
+items:
+- id: p01
+  file: tasks/formula_hard_v1/synthetic/p01.png
+  sha256: 8887883755a4ce4e
+  level: hard
+  fontset: cm
+  accepted:
+  - \frac{2x^3-5x^2+7x-11}{\sqrt{4x^2+9}}
+- id: p02
+  file: tasks/formula_hard_v1/synthetic/p02.png
+  sha256: 18a749fc15eea264
+  level: hard
+  fontset: stix
+  accepted:
+  - S_n=\sum_{k=1}^{n}\frac{(-1)^{k+1}}{k(k+2)}
+  - S_n=\sum^{n}_{k=1}\frac{(-1)^{k+1}}{k(k+2)}
+  - S_n=\sum\limits_{k=1}^{n}\frac{(-1)^{k+1}}{k(k+2)}
+  - S_n=\sum\limits^{n}_{k=1}\frac{(-1)^{k+1}}{k(k+2)}
+- id: p03
+  file: tasks/formula_hard_v1/synthetic/p03.png
+  sha256: 7765642fc69fb5de
+  level: hard
+  fontset: dejavusans
+  accepted:
+  - \int_{0}^{\pi}\frac{x\sin x}{3+\cos^2 x}\,dx
+  - \int^{\pi}_{0}\frac{x\sin x}{3+\cos^2 x}\,dx
+  - \int\limits_{0}^{\pi}\frac{x\sin x}{3+\cos^2 x}\,dx
+  - \int\limits^{\pi}_{0}\frac{x\sin x}{3+\cos^2 x}\,dx
+- id: p04
+  file: tasks/formula_hard_v1/synthetic/p04.png
+  sha256: a52cbf8be41f708a
+  level: hard
+  fontset: cm
+  accepted:
+  - \frac{\partial^2\psi}{\partial r^2}+\frac{2}{r}\frac{\partial\psi}{\partial r}=-k^2\psi
+- id: p05
+  file: tasks/formula_hard_v1/synthetic/p05.png
+  sha256: 948c0fd8b9ce8854
+  level: hard
+  fontset: stix
+  accepted:
+  - \sqrt[3]{\frac{p}{2}+\sqrt{\frac{p^2}{4}+\frac{q^3}{27}}}
+- id: p06
+  file: tasks/formula_hard_v1/synthetic/p06.png
+  sha256: 902115de4a9e422a
+  level: hard
+  fontset: cm
+  accepted:
+  - \frac{1}{\sqrt{2\pi}\tau}\int_{-\infty}^{w}e^{-\frac{(s-\nu)^2}{2\tau^2}}\,ds
+  - \frac{1}{\sqrt{2\pi}\tau}\int^{w}_{-\infty}e^{-\frac{(s-\nu)^2}{2\tau^2}}\,ds
+  - \frac{1}{\sqrt{2\pi}\tau}\int\limits_{-\infty}^{w}e^{-\frac{(s-\nu)^2}{2\tau^2}}\,ds
+  - \frac{1}{\sqrt{2\pi}\tau}\int\limits^{w}_{-\infty}e^{-\frac{(s-\nu)^2}{2\tau^2}}\,ds
+- id: p07
+  file: tasks/formula_hard_v1/synthetic/p07.png
+  sha256: 63f748f77852274d
+  level: hard
+  fontset: cm
+  accepted:
+  - \left(\frac{a_1+b_1}{c_1-d_1}\right)^{m+n}=\left(1+\frac{\zeta}{\eta}\right)^{2m}
+- id: p08
+  file: tasks/formula_hard_v1/synthetic/p08.png
+  sha256: b9bd42468fcd3587
+  level: hard
+  fontset: stix
+  accepted:
+  - \lim_{n\to \infty}\left(\frac{n^2+3n}{n^2-n+1}\right)^{2n}=e^8
+  - \lim_{n\rightarrow \infty}\left(\frac{n^2+3n}{n^2-n+1}\right)^{2n}=e^8
+  - \lim\limits_{n\to \infty}\left(\frac{n^2+3n}{n^2-n+1}\right)^{2n}=e^8
+  - \lim\limits_{n\rightarrow \infty}\left(\frac{n^2+3n}{n^2-n+1}\right)^{2n}=e^8
+- id: p09
+  file: tasks/formula_hard_v1/synthetic/p09.png
+  sha256: ba7a6114069d5f0f
+  level: hard
+  fontset: dejavusans
+  accepted:
+  - \prod_{j=2}^{N}\left(1-\frac{1}{j^2}\right)=\frac{N+1}{2N}
+  - \prod^{N}_{j=2}\left(1-\frac{1}{j^2}\right)=\frac{N+1}{2N}
+  - \prod\limits_{j=2}^{N}\left(1-\frac{1}{j^2}\right)=\frac{N+1}{2N}
+  - \prod\limits^{N}_{j=2}\left(1-\frac{1}{j^2}\right)=\frac{N+1}{2N}
+- id: p10
+  file: tasks/formula_hard_v1/synthetic/p10.png
+  sha256: 5f99142a1270d7af
+  level: hard
+  fontset: cm
+  accepted:
+  - \omega_{i,j}^{(t+1)}=\omega_{i,j}^{(t)}-\eta\frac{\partial L}{\partial\omega_{i,j}^{(t)}}
+  - \omega^{(t+1)}_{i,j}=\omega_{i,j}^{(t)}-\eta\frac{\partial L}{\partial\omega_{i,j}^{(t)}}
+  - \omega_{i,j}^{(t+1)}=\omega^{(t)}_{i,j}-\eta\frac{\partial L}{\partial\omega^{(t)}_{i,j}}
+  - \omega^{(t+1)}_{i,j}=\omega^{(t)}_{i,j}-\eta\frac{\partial L}{\partial\omega^{(t)}_{i,j}}

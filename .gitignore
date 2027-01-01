@@ -1,0 +1,46 @@
+__pycache__/
+.venv/
+runs/results.db
+runs/results.db-shm
+runs/results.db-wal
+runs/results.db-journal
+runs/results_backup_*.db
+# made from runs/scores.sql by recommend.py
+runs/scores.db
+runs/scores.tmp
+runs/*.log
+runs/pipeline/
+
+# ocr_v1: screenshots of other people's pages, set aside (not scored, not committed)
+tasks/ocr_v1/_set_aside/
+tasks/formula_later/
+runs/ocr_v1_contact_sheet.png
+
+# vqa_v1: incoming originals and set-aside screenshots (not scored, not committed)
+tasks/vqa_v1/_incoming/
+tasks/vqa_v1/_set_aside/
+
+# vqa_hard_v1: review sheets, incoming originals, set-aside screenshots (not committed)
+tasks/vqa_hard_v1/_review/
+tasks/vqa_hard_v1/_incoming/
+tasks/vqa_hard_v1/_set_aside/
+
+# Obsidian vault settings (the repo can be opened as a vault; settings stay local)
+.obsidian/
+
+# formula_v1: review sheets, incoming handwritten originals, set-aside images (not committed)
+tasks/formula_v1/_review/
+tasks/formula_v1/_incoming/
+tasks/formula_v1/_set_aside/
+
+# formula_hard_v1: review sheets and incoming handwritten originals (not committed)
+tasks/formula_hard_v1/_review/
+tasks/formula_hard_v1/_incoming/
+
+# role packs: incoming originals, review sheets and set-aside files (not scored, not committed)
+role_packs/*/_review/
+role_packs/*/_incoming/
+role_packs/*/_set_aside/
+
+# try_models.py: replies saved next to a tasks file
+*_results_2*.json

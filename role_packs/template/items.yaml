@@ -1,0 +1,29 @@
+# TODO: replace these examples with your items. Ids: g.. for generated items, r.. for real ones.
+#
+# question   what the model is asked; role.yaml's answer_instruction is added after it
+# accepted   the right answer, in the form check.py expects. Quote numbers for the ready-made checker: '8', not 8
+# good, bad  answers you wrote by hand that must pass and must fail. Make the bad ones near misses, not nonsense
+# file       optional PNG image inside this folder, with its sha256 (`role_pack.py check` prints it):
+#              file: role_packs/<id>/images/r01.png
+#              sha256: 0123456789abcdef
+items:
+- id: g01
+  question: "A clip runs from frame 101 to frame 148, both included. How many frames is it?"
+  accepted: ['48', forty-eight]
+  good: ['48', '**48**', Forty-eight.]
+  bad: ['47', 'It is 48 frames, or 47 if you leave one out.']
+- id: g02
+  question: "Which of these file names comes last in plain alphabetical order: shot_2, shot_10, shot_1?"
+  accepted: [shot_2]
+  good: [shot_2, '"shot_2"']
+  bad: [shot_10, 'shot_2, shot_10']
+- id: r01
+  question: "The log line is 'render 12/40 failed: out of memory (retry 2 of 3)'. How many retries are left?"
+  accepted: ['1', one]
+  good: ['1', One]
+  bad: ['2', '3']
+- id: r02
+  question: "In 'python3 tool.py --out report.md --db runs/x.db', which option names the database?"
+  accepted: [--db, db]
+  good: [--db, '`--db`']
+  bad: [--out, runs/x.db]

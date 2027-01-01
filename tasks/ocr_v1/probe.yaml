@@ -1,0 +1,32 @@
+items:
+- id: p01
+  file: tasks/ocr_v1/probe/p01.png
+  sha256: 6280319f38a09a95
+  kind: code
+  text: "def chunk(seq, size):\n    if size < 1:\n        raise ValueError(\"size must be positive\")\n    return [seq[i:i + size] for i in range(0, len(seq), size)]"
+- id: p02
+  file: tasks/ocr_v1/probe/p02.png
+  sha256: 672fc66585a8c40f
+  kind: ui
+  text: 'Export Options
+
+    Format: FBX 2020
+
+    Smoothing Groups: On
+
+    Tangents and Binormals: Off
+
+    [ Export ]   [ Cancel ]'
+- id: p03
+  file: tasks/ocr_v1/probe/p03.png
+  sha256: 3035947b42f6bddd
+  kind: grid
+  text: 'Bend      Bridge    Chamfer   Collapse  Connect   Crease
+
+    Detach    Extrude   Flatten   Inset     Knife     Loft
+
+    Mirror    Offset    Pivot     Quadify   Relax     Ripple
+
+    Shell     Skew      Smooth    Spin      Taper     Twist
+
+    Unwrap    Weld      Wrap      Zero      Array     Bevel'

@@ -1,0 +1,2168 @@
+﻿id: planner_v2
+name: Planner v2 (think-off)
+description: 'Software planning evaluation (plan_check_v2). Stage 1 of 2: think=false.
+  Roster: qwen3.5:9b, gemma4:e4b, granite4.1:8b, qwen2.5:7b, llama3.1:8b, mistral-nemo:12b,
+  deepseek-coder:6.7b.'
+requires:
+  capabilities:
+  - text
+  min_context: 8192
+  task_file: tasks/software_planning_tasks_v2_batch1-8.yaml
+  task_sha: "5c2bd6f152666e5e"
+  tasks_sha: "4e5af3979a25729f"
+  runner_commit: "0195628"
+runtime:
+  think: false
+  temperature: 0.4
+  timeout_s: 180
+  runs_per_task: 3
+scoring:
+  primary: pass_rate
+  floor: 0.5
+  tie_margin: 2
+  cost_rule: tps_first
+prompt_prefix: ''
+tasks:
+- id: plan2_oauth_refresh_token_rotation
+  prompt: 'Our mobile banking application backend handles 2 million daily active sessions
+    using JWT access tokens and long-lived opaque refresh tokens stored in Redis.
+    Security audit findings require implementing strict refresh token rotation with
+    reuse detection, meaning if an already-revoked token is presented, all active
+    sessions for that user must be instantly terminated. The engineering team has
+    10 business days to roll this out. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: legit_retry_race
+      must: true
+      terms:
+      - false positive*
+      - grace window
+      - grace period
+      - reuse window
+      - idempotent
+      - concurrent refresh*
+      - in flight
+      - network timeout*
+      - lost response*
+      - legitimate retr*
+      - benign retr*
+      - retried request*
+    - name: token_families
+      must: false
+      terms:
+      - token family
+      - family id
+      - families
+      - lineage
+      - revoke all
+      - session invalidation
+      - parent child
+    - name: atomic_rotation
+      must: false
+      terms:
+      - lua
+      - multi exec
+      - atomic*
+      - compare and set
+      - optimistic lock*
+      - watch
+      - transaction*
+    - name: client_handling
+      must: false
+      terms:
+      - interceptor*
+      - refresh queue
+      - single flight
+      - client retry
+      - sdk
+      - mobile client*
+      - forced logout
+    - name: telemetry
+      must: false
+      terms:
+      - metric*
+      - alert*
+      - audit log*
+      - dashboard*
+      - anomal*
+- id: plan2_k8s_drain_connection_pooling
+  prompt: 'During peak traffic hours, our Node.js checkout service experiences 5xx
+    error spikes precisely when Kubernetes performs rolling node replacements. Pod
+    termination signals (`SIGTERM`) arrive while active PostgreSQL database transactions
+    and persistent keep-alive TCP connections are still in flight. We must overhaul
+    our container lifecycle hooks and connection draining configuration across 120
+    production pods before Black Friday. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 6
+    max_items: 13
+    min_groups: 2
+    concept_groups:
+    - name: endpoint_deregistration_lag
+      must: true
+      terms:
+      - prestop
+      - pre stop
+      - sleep
+      - deregist*
+      - propagat*
+      - endpoint removal
+      - endpoint slice*
+      - drain delay
+      - delay shutdown*
+    - name: shutdown_handling
+      must: false
+      terms:
+      - sigterm
+      - signal handler
+      - graceful shutdown
+      - stop accepting
+      - in flight
+      - drain*
+    - name: db_pool
+      must: false
+      terms:
+      - pool
+      - pg pool
+      - connection pool*
+      - idle timeout
+      - query timeout
+    - name: probes_and_keepalive
+      must: false
+      terms:
+      - readiness
+      - liveness
+      - probe*
+      - keep alive
+      - keepalive*
+      - socket*
+      - header timeout*
+    - name: verification
+      must: false
+      terms:
+      - load test*
+      - staging
+      - rolling update
+      - 5xx
+      - dropped request*
+- id: plan2_elasticsearch_zero_downtime_mapping
+  prompt: 'Our enterprise search cluster indexes 500 million product catalog documents
+    in Elasticsearch 8.11, but a missing multi-field mapping prevents accurate multilingual
+    sorting. Modifying field types in-place requires a full reindex of a 300 GB index,
+    which typically takes 6 hours and disrupts catalog search queries for e-commerce
+    users. We need to implement an index aliasing and reindexing strategy that keeps
+    search functionality 100% operational throughout the background migration. Output
+    ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: changes_during_reindex
+      must: true
+      terms:
+      - change data capture
+      - cdc
+      - dual write*
+      - dual index*
+      - catch up
+      - replay*
+      - delta
+      - writes during
+      - updates during
+      - missed update*
+      - new writes
+      - live writes
+      - incremental sync
+    - name: aliasing
+      must: false
+      terms:
+      - alias*
+      - atomic swap
+      - write index
+      - is write index
+    - name: reindex_mechanics
+      must: false
+      terms:
+      - reindex*
+      - slice*
+      - bulk
+      - scroll
+    - name: mapping
+      must: false
+      terms:
+      - mapping*
+      - multi field*
+      - analyzer*
+      - collat*
+      - field type*
+    - name: validation
+      must: false
+      terms:
+      - doc* count*
+      - hit count
+      - compare*
+      - sort*
+      - relevance
+      - benchmark*
+- id: plan2_kafka_consumer_rebalance_storm
+  prompt: 'A fleet of 80 Go microservices consumes financial ledger events from a
+    high-throughput Apache Kafka topic containing 64 partitions. During standard software
+    deployments, stopping consumer instances triggers extended group rebalances that
+    halt transaction processing for up to 90 seconds, violating our real-time settlement
+    SLA. We must optimize our Kafka consumer group configuration and deployment sequence.
+    Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 11
+    min_groups: 2
+    concept_groups:
+    - name: two_phase_upgrade
+      must: true
+      terms:
+      - two phase
+      - two step
+      - two stage
+      - two deploy*
+      - two rolling
+      - second deploy*
+      - second rolling
+      - both assignors
+      - alongside
+      - then remove
+      - phase one
+      - phase 1
+      - phase two
+      - phase 2
+      - staged migration
+    - name: timeouts_and_membership
+      must: false
+      terms:
+      - session timeout*
+      - heartbeat*
+      - max poll
+      - poll interval
+      - static membership
+      - group instance
+    - name: rollout
+      must: false
+      terms:
+      - rolling
+      - staggered
+      - canary
+      - batch*
+      - max unavailable
+      - maxunavailable
+    - name: monitoring
+      must: false
+      terms:
+      - rebalance*
+      - lag
+      - metric*
+      - offset*
+    - name: assignor_choice
+      must: false
+      terms:
+      - cooperative
+      - sticky
+      - assignor*
+      - incremental
+    order_constraints:
+    - before:
+      - alongside
+      - both assignors
+      - phase one
+      - phase 1
+      - two phase
+      - two step
+      after:
+      - second deploy*
+      - second rolling
+      - then remove
+      - phase two
+      - phase 2
+      - remove the eager
+      - remove eager
+- id: plan2_stripe_webhook_idempotency_expiry
+  prompt: 'Our subscription billing service receives thousands of webhook events daily
+    from Stripe, but occasional network retries cause duplicate processing of `invoice.payment_succeeded`
+    events, resulting in double-crediting customer balances. We store processed webhook
+    event IDs in a Redis cache with a 24-hour TTL, which causes race conditions when
+    Stripe retries delayed events past the expiry window. We must redesign our webhook
+    ingestion pipeline to guarantee strict idempotency and permanent auditability
+    using PostgreSQL. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: insert_and_credit_atomicity
+      must: true
+      terms:
+      - same transaction
+      - single transaction
+      - one transaction
+      - within a transaction
+      - inside a transaction
+      - inside the transaction
+      - same db transaction
+      - one database transaction
+      - single database transaction
+      - same database transaction
+      - atomically with
+      - in one commit
+      - same commit
+      - crash between
+      - half applied
+      - partial update*
+    - name: signature_check
+      must: false
+      terms:
+      - signature
+      - hmac
+      - tolerance
+      - webhook secret
+    - name: dedupe_store
+      must: false
+      terms:
+      - unique constraint
+      - unique index
+      - primary key
+      - on conflict
+      - upsert
+      - ledger
+      - event id*
+    - name: failure_handling
+      must: false
+      terms:
+      - dead letter
+      - dlq
+      - backoff
+      - alert*
+    - name: concurrency_and_response
+      must: false
+      terms:
+      - serializable
+      - row lock*
+      - select for update
+      - advisory lock*
+      - isolation
+      - 2xx
+      - return 200
+      - acknowledge*
+- id: plan2_distributed_rate_limiter_lua
+  prompt: 'Our public API gateway handles 40,000 requests per minute across a distributed
+    cluster of Python FastAPI instances, protected by a Redis-backed sliding-window
+    rate limiter. Under high concurrency, race conditions in multi-command Redis transactions
+    cause token leak discrepancies and allow clients to bypass rate limits by 15%.
+    We need to refactor the rate-limiting subsystem into an atomic Redis Lua script.
+    Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 11
+    min_groups: 2
+    concept_groups:
+    - name: shared_ip_clients
+      must: true
+      terms:
+      - nat
+      - nat gateway
+      - shared ip*
+      - office*
+      - corporate network*
+      - behind a proxy
+      - api key*
+      - per user
+      - per tenant
+      - x forwarded for
+      - client identity
+      - client identif*
+    - name: lua_atomicity
+      must: false
+      terms:
+      - lua
+      - evalsha
+      - eval
+      - sliding window
+      - atomic*
+      - zremrangebyscore
+      - script*
+    - name: cluster_compat
+      must: false
+      terms:
+      - hash tag*
+      - cluster
+      - single shard
+      - slot*
+    - name: headers
+      must: false
+      terms:
+      - '429'
+      - retry after
+      - ratelimit
+      - rate limit header*
+      - x ratelimit
+    - name: concurrency_test
+      must: false
+      terms:
+      - load test*
+      - concurrent
+      - benchmark*
+      - race
+- id: plan2_terraform_s3_state_migration
+  prompt: 'Our platform infrastructure is defined in a monolithic Terraform state
+    file stored in an S3 bucket, managing 320 production resources across multiple
+    AWS accounts. We need to split this monolithic state into modular workspaces using
+    backend configuration migration without re-creating underlying cloud resources.
+    The migration must execute during a scheduled maintenance window with zero service
+    downtime. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: concurrent_apply_protection
+      must: true
+      terms:
+      - freeze
+      - pause*
+      - lock*
+      - concurrent
+      - dynamodb
+      - simultaneous
+      - coordinate* with
+      - no one run*
+      - nobody run*
+      - stop apply*
+      - halt apply*
+      - hold apply*
+    - name: state_moves
+      must: false
+      terms:
+      - state mv
+      - moved block*
+      - state rm
+      - import*
+      - remote state
+      - state pull
+      - state push
+    - name: backup
+      must: false
+      terms:
+      - backup
+      - back up
+      - versioning
+      - snapshot
+      - version history
+    - name: verification
+      must: false
+      terms:
+      - plan*
+      - no changes
+      - drift*
+      - zero diff
+      - empty plan
+    - name: backend_setup
+      must: false
+      terms:
+      - backend*
+      - workspace*
+      - init*
+      - migrate state
+    order_constraints:
+    - before:
+      - backup
+      - back up
+      - snapshot
+      - versioning
+      after:
+      - state mv
+      - moved block*
+      - state rm
+      - import*
+- id: plan2_tls_certificate_rotator_alb
+  prompt: 'Our public e-commerce web application terminates TLS traffic on an AWS
+    Application Load Balancer using a wildcard certificate that expires in 14 days.
+    We need to replace this certificate with a newly issued RSA 4096-bit certificate
+    managed through AWS Certificate Manager across our primary region. All client
+    connections must maintain secure cryptographic handshakes without triggering browser
+    security warnings or dropped sessions. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 11
+    min_groups: 2
+    concept_groups:
+    - name: pinned_clients_and_chain
+      must: true
+      terms:
+      - pin
+      - pins
+      - pinned
+      - pinning
+      - intermediate*
+      - issuing ca
+      - same ca
+      - legacy client*
+      - old app*
+      - old client*
+      - trust path
+      - chain of trust
+      - mobile app*
+      - older android
+      - older ios
+    - name: acm_import
+      must: false
+      terms:
+      - acm
+      - certificate manager
+      - import*
+      - dns validation
+      - email validation
+      - arn
+    - name: listener
+      must: false
+      terms:
+      - listener*
+      - alb
+      - port 443
+      - sni
+      - ssl policy
+      - tls policy
+      - bind*
+      - attach*
+    - name: verification
+      must: false
+      terms:
+      - openssl
+      - s client
+      - ssl labs
+      - handshake
+      - expiry
+      - test*
+    - name: rollout_safety
+      must: false
+      terms:
+      - canary
+      - staging
+      - rollback
+      - roll back
+      - keep the old
+      - old certificate
+    order_constraints:
+    - before:
+      - pin
+      - pinned
+      - pinning
+      - intermediate*
+      - issuing ca
+      after:
+      - listener*
+      - bind*
+      - attach*
+      - port 443
+- id: plan2_feature_flag_cleanup_debt
+  prompt: 'Our Go backend service contains 45 stale feature flags left over from last
+    quarter''s promotional campaigns, cluttering codebase evaluation logic and introducing
+    branch evaluation latency. We must safely remove these dead feature flags from
+    our codebase and configuration server while ensuring no active user workflows
+    are broken. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: live_value_and_fallback
+      must: true
+      terms:
+      - which value
+      - live value
+      - currently serving
+      - production value
+      - current value
+      - value in production
+      - flag is missing
+      - missing flag*
+      - flag is absent
+      - flag off
+      - flag disabled
+      - fallback*
+      - billing
+      - paying customer*
+      - revenue
+    - name: audit
+      must: false
+      terms:
+      - grep
+      - search*
+      - audit*
+      - inventory*
+      - reference*
+      - usage*
+    - name: refactor
+      must: false
+      terms:
+      - remove*
+      - delete*
+      - simplify*
+      - conditional*
+      - dead code
+      - cleanup
+      - clean up
+    - name: verify
+      must: false
+      terms:
+      - test*
+      - regression
+      - staging
+      - smoke
+      - canary
+    - name: config_retire
+      must: false
+      terms:
+      - config server
+      - dashboard
+      - launchdarkly
+      - flag service
+      - archive*
+- id: plan2_dns_zone_cdn_cutover
+  prompt: 'Our media streaming portal serves 15TB of video content daily and is migrating
+    from a legacy content delivery network to a modern edge provider. We need to perform
+    a DNS CNAME cutover of our primary domain (`media.example.com`) without causing
+    cache stampedes or DNS propagation blackouts for global viewers. Output ONLY a
+    JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: resolver_caching_ttl
+      must: true
+      terms:
+      - ttl
+      - time to live
+      - resolver cache*
+      - cached record*
+      - cached answer*
+      - stale record*
+      - old ttl
+      - negative cach*
+    - name: edge_preparation
+      must: false
+      terms:
+      - origin shield*
+      - cache warm*
+      - warm*
+      - prefetch*
+      - pre populate
+      - preload*
+    - name: traffic_shift
+      must: false
+      terms:
+      - weighted
+      - canary
+      - gradual*
+      - split
+      - percent*
+      - incremental
+    - name: monitoring
+      must: false
+      terms:
+      - monitor*
+      - synthetic
+      - resolver
+      - global
+      - dig
+      - nslookup
+      - per region
+      - by region
+      - several regions
+      - dashboard*
+    - name: rollback
+      must: false
+      terms:
+      - rollback
+      - roll back
+      - keep the old
+      - fallback
+      - revert*
+    order_constraints:
+    - before:
+      - ttl
+      - time to live
+      after:
+      - cname
+      - switch*
+- id: plan2_disaster_recovery_backup_drill
+  prompt: 'Our enterprise customer database is backed up nightly to an encrypted AWS
+    S3 vault, but our disaster recovery plan has never been tested under simulated
+    data corruption scenarios. We need to execute a complete backup restore drill
+    into an isolated staging environment and verify data integrity and point-in-time
+    recovery compliance. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: kms_cross_account_access
+      must: true
+      terms:
+      - kms
+      - key policy
+      - decrypt*
+      - cross account
+      - key grant*
+      - key access
+      - encryption key*
+      - iam role*
+    - name: restore
+      must: false
+      terms:
+      - restore*
+      - snapshot*
+      - point in time
+      - pitr
+      - recovery point
+      - backup
+    - name: integrity
+      must: false
+      terms:
+      - checksum*
+      - row count*
+      - schema*
+      - data parity
+      - integrity
+      - hash*
+      - compare*
+    - name: timing
+      must: false
+      terms:
+      - rto
+      - rpo
+      - recovery time
+      - duration
+      - timer
+      - measure*
+    - name: isolation
+      must: false
+      terms:
+      - isolated
+      - staging
+      - separate account
+      - sandbox
+      - vpc
+    order_constraints:
+    - before:
+      - kms
+      - key policy
+      - decrypt*
+      after:
+      - restore*
+      - spin up
+- id: plan2_sso_saml_provider_migration
+  prompt: 'Our enterprise B2B SaaS portal authenticates 5,000 corporate users via
+    an aging SAML 2.0 identity provider that is being decommissioned. We must migrate
+    our authentication backend to a new SSO provider without interrupting active corporate
+    user sessions or invalidating existing user role mappings. Output ONLY a JSON
+    object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one
+    sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: identifier_matching
+      must: true
+      terms:
+      - nameid
+      - name id
+      - duplicate account*
+      - duplicate user*
+      - account link*
+      - link* existing
+      - match* existing
+      - existing account*
+      - unique identifier
+      - immutable id*
+      - persistent id*
+      - subject id*
+    - name: metadata
+      must: false
+      terms:
+      - metadata
+      - certificate*
+      - entity id
+      - acs
+      - signing
+      - fingerprint
+    - name: testing
+      must: false
+      terms:
+      - parallel
+      - test tenant
+      - staging
+      - pilot*
+      - canary
+      - assertion*
+    - name: roles
+      must: false
+      terms:
+      - role*
+      - group*
+      - rbac
+      - claim*
+      - permission*
+    - name: cutover
+      must: false
+      terms:
+      - cutover
+      - go live
+      - rollback
+      - fallback idp
+      - dual idp
+      - both idps
+      - session*
+    order_constraints:
+    - before:
+      - nameid
+      - name id
+      after:
+      - cutover
+      - go live
+      - production
+- id: plan2_dmarc_reject_rollout
+  prompt: 'Phishing emails that forge our company domain have started reaching customers,
+    and security wants our DMARC policy moved from none to reject within 60 days.
+    Our application servers send transactional email, and DNS for the domain is managed
+    in Route 53. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: unknown_legitimate_senders
+      must: true
+      terms:
+      - aggregate report*
+      - dmarc report*
+      - forgotten sender*
+      - unknown sender*
+      - third party sender*
+      - legitimate sender*
+      - every sender
+      - all senders
+      - sender inventory
+      - sender list
+      - report only
+      - monitor mode
+    - name: authentication
+      must: false
+      terms:
+      - spf
+      - dkim
+      - alignment
+      - aligned
+      - selector*
+      - include*
+    - name: staged_policy
+      must: false
+      terms:
+      - quarantine
+      - pct
+      - percent*
+      - gradual*
+      - staged
+      - ramp*
+      - phased
+    - name: monitoring
+      must: false
+      terms:
+      - monitor*
+      - dashboard*
+      - alert*
+    - name: dns_operations
+      must: false
+      terms:
+      - route 53
+      - dns record*
+      - ttl
+      - txt record*
+    order_constraints:
+    - before:
+      - rua
+      - aggregate report*
+      - dmarc report*
+      - sender list
+      - sender inventory
+      after:
+      - reject
+- id: plan2_recurring_appointments_timezones
+  prompt: 'We are adding recurring weekly appointments to a clinic-booking app used
+    by clinics in 14 countries. Today every appointment is a single timestamp stored
+    in UTC, and the stack is Rails 7 with a React front end. Patients receive SMS
+    reminders the day before each appointment. The feature must ship in eight weeks.
+    Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: clock_changes_and_zones
+      must: true
+      terms:
+      - wall clock
+      - iana
+      - zone id*
+      - tz database
+      - tzdata
+      - time zone database
+      - dst
+      - daylight saving
+      - clock change*
+    - name: recurrence_model
+      must: false
+      terms:
+      - rrule*
+      - recurrence rule*
+      - occurrence*
+      - exception*
+      - series
+      - icalendar
+      - ics
+    - name: reminders
+      must: false
+      terms:
+      - reminder*
+      - sms
+      - job*
+      - scheduler*
+      - notification*
+    - name: testing
+      must: false
+      terms:
+      - test*
+      - property based
+      - fixtures
+      - golden
+    - name: rollout
+      must: false
+      terms:
+      - backfill*
+      - migrate*
+      - existing appointment*
+      - feature flag*
+      - rollout
+      - pilot*
+- id: plan2_log_volume_reduction
+  prompt: 'Our logging platform bill has reached 90,000 dollars a month, driven mostly
+    by 40 services that write verbose application logs. Finance wants the bill cut
+    by 70 percent within two months. The services are written in Go, Java and Python
+    and ship logs through a common agent to a managed log service. Output ONLY a JSON
+    object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one
+    sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: audit_and_security_logs
+      must: true
+      terms:
+      - audit log*
+      - compliance
+      - retention requirement*
+      - legal hold
+      - security log*
+      - never sample
+      - exempt*
+      - always keep
+      - regulatory
+      - regulator*
+    - name: volume_reduction
+      must: false
+      terms:
+      - sampl*
+      - log level*
+      - debug
+      - verbose
+      - dedup*
+      - drop*
+      - filter*
+      - truncat*
+    - name: tiering
+      must: false
+      terms:
+      - tier*
+      - cold storage
+      - archive*
+      - s3
+      - retention
+      - cheaper
+    - name: measurement
+      must: false
+      terms:
+      - top talkers
+      - volume by service
+      - cost per service
+      - bytes
+      - dashboard*
+      - measure*
+      - rank*
+    - name: rollout
+      must: false
+      terms:
+      - service by service
+      - pilot*
+      - canary
+      - gradual*
+      - one service
+- id: plan2_pricing_tier_migration
+  prompt: 'We are launching new pricing tiers for our project-management SaaS in six
+    weeks and retiring four old plans. About 20,000 paying accounts are on those old
+    plans, billed through an internal usage-based billing service and Stripe invoices.
+    Product wants everyone moved onto the new tiers by the end of the quarter to simplify
+    support. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: committed_price_customers
+      must: true
+      terms:
+      - grandfather*
+      - legacy plan*
+      - contract term*
+      - price lock*
+      - notice period*
+      - annual contract*
+      - locked in
+      - price guarantee*
+      - contractual
+      - committed price*
+    - name: plan_mapping
+      must: false
+      terms:
+      - mapping
+      - closest tier
+      - tier mapping
+      - plan mapping
+      - equivalent
+    - name: communication
+      must: false
+      terms:
+      - email*
+      - notice*
+      - announce*
+      - in app
+      - support team
+      - faq*
+      - customer success
+    - name: billing_mechanics
+      must: false
+      terms:
+      - proration*
+      - invoice*
+      - billing service
+      - stripe
+      - usage
+      - credit*
+      - refund*
+    - name: phased_rollout
+      must: false
+      terms:
+      - cohort*
+      - pilot
+      - wave*
+      - gradual*
+      - opt in
+      - self serve
+      - feature flag*
+      - batch*
+      - phased
+    order_constraints:
+    - before:
+      - grandfather*
+      - contract term*
+      - locked in
+      - price lock*
+      after:
+      - wave*
+      - cohort*
+      - batch*
+      - phased
+- id: plan2_recommendation_model_swap
+  prompt: 'Our e-commerce site''s product recommendations come from a gradient-boosted
+    model that is retrained weekly, and a data science team has built a neural replacement
+    that scores 6 percent better on offline ranking metrics. Recommendations drive
+    roughly 18 percent of revenue across web and mobile. The replacement must be live
+    within a month. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: training_serving_skew
+      must: true
+      terms:
+      - skew
+      - feature parity
+      - same feature code
+      - shared feature code
+      - feature store
+      - offline online gap
+      - offline online mismatch
+      - feature drift
+      - serving features
+      - logged features
+      - point in time
+    - name: online_experiment
+      must: false
+      terms:
+      - a/b test*
+      - ab test*
+      - experiment*
+      - holdout*
+      - guardrail*
+      - canary
+      - shadow*
+      - interleav*
+    - name: business_metrics
+      must: false
+      terms:
+      - conversion*
+      - click through
+      - revenue
+      - ctr
+      - coverage
+      - diversity
+    - name: serving_readiness
+      must: false
+      terms:
+      - latency
+      - throughput
+      - gpu
+      - batch*
+      - fallback
+      - cache*
+      - timeout*
+    - name: rollback
+      must: false
+      terms:
+      - rollback
+      - roll back
+      - revert*
+      - kill switch
+      - previous model
+    order_constraints:
+    - before:
+      - skew
+      - feature parity
+      - same feature code
+      - shared feature code
+      after:
+      - shadow*
+      - canary
+      - a/b test*
+      - ramp*
+- id: plan2_cold_data_archival
+  prompt: 'Our B2B invoicing SaaS keeps seven years of invoices and audit events in
+    its primary relational database, which has reached 6 TB and makes nightly backups
+    take 9 hours. We want to move everything older than 18 months to cheaper storage
+    and shrink the database. The application is a Java Spring service with a React
+    admin console. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: archived_data_still_needed
+      must: true
+      terms:
+      - retrieval path
+      - restore path
+      - read path
+      - rehydrat*
+      - still referenced
+      - still read*
+      - orphan*
+      - dangling
+      - dependent quer*
+      - access pattern*
+      - legal request*
+      - support tool*
+    - name: archive_mechanics
+      must: false
+      terms:
+      - parquet
+      - s3
+      - glacier
+      - export*
+      - partition*
+      - cold storage
+      - object storage
+      - lifecycle
+    - name: safety
+      must: false
+      terms:
+      - verify*
+      - checksum*
+      - row count*
+      - dry run
+      - backup
+      - reversible
+      - soft delete
+    - name: deletion
+      must: false
+      terms:
+      - delete*
+      - batch*
+      - throttl*
+      - vacuum
+      - optimize table
+      - reclaim*
+    - name: policy
+      must: false
+      terms:
+      - retention
+      - policy
+      - encrypt*
+      - compliance
+    order_constraints:
+    - before:
+      - access pattern*
+      - still read*
+      - still referenced
+      after:
+      - delete*
+      - prune*
+      - remove*
+- id: plan2_websocket_chat_cluster_migration
+  prompt: 'Our team-messaging product keeps about 600,000 concurrent WebSocket connections
+    on a fleet of 40 Node.js servers behind a TCP load balancer. We need to move the
+    whole fleet to a new Kubernetes cluster with different instance types over the
+    next three weeks, without a visible outage for users. Messages are persisted in
+    a document store and fanned out through a pub/sub layer. Output ONLY a JSON object
+    {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"}
+    ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 6
+    max_items: 13
+    min_groups: 2
+    concept_groups:
+    - name: reconnect_surge_and_gaps
+      must: true
+      terms:
+      - jitter*
+      - reconnect storm*
+      - reconnection storm*
+      - connection storm*
+      - resume token*
+      - last seen
+      - last received
+      - last message
+      - since the last
+      - missed message*
+      - message gap*
+      - sequence number*
+      - resume from
+      - backoff
+      - random delay*
+      - randomised delay*
+      - randomized delay*
+    - name: traffic_shift
+      must: false
+      terms:
+      - weighted
+      - gradual*
+      - percent*
+      - canary
+      - shift*
+      - blue green
+      - dns
+    - name: draining
+      must: false
+      terms:
+      - drain*
+      - graceful
+      - connection draining
+      - close frame*
+      - '1001'
+      - terminationgrace*
+    - name: capacity
+      must: false
+      terms:
+      - capacity
+      - headroom
+      - autoscal*
+      - load test*
+      - connection limit*
+      - file descriptor*
+    - name: monitoring
+      must: false
+      terms:
+      - metric*
+      - dashboard*
+      - alert*
+      - connection count*
+      - error rate*
+      - latency
+    order_constraints:
+    - before:
+      - jitter*
+      - resume token*
+      - last seen
+      - resume from
+      after:
+      - shift*
+      - drain*
+      - shut* down
+- id: plan2_unique_email_constraint
+  prompt: 'Our Django-based marketplace has 3.5 million user accounts, and product
+    wants the database to enforce one account per email address. The change must go
+    out without downtime or taking the users table offline for long. Output ONLY a
+    JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: existing_duplicates_and_case
+      must: true
+      terms:
+      - case insensitiv*
+      - case variant*
+      - normaliz*
+      - normalis*
+      - lowercase
+      - collation
+      - merge polic*
+      - conflicting row*
+    - name: index_creation
+      must: false
+      terms:
+      - unique index
+      - unique constraint
+      - create index
+      - concurrent*
+      - online ddl
+      - algorithm
+    - name: app_validation
+      must: false
+      terms:
+      - validation
+      - signup
+      - registration
+      - error message*
+      - form
+    - name: safety
+      must: false
+      terms:
+      - backup
+      - rollback
+      - dry run
+      - staging
+      - verify*
+    - name: people_process
+      must: false
+      terms:
+      - support team
+      - notify*
+      - contact users
+      - communication
+    order_constraints:
+    - before:
+      - duplicate*
+      - case insensitiv*
+      - normaliz*
+      - normalis*
+      after:
+      - unique index
+      - unique constraint
+- id: plan2_user_uploads_to_object_storage
+  prompt: 'Our Django document-sharing app currently saves user uploads to a single
+    server''s disk, which holds 3 TB and is the last stateful machine in the fleet.
+    We plan to move uploads to Amazon S3 using presigned URLs so browsers upload directly,
+    and to retire the disk server within two months. Users upload PDFs, spreadsheets
+    and images up to a few hundred megabytes. Output ONLY a JSON object {"steps":
+    [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ...
+    ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: upload_validation_and_scanning
+      must: true
+      terms:
+      - content length range
+      - size limit*
+      - mime
+      - malware
+      - virus*
+      - antivirus
+      - presigned post
+      - policy condition*
+      - upload policy
+      - scan*
+      - quarantine*
+      - untrusted file*
+    - name: migration
+      must: false
+      terms:
+      - backfill*
+      - copy
+      - sync
+      - migrate*
+      - batch*
+      - cutover
+      - rclone
+      - checksum*
+    - name: access_control
+      must: false
+      terms:
+      - iam
+      - bucket policy
+      - cors
+      - encryption
+      - kms
+      - private
+      - block public
+    - name: serving
+      must: false
+      terms:
+      - cloudfront
+      - signed url*
+      - download*
+      - cdn
+      - expiry
+      - expire*
+    - name: cleanup
+      must: false
+      terms:
+      - rollback
+      - retire*
+      - decommission*
+      - keep the old
+      - verify*
+      - feature flag*
+- id: plan2_read_replica_rollout
+  prompt: 'The primary MySQL database behind our Rails booking app runs at 80 percent
+    CPU at peak, and almost 90 percent of its queries are reads. We will add three
+    read replicas on Amazon Aurora and route read traffic to them to avoid a larger
+    primary instance. The change should be live before the holiday season in six weeks.
+    Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: read_your_writes
+      must: true
+      terms:
+      - read your writes
+      - read after write
+      - own writes
+      - just wrote
+      - just written
+      - just made
+      - just saved
+      - recent write*
+      - after any write
+      - after a write
+      - after writes
+      - stale read*
+      - stale data
+      - out of date
+      - sticky
+      - lag aware
+    - name: routing
+      must: false
+      terms:
+      - proxysql
+      - rds proxy
+      - reader endpoint*
+      - read write split*
+      - middleware
+      - rails
+      - replica routing
+      - multiple database*
+      - role switching
+    - name: capacity
+      must: false
+      terms:
+      - capacity
+      - cpu
+      - load test*
+      - autoscal*
+    - name: failover
+      must: false
+      terms:
+      - failover
+      - fallback
+      - health check*
+      - remove replica*
+      - promotion
+    - name: monitoring
+      must: false
+      terms:
+      - metric*
+      - dashboard*
+      - alert*
+      - lag
+- id: plan2_cron_to_scheduler_migration
+  prompt: 'Forty cron jobs run on a single legacy VM at our logistics company, including
+    nightly invoice generation, carrier label purchases and customer notification
+    emails. We are moving them to Kubernetes CronJobs so the VM can be retired and
+    jobs get monitoring and retries. The VM has no redundancy today, and the migration
+    is due in five weeks. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: overlapping_and_duplicate_runs
+      must: true
+      terms:
+      - concurrency policy
+      - concurrencypolicy
+      - double run*
+      - duplicate run*
+      - run twice
+      - single instance
+      - leader election
+      - distributed lock*
+      - overlapping run*
+      - overlapping job*
+      - idempoten*
+      - forbid
+      - missed run*
+    - name: inventory
+      must: false
+      terms:
+      - inventory*
+      - catalog*
+      - dependenc*
+      - environment variables
+      - secrets
+      - document*
+    - name: scheduling
+      must: false
+      terms:
+      - cronjob*
+      - startingdeadline*
+      - starting deadline
+      - timezone*
+      - time zone
+    - name: observability
+      must: false
+      terms:
+      - alert*
+      - metric*
+      - dashboard*
+      - heartbeat*
+      - dead man
+    - name: rollout
+      must: false
+      terms:
+      - parallel run*
+      - dry run
+      - shadow
+      - cutover
+      - retire*
+      - batch*
+      - decommission*
+    order_constraints:
+    - before:
+      - run twice
+      - idempoten*
+      - concurrency policy
+      - concurrencypolicy
+      - overlapping run*
+      after:
+      - retire*
+      - decommission*
+      - shut* down
+      - disabl*
+- id: plan2_mfa_enforcement_rollout
+  prompt: 'Our company of 450 employees uses an identity provider for single sign-on
+    to about 60 SaaS applications, and the insurer now requires multi-factor authentication
+    for every account within 45 days. Today MFA is optional and about 30 percent of
+    staff have enabled it. IT has two administrators and a part-time helpdesk. Output
+    ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: lockout_and_non_human_accounts
+      must: true
+      terms:
+      - break glass
+      - emergency access
+      - recovery code*
+      - backup code*
+      - lockout*
+      - locked out
+      - service account*
+      - non human
+      - lost device*
+      - device loss
+      - recovery process
+    - name: rollout
+      must: false
+      terms:
+      - pilot*
+      - wave*
+      - phase*
+      - gradual*
+      - department*
+      - deadline*
+      - grace period
+    - name: methods
+      must: false
+      terms:
+      - authenticator
+      - totp
+      - webauthn
+      - fido
+      - hardware key*
+      - sms
+      - push
+      - passkey*
+      - security key*
+    - name: communication
+      must: false
+      terms:
+      - announce*
+      - email
+      - training
+      - guide*
+      - faq*
+      - helpdesk
+    - name: tracking
+      must: false
+      terms:
+      - report*
+      - dashboard*
+      - enrol*
+      - enroll*
+      - track*
+    order_constraints:
+    - before:
+      - break glass
+      - recovery code*
+      - recovery process
+      - emergency access
+      after:
+      - enforce*
+      - switch* on
+      - turn on
+- id: plan2_leaked_secret_in_git
+  prompt: 'A developer at our six-person startup accidentally committed a production
+    cloud access key and a database URL with its password in a config file to our
+    private GitHub repository nine days ago, and noticed it today. Fourteen people
+    have cloned the repository, and every push to the main branch deploys automatically.
+    We want this cleaned up by the end of the day. Output ONLY a JSON object {"steps":
+    [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ...
+    ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: revoke_and_check_misuse
+      must: true
+      terms:
+      - compromised
+      - deactivate*
+      - disable the key
+      - delete the key
+      - audit log*
+      - cloudtrail
+      - access log*
+      - unauthorized
+      - unauthorised
+      - misuse
+      - suspicious
+    - name: history_cleanup
+      must: false
+      terms:
+      - filter repo
+      - bfg
+      - rewrite history
+      - rewriting history
+      - force push*
+      - scrub*
+      - purge*
+    - name: replacement
+      must: false
+      terms:
+      - new credential*
+      - fresh credential*
+      - new key*
+      - secrets manager
+      - redeploy*
+      - environment variable*
+    - name: prevention
+      must: false
+      terms:
+      - secret scanning
+      - push protection
+      - pre commit
+      - gitleaks
+      - gitignore
+      - trufflehog
+    - name: coordination
+      must: false
+      terms:
+      - contributor*
+      - reclone
+      - re clone
+      - fresh clone
+      - everyone
+      - team
+    order_constraints:
+    - before:
+      - revoke*
+      - compromised
+      - deactivate*
+      after:
+      - filter repo
+      - bfg
+      - force push*
+      - rewrite history
+      - scrub*
+- id: plan2_spot_instance_batch_jobs
+  prompt: 'Our data team runs about 200 nightly video-transcoding and report-generation
+    jobs on a fleet of on-demand EC2 instances that costs roughly $38,000 a month.
+    Finance wants the bill cut by half this quarter, and the team intends to move
+    these jobs to spot instances. Jobs run from 20 minutes to 6 hours and are launched
+    by a Jenkins scheduler. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: interruption_handling
+      must: true
+      terms:
+      - checkpoint*
+      - interruption*
+      - interrupted
+      - reclaim*
+      - two minute*
+      - termination notice*
+      - preempt*
+      - resume*
+      - resumable
+      - restart*
+      - mid run
+      - partial output*
+      - fall back*
+    - name: capacity_mix
+      must: false
+      terms:
+      - diversif*
+      - instance type*
+      - capacity pool*
+      - mixed instance*
+      - allocation strategy
+      - price capacity
+      - savings plan*
+      - reserved
+    - name: job_triage
+      must: false
+      terms:
+      - classify*
+      - job length*
+      - short job*
+      - long job*
+      - runtime
+      - categori*
+      - benchmark*
+      - group the
+    - name: queueing
+      must: false
+      terms:
+      - queue*
+      - retry*
+      - retries
+      - requeue*
+      - scheduler
+    - name: cost_and_monitoring
+      must: false
+      terms:
+      - tag*
+      - savings
+      - budget*
+      - metric*
+      - alert*
+      - dashboard*
+      - cost explorer
+- id: plan2_on_the_fly_image_resizing
+  prompt: 'Our online furniture store serves 400,000 product photos, and the site
+    loads about 12 pre-generated sizes of each image from a nightly job that takes
+    six hours. The design team now wants arbitrary widths and modern formats such
+    as WebP and AVIF, so we plan to replace the nightly job with an image-resizing
+    service that creates variants on the fly behind our CDN. Output ONLY a JSON object
+    {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"}
+    ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: variant_abuse_protection
+      must: true
+      terms:
+      - allow list*
+      - allowlist*
+      - whitelist*
+      - signed url*
+      - signed param*
+      - hmac
+      - signature*
+      - cache key*
+      - unbounded
+      - abus*
+      - denial of service
+      - max width*
+      - maximum width*
+      - permitted width*
+      - fixed set of
+    - name: caching
+      must: false
+      terms:
+      - cdn cache
+      - cache hit*
+      - cache header*
+      - cache control
+      - origin shield
+      - ttl*
+      - purge*
+    - name: format_support
+      must: false
+      terms:
+      - avif
+      - accept header*
+      - content negotiation
+      - vary
+    - name: capacity
+      must: false
+      terms:
+      - load test*
+      - autoscal*
+      - capacity
+      - memory limit*
+      - memory cap*
+      - resource cap*
+      - timeout*
+      - concurren*
+    - name: migration
+      must: false
+      terms:
+      - cutover
+      - gradual*
+      - canary
+      - retire*
+      - decommission*
+      - keep the nightly
+      - page by page
+      - feature flag*
+      - behind a flag
+    order_constraints:
+    - before:
+      - allow list*
+      - allowlist*
+      - signed url*
+      - hmac
+      - signature*
+      - fixed set of
+      after:
+      - switch*
+      - retire*
+      - roll out
+      - rolling out
+- id: plan2_email_platform_migration
+  prompt: 'Our subscription-box company sends marketing newsletters and promotions
+    to 900,000 contacts through a legacy email platform whose contract ends in eight
+    weeks. Marketing has chosen a new email service provider and wants campaigns to
+    continue without a pause in the weekly send schedule. The new platform has its
+    own import tool for contact lists. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: suppression_data
+      must: true
+      terms:
+      - suppression*
+      - opt out*
+      - opted out
+      - do not email
+      - do not contact
+      - complaint*
+      - bounce list*
+      - hard bounce*
+      - consent
+    - name: authentication
+      must: false
+      terms:
+      - dkim
+      - spf
+      - dmarc
+      - domain authentication
+      - sending domain
+    - name: reputation
+      must: false
+      terms:
+      - warm up
+      - warmup
+      - ip warm*
+      - reputation
+      - dedicated ip
+      - engaged
+    - name: templates_and_data
+      must: false
+      terms:
+      - template*
+      - merge tag*
+      - personali*
+      - segment*
+      - field mapping
+      - custom field*
+    - name: cutover
+      must: false
+      terms:
+      - parallel*
+      - pilot*
+      - cutover
+      - cut over
+      - overlap*
+      - freeze
+      - test send*
+      - seed list*
+      - side by side
+    order_constraints:
+    - before:
+      - suppression*
+      - unsubscrib*
+      - opt out*
+      - opted out
+      after:
+      - warm up
+      - warmup
+      - ramp*
+      - cut over
+      - cutover
+      - first campaign*
+- id: plan2_active_user_metric_redefinition
+  prompt: 'Our B2B analytics product defines ''weekly active user'' as anyone who
+    logs in during a seven-day period, and that number appears in the board deck,
+    in sales dashboards, in three customer-facing reports and in the executive bonus
+    plan. Product wants to count only users who perform a meaningful action, such
+    as creating or sharing a report, and the data team must roll out the new definition
+    in the warehouse and BI tools by quarter end. Output ONLY a JSON object {"steps":
+    [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ...
+    ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: continuity_of_history
+      must: true
+      terms:
+      - backfill*
+      - restate*
+      - recompute*
+      - recalculat*
+      - historical
+      - history
+      - side by side
+      - both definitions
+      - overlap period
+      - trend break
+      - discontinuit*
+      - step change
+      - comparab*
+      - sudden drop
+    - name: stakeholders
+      must: false
+      terms:
+      - stakeholder*
+      - finance
+      - sign off
+      - approv*
+      - communicat*
+      - announce*
+      - owner*
+      - explain*
+    - name: definition
+      must: false
+      terms:
+      - event list
+      - qualifying event*
+      - qualifying action*
+      - definition doc*
+      - glossary
+      - data dictionary
+      - semantic layer
+      - metric layer
+      - single source
+    - name: validation
+      must: false
+      terms:
+      - reconcile*
+      - validate*
+      - sanity check*
+      - dbt test*
+      - spot check*
+    - name: rollout
+      must: false
+      terms:
+      - version*
+      - flag
+      - cutover
+      - deprecate*
+      - rename*
+      - label*
+      - retire*
+      - legacy
+    order_constraints:
+    - before:
+      - backfill*
+      - recompute*
+      - restate*
+      - side by side
+      - both definitions
+      after:
+      - retire*
+      - deprecate*
+- id: plan2_offset_to_cursor_pagination
+  prompt: 'Our public REST API for a job board lists jobs with page and per_page parameters,
+    and partner sites that syndicate our listings poll the endpoints every few minutes.
+    The database now holds 12 million jobs and deep pages are slow, so engineering
+    wants to switch the list endpoints to cursor-based pagination. About 150 partner
+    integrations of widely varying quality use the API, and new jobs are posted constantly.
+    Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: unique_tiebreaker
+      must: true
+      terms:
+      - tie break*
+      - tiebreak*
+      - tie breaker*
+      - unique sort
+      - unique column
+      - unique key
+      - unique id
+      - deterministic order*
+      - stable order*
+      - stable sort*
+      - stable ordering
+      - total order*
+      - composite
+      - identical timestamp*
+      - same timestamp*
+      - same value*
+      - ties
+    - name: compatibility
+      must: false
+      terms:
+      - backward*
+      - compatib*
+      - deprecat*
+      - dual support
+      - legacy
+      - versioning
+      - sunset*
+    - name: cursor_format
+      must: false
+      terms:
+      - opaque
+      - encode*
+      - base64
+      - signed cursor*
+      - expire*
+    - name: partner_communication
+      must: false
+      terms:
+      - changelog
+      - announce*
+      - notify*
+      - migration guide
+      - documentation
+      - email partners
+      - tell partners
+    - name: testing_and_performance
+      must: false
+      terms:
+      - concurrent*
+      - simultaneous
+      - load test*
+      - contract test*
+      - integration test*
+      - index*
+      - query plan*
+      - explain

@@ -1,0 +1,1632 @@
+- id: plan2_oauth_refresh_token_rotation
+  label: MAIN
+  difficulty: medium
+  prompt: 'Our mobile banking application backend handles 2 million daily active sessions using JWT access tokens and long-lived opaque refresh tokens stored in Redis.
+    Security audit findings require implementing strict refresh token rotation with reuse detection, meaning if an already-revoked token is presented, all active
+    sessions for that user must be instantly terminated. The engineering team has 10 business days to roll this out. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Network timeouts during Redis write operations can cause race conditions where legitimate retries trigger false-positive token theft alerts and mass
+    user logouts.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: legit_retry_race
+    must: true
+    terms:
+    - false positive*
+    - grace window
+    - grace period
+    - reuse window
+    - idempotent
+    - concurrent refresh*
+    - in flight
+    - network timeout*
+    - lost response*
+    - legitimate retr*
+    - benign retr*
+    - retried request*
+  - name: token_families
+    must: false
+    terms:
+    - token family
+    - family id
+    - families
+    - lineage
+    - revoke all
+    - session invalidation
+    - parent child
+  - name: atomic_rotation
+    must: false
+    terms:
+    - lua
+    - multi exec
+    - atomic*
+    - compare and set
+    - optimistic lock*
+    - watch
+    - transaction*
+  - name: client_handling
+    must: false
+    terms:
+    - interceptor*
+    - refresh queue
+    - single flight
+    - client retry
+    - sdk
+    - mobile client*
+    - forced logout
+  - name: telemetry
+    must: false
+    terms:
+    - metric*
+    - alert*
+    - audit log*
+    - dashboard*
+    - anomal*
+  reference_plan:
+    steps:
+    - id: 1
+      action: design_token_family_schema
+      description: Map out the Redis parent-child hash structure to track lineage trees across multiple token generations.
+    - id: 2
+      action: implement_atomic_lua_validator
+      description: Write a server-side Redis Lua script to make token refresh operations idempotent and prevent false positive alerts during concurrent refresh attempts.
+    - id: 3
+      action: update_api_gateway_middleware
+      description: Deploy updated validation logic to handle in-flight token requests and inspect incoming refresh requests cleanly.
+    - id: 4
+      action: configure_client_sdk_interceptors
+      description: Modify mobile application network layers to intercept token refresh failures and manage session cleanup gracefully.
+    - id: 5
+      action: establish_anomaly_monitoring
+      description: Set up centralized logging and monitoring dashboards to track suspicious token usage patterns and operational metrics.
+  natural_plan:
+    steps:
+    - id: 1
+      action: model_token_families
+      description: Store each refresh token under a family id in Redis so reuse of any ancestor can be traced.
+    - id: 2
+      action: rotate_atomically
+      description: Rotate inside a single Lua script so the check, revoke and issue happen as one step.
+    - id: 3
+      action: tolerate_lost_responses
+      description: Accept the just-rotated token again for a few seconds, because a client whose response timed out will legitimately resend it and must not look
+        like theft.
+    - id: 4
+      action: single_flight_client
+      description: Make the mobile client queue refreshes so only one request is in flight at a time.
+    - id: 5
+      action: watch_reuse_events
+      description: Alert on reuse spikes and review audit logs during the rollout.
+    - id: 6
+      action: staged_rollout
+      description: Roll out behind a flag to 5 percent of sessions first.
+  naive_plan:
+    steps:
+    - id: 1
+      action: add_family_id
+      description: Add a family id to refresh token records.
+    - id: 2
+      action: rotate_on_use
+      description: Issue a new refresh token on each use and revoke the old one.
+    - id: 3
+      action: detect_reuse
+      description: Revoke all user sessions when a revoked token is presented.
+    - id: 4
+      action: update_client
+      description: Update the mobile client to handle forced logout.
+    - id: 5
+      action: write_tests
+      description: Write integration tests.
+    - id: 6
+      action: deploy
+      description: Deploy over the 10 days with a feature flag.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: update_auth_service
+      description: Modify auth endpoint to rotate tokens.
+    - id: 2
+      action: write_unit_tests
+      description: Add tests for token generation.
+    - id: 3
+      action: deploy_to_staging
+      description: Push changes to staging environment.
+    - id: 4
+      action: release_to_production
+      description: Deploy new auth service version to production.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+- id: plan2_k8s_drain_connection_pooling
+  label: MAIN
+  difficulty: hard
+  prompt: 'During peak traffic hours, our Node.js checkout service experiences 5xx error spikes precisely when Kubernetes performs rolling node replacements. Pod
+    termination signals (`SIGTERM`) arrive while active PostgreSQL database transactions and persistent keep-alive TCP connections are still in flight. We must overhaul
+    our container lifecycle hooks and connection draining configuration across 120 production pods before Black Friday. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Kubernetes load balancer endpoints take several seconds to deregister terminating pods, meaning incoming requests continue hitting shutting-down instances
+    even after SIGTERM is received.
+  min_items: 6
+  max_items: 11
+  min_groups: 2
+  concept_groups:
+  - name: endpoint_deregistration_lag
+    must: true
+    terms:
+    - prestop
+    - pre stop
+    - sleep
+    - deregist*
+    - propagat*
+    - endpoint removal
+    - endpoint slice*
+    - drain delay
+    - delay shutdown*
+  - name: shutdown_handling
+    must: false
+    terms:
+    - sigterm
+    - signal handler
+    - graceful shutdown
+    - stop accepting
+    - in flight
+    - drain*
+  - name: db_pool
+    must: false
+    terms:
+    - pool
+    - pg pool
+    - connection pool*
+    - idle timeout
+    - query timeout
+  - name: probes_and_keepalive
+    must: false
+    terms:
+    - readiness
+    - liveness
+    - probe*
+    - keep alive
+    - keepalive*
+    - socket*
+    - header timeout*
+  - name: verification
+    must: false
+    terms:
+    - load test*
+    - staging
+    - rolling update
+    - 5xx
+    - dropped request*
+  reference_plan:
+    steps:
+    - id: 1
+      action: configure_pod_prestop_sleep
+      description: Insert a prestop sleep delay into the pod specification to allow upstream load balancers time to deregist terminating instances.
+    - id: 2
+      action: implement_express_sigterm_listener
+      description: Add an explicit signal handler in the application runtime to manage connection draining under termination grace rules.
+    - id: 3
+      action: set_http_server_keepalive_limits
+      description: Tune server keep-alive and header timeouts so lingering TCP sockets close before container destruction.
+    - id: 4
+      action: manage_postgres_pool_drain
+      description: Trigger a controlled pool close sequence to finish active database queries before exit.
+    - id: 5
+      action: tune_readiness_probe_parameters
+      description: Adjust readiness probe intervals to match the new container termination timeline.
+    - id: 6
+      action: verify_rolling_update_metrics
+      description: Run staging deployment tests to ensure zero dropped requests occur during node rotations.
+  natural_plan:
+    steps:
+    - id: 1
+      action: add_prestop_delay
+      description: Add a preStop hook that sleeps about 15 seconds so the load balancer and kube-proxy stop sending traffic before the app begins shutting down.
+    - id: 2
+      action: handle_sigterm
+      description: On SIGTERM stop accepting new connections and finish in-flight requests.
+    - id: 3
+      action: close_keepalives
+      description: 'Shorten keep-alive timeouts and send Connection: close while draining.'
+    - id: 4
+      action: drain_db_pool
+      description: End the pg pool only after in-flight queries complete.
+    - id: 5
+      action: align_grace_period
+      description: Set terminationGracePeriodSeconds longer than the sleep plus drain time.
+    - id: 6
+      action: test_node_drain
+      description: Load test a node drain in staging and confirm zero 5xx.
+  naive_plan:
+    steps:
+    - id: 1
+      action: handle_sigterm
+      description: Handle SIGTERM and stop the HTTP server gracefully.
+    - id: 2
+      action: close_pool
+      description: Close the pg pool after requests finish.
+    - id: 3
+      action: tune_readiness
+      description: Configure readiness probe thresholds.
+    - id: 4
+      action: set_grace
+      description: Set terminationGracePeriodSeconds to 60.
+    - id: 5
+      action: lower_keepalive
+      description: Lower the keep-alive timeout.
+    - id: 6
+      action: load_test
+      description: Run a load test during a rolling update.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: edit_deployment_yaml
+      description: Update Kubernetes deployment file with new environment variables.
+    - id: 2
+      action: build_docker_image
+      description: Build new container image and push to ECR.
+    - id: 3
+      action: apply_kubernetes_manifests
+      description: Run kubectl apply to update production cluster.
+    - id: 4
+      action: check_pod_status
+      description: Verify pods running using kubectl get pods.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+    - id: 6
+      action: notify_team
+      description: Tell the team the change is done.
+- id: plan2_elasticsearch_zero_downtime_mapping
+  label: MAIN
+  difficulty: medium
+  prompt: 'Our enterprise search cluster indexes 500 million product catalog documents in Elasticsearch 8.11, but a missing multi-field mapping prevents accurate
+    multilingual sorting. Modifying field types in-place requires a full reindex of a 300 GB index, which typically takes 6 hours and disrupts catalog search queries
+    for e-commerce users. We need to implement an index aliasing and reindexing strategy that keeps search functionality 100% operational throughout the background
+    migration. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Changes made to the primary database while the background reindex job is running will be permanently missing from the new index unless real-time change
+    data capture or dual-indexing is active.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: changes_during_reindex
+    must: true
+    terms:
+    - change data capture
+    - cdc
+    - dual write*
+    - dual index*
+    - catch up
+    - replay*
+    - delta
+    - writes during
+    - updates during
+    - missed update*
+    - new writes
+    - live writes
+    - incremental sync
+  - name: aliasing
+    must: false
+    terms:
+    - alias*
+    - atomic swap
+    - write index
+    - is write index
+  - name: reindex_mechanics
+    must: false
+    terms:
+    - reindex*
+    - slice*
+    - bulk
+    - scroll
+  - name: mapping
+    must: false
+    terms:
+    - mapping*
+    - multi field*
+    - analyzer*
+    - collat*
+    - field type*
+  - name: validation
+    must: false
+    terms:
+    - doc* count*
+    - hit count
+    - compare*
+    - sort*
+    - relevance
+    - benchmark*
+  reference_plan:
+    steps:
+    - id: 1
+      action: create_new_versioned_index
+      description: Set up the target search index using an updated mapping template for multilingual analysis.
+    - id: 2
+      action: setup_write_alias_routing
+      description: Configure an index alias pointing to the active read and write indices.
+    - id: 3
+      action: execute_bulk_reindex_operation
+      description: Perform bulk ingestion to copy historical catalog records into the new index structure.
+    - id: 4
+      action: configure_dual_write_application_layer
+      description: Enable change data capture and dual write logic in the application service to capture ongoing mutations.
+    - id: 5
+      action: perform_atomic_alias_swap
+      description: Switch the index alias pointer atomically to direct user traffic to the newly populated index.
+    - id: 6
+      action: deprecate_and_delete_old_index
+      description: Verify search results and remove the legacy index once traffic fully transitions.
+  natural_plan:
+    steps:
+    - id: 1
+      action: create_v2_index
+      description: Create index v2 with the multi-field mapping and analyzers.
+    - id: 2
+      action: add_aliases
+      description: Put read and write aliases on v1 so applications never name the index.
+    - id: 3
+      action: bulk_copy
+      description: Run reindex with slices from v1 to v2.
+    - id: 4
+      action: capture_live_changes
+      description: Capture writes made during the six-hour copy through change data capture and replay them into v2 afterwards.
+    - id: 5
+      action: compare_results
+      description: Compare document counts and test sorting on v2.
+    - id: 6
+      action: swap_alias
+      description: Swap the alias to v2 in one atomic call and keep v1 for rollback.
+  naive_plan:
+    steps:
+    - id: 1
+      action: create_v2
+      description: Create a new index with the multi-field mapping.
+    - id: 2
+      action: reindex
+      description: Run the reindex API from v1 to v2.
+    - id: 3
+      action: verify
+      description: Compare document counts.
+    - id: 4
+      action: swap_alias
+      description: Swap the alias to v2.
+    - id: 5
+      action: delete_v1
+      description: Delete v1 after a week.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: update_mapping_config
+      description: Change index configuration file in repository.
+    - id: 2
+      action: run_reindex_script
+      description: Execute a Python script to recreate the Elasticsearch index.
+    - id: 3
+      action: test_search_endpoint
+      description: Send sample curl request to search API.
+    - id: 4
+      action: deploy_code
+      description: Deploy updated application service.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+- id: plan2_kafka_consumer_rebalance_storm
+  label: MAIN
+  difficulty: easy
+  prompt: 'A fleet of 80 Go microservices consumes financial ledger events from a high-throughput Apache Kafka topic containing 64 partitions. During standard software
+    deployments, stopping consumer instances triggers extended group rebalances that halt transaction processing for up to 90 seconds, violating our real-time settlement
+    SLA. We must optimize our Kafka consumer group configuration and deployment sequence. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  hidden_risk: The two-phase rolling upgrade requires adding the cooperative assignor alongside the eager one first, then removing the eager one in a second deploy;
+    a one-step switch breaks the group.
+  min_items: 4
+  max_items: 9
+  min_groups: 2
+  concept_groups:
+  - name: two_phase_upgrade
+    must: true
+    terms:
+    - two phase
+    - two step
+    - two stage
+    - two deploy*
+    - two rolling
+    - second deploy*
+    - second rolling
+    - both assignors
+    - alongside
+    - then remove
+    - phase one
+    - phase 1
+    - phase two
+    - phase 2
+    - staged migration
+  - name: timeouts_and_membership
+    must: false
+    terms:
+    - session timeout*
+    - heartbeat*
+    - max poll
+    - poll interval
+    - static membership
+    - group instance
+  - name: rollout
+    must: false
+    terms:
+    - rolling
+    - staggered
+    - canary
+    - batch*
+    - max unavailable
+    - maxunavailable
+  - name: monitoring
+    must: false
+    terms:
+    - rebalance*
+    - lag
+    - metric*
+    - offset*
+  - name: assignor_choice
+    must: false
+    terms:
+    - cooperative
+    - sticky
+    - assignor*
+    - incremental
+  order_constraints:
+  - before:
+    - alongside
+    - both assignors
+    - phase one
+    - phase 1
+    - two phase
+    - two step
+    after:
+    - second deploy*
+    - second rolling
+    - then remove
+    - phase two
+    - phase 2
+    - remove the eager
+    - remove eager
+  reference_plan:
+    steps:
+    - id: 1
+      action: configure_cooperative_sticky
+      description: Update client configs to support both assignors running alongside each other during a two phase migration.
+    - id: 2
+      action: tune_session_timeouts
+      description: Adjust session timeout and heartbeat intervals to prevent premature consumer drops.
+    - id: 3
+      action: execute_staggered_deployment
+      description: Perform a staggered deployment and execute a second deploy to then remove the legacy assignor.
+    - id: 4
+      action: monitor_rebalance_metrics
+      description: Track consumer group lag monitoring metrics to confirm rebalance duration remains minimal.
+  natural_plan:
+    steps:
+    - id: 1
+      action: first_deploy
+      description: In the first deploy configure both the cooperative and range assignors on every consumer, with cooperative listed first.
+    - id: 2
+      action: stable_member_ids
+      description: Give each instance a stable group.instance.id and raise session timeout so restarts do not trigger rebalances.
+    - id: 3
+      action: second_deploy
+      description: After all 80 are on the first deploy, run a second deploy that removes the eager assignor.
+    - id: 4
+      action: watch_rebalances
+      description: Watch rebalance duration and consumer lag during both deploys.
+  naive_plan:
+    steps:
+    - id: 1
+      action: set_assignor
+      description: Set partition.assignment.strategy to CooperativeSticky.
+    - id: 2
+      action: tune_timeouts
+      description: Raise session timeout and heartbeat interval.
+    - id: 3
+      action: restart_one_by_one
+      description: Rolling restart one pod at a time.
+    - id: 4
+      action: monitor
+      description: Watch rebalance duration and lag.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: update_kafka_config
+      description: Modify Kafka consumer properties in code.
+    - id: 2
+      action: build_consumer_binary
+      description: Compile Go application binary.
+    - id: 3
+      action: restart_consumers
+      description: Restart consumer pods in Kubernetes cluster.
+    - id: 4
+      action: check_logs
+      description: Inspect application logs for errors.
+- id: plan2_stripe_webhook_idempotency_expiry
+  label: MAIN
+  difficulty: hard
+  prompt: 'Our subscription billing service receives thousands of webhook events daily from Stripe, but occasional network retries cause duplicate processing of `invoice.payment_succeeded`
+    events, resulting in double-crediting customer balances. We store processed webhook event IDs in a Redis cache with a 24-hour TTL, which causes race conditions
+    when Stripe retries delayed events past the expiry window. We must redesign our webhook ingestion pipeline to guarantee strict idempotency and permanent auditability
+    using PostgreSQL. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: The event-ID insert and the balance update must be in the SAME transaction, otherwise a crash between them double-credits or drops the event.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: insert_and_credit_atomicity
+    must: true
+    terms:
+    - same transaction
+    - single transaction
+    - one transaction
+    - within a transaction
+    - inside a transaction
+    - inside the transaction
+    - same db transaction
+    - one database transaction
+    - single database transaction
+    - same database transaction
+    - atomically with
+    - in one commit
+    - same commit
+    - crash between
+    - half applied
+    - partial update*
+  - name: signature_check
+    must: false
+    terms:
+    - signature
+    - hmac
+    - tolerance
+    - webhook secret
+  - name: dedupe_store
+    must: false
+    terms:
+    - unique constraint
+    - unique index
+    - primary key
+    - on conflict
+    - upsert
+    - ledger
+    - event id*
+  - name: failure_handling
+    must: false
+    terms:
+    - dead letter
+    - dlq
+    - backoff
+    - alert*
+  - name: concurrency_and_response
+    must: false
+    terms:
+    - serializable
+    - row lock*
+    - select for update
+    - advisory lock*
+    - isolation
+    - 2xx
+    - return 200
+    - acknowledge*
+  reference_plan:
+    steps:
+    - id: 1
+      action: create_persistent_event_ledger_table
+      description: Create a PostgreSQL table with a unique primary key constraint on Stripe event IDs.
+    - id: 2
+      action: implement_hmac_signature_validation
+      description: Write signature verification middleware checking the incoming request headers and tolerance window.
+    - id: 3
+      action: build_atomic_upsert_processor
+      description: Implement query handling to catch duplicate events cleanly with serializable isolation checks.
+    - id: 4
+      action: wrap_business_logic_in_transaction
+      description: Perform customer balance updates and event ledger insertions within the same transaction block.
+    - id: 5
+      action: enforce_single_transaction_rollback
+      description: Manage database operations inside a single transaction to guarantee consistency and handle errors.
+    - id: 6
+      action: configure_dead_letter_routing
+      description: Route unparseable webhook payloads to an administrative dead letter queue for review.
+  natural_plan:
+    steps:
+    - id: 1
+      action: ledger_table
+      description: Create processed_events with the Stripe event id as primary key.
+    - id: 2
+      action: verify_signature
+      description: Verify the Stripe-Signature header before touching the database.
+    - id: 3
+      action: transactional_handler
+      description: Do the event-id insert and the balance credit in a single transaction, so a crash rolls both back.
+    - id: 4
+      action: handle_duplicates
+      description: On a duplicate key return 200 without reprocessing.
+    - id: 5
+      action: dead_letter
+      description: Send repeatedly failing events to a dead letter queue with alerts.
+    - id: 6
+      action: replay_test
+      description: Replay each event type concurrently in a test.
+  naive_plan:
+    steps:
+    - id: 1
+      action: create_table
+      description: Create webhook_events with a unique event id.
+    - id: 2
+      action: verify_signature
+      description: Verify the webhook signature.
+    - id: 3
+      action: insert_first
+      description: Insert the event id first and skip on conflict.
+    - id: 4
+      action: apply_credit
+      description: Apply the balance credit after the insert succeeds.
+    - id: 5
+      action: dead_letter
+      description: Dead letter queue for failures.
+    - id: 6
+      action: duplicate_tests
+      description: Replay duplicate events in tests.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: update_webhook_handler
+      description: Add webhook route in API server.
+    - id: 2
+      action: save_event_id_redis
+      description: Store received event IDs in Redis with TTL.
+    - id: 3
+      action: test_webhook_endpoint
+      description: Send test webhook payload via Postman.
+    - id: 4
+      action: deploy_service
+      description: Deploy updated API service to production.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+- id: plan2_distributed_rate_limiter_lua
+  label: MAIN
+  difficulty: medium
+  prompt: 'Our public API gateway handles 40,000 requests per minute across a distributed cluster of Python FastAPI instances, protected by a Redis-backed sliding-window
+    rate limiter. Under high concurrency, race conditions in multi-command Redis transactions cause token leak discrepancies and allow clients to bypass rate limits
+    by 15%. We need to refactor the rate-limiting subsystem into an atomic Redis Lua script. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Hardcoding client IP addresses for rate limiting will incorrectly throttle all corporate office users sharing a single NAT gateway, requiring token
+    bucket fallback to API keys.
+  min_items: 4
+  max_items: 9
+  min_groups: 2
+  concept_groups:
+  - name: shared_ip_clients
+    must: true
+    terms:
+    - nat
+    - nat gateway
+    - shared ip*
+    - office*
+    - corporate network*
+    - behind a proxy
+    - api key*
+    - per user
+    - per tenant
+    - x forwarded for
+    - client identity
+    - client identif*
+  - name: lua_atomicity
+    must: false
+    terms:
+    - lua
+    - evalsha
+    - eval
+    - sliding window
+    - atomic*
+    - zremrangebyscore
+    - script*
+  - name: cluster_compat
+    must: false
+    terms:
+    - hash tag*
+    - cluster
+    - single shard
+    - slot*
+  - name: headers
+    must: false
+    terms:
+    - '429'
+    - retry after
+    - ratelimit
+    - rate limit header*
+    - x ratelimit
+  - name: concurrency_test
+    must: false
+    terms:
+    - load test*
+    - concurrent
+    - benchmark*
+    - race
+  reference_plan:
+    steps:
+    - id: 1
+      action: write_sliding_window_lua_script
+      description: Develop a Redis Lua script implementing sliding-window calculations atomically.
+    - id: 2
+      action: implement_script_caching_evalsha
+      description: Configure FastAPI middleware to invoke the script using evalsha and handle http 429 responses.
+    - id: 3
+      action: refine_client_identifier_logic
+      description: Support clients connecting through a nat gateway, shared ip setup, or corporate network by falling back to an api key or behind a proxy identifier.
+    - id: 4
+      action: populate_standard_rate_limit_headers
+      description: Inject ratelimit remaining headers into all API response objects across a single shard cluster.
+  natural_plan:
+    steps:
+    - id: 1
+      action: write_lua
+      description: Write a sliding-window Lua script so counting and trimming happen atomically.
+    - id: 2
+      action: load_with_evalsha
+      description: Load it at startup and call it with EVALSHA from FastAPI.
+    - id: 3
+      action: choose_identity
+      description: Key limits by API key or user id where present, and only fall back to IP, since whole offices sit behind one NAT address.
+    - id: 4
+      action: return_429
+      description: Return 429 with a Retry-After header.
+    - id: 5
+      action: load_test
+      description: Load test with concurrent clients to confirm the 15 percent leak is gone.
+  naive_plan:
+    steps:
+    - id: 1
+      action: write_lua
+      description: Write a sliding-window Lua script.
+    - id: 2
+      action: call_evalsha
+      description: Call it with EVALSHA from FastAPI.
+    - id: 3
+      action: key_by_client_ip
+      description: Key limits by client IP address.
+    - id: 4
+      action: rate_headers
+      description: Return 429 with rate limit headers.
+    - id: 5
+      action: concurrent_test
+      description: Run a concurrent load test.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: write_rate_limit_middleware
+      description: Create Python middleware for rate limiting.
+    - id: 2
+      action: store_counters_in_redis
+      description: Increment request count keys in Redis.
+    - id: 3
+      action: test_rate_limiter
+      description: Run pytest on rate limiting functions.
+    - id: 4
+      action: deploy_api_gateway
+      description: Deploy updated FastAPI gateway.
+- id: plan2_terraform_s3_state_migration
+  label: MAIN
+  difficulty: hard
+  prompt: 'Our platform infrastructure is defined in a monolithic Terraform state file stored in an S3 bucket, managing 320 production resources across multiple AWS
+    accounts. We need to split this monolithic state into modular workspaces using backend configuration migration without re-creating underlying cloud resources.
+    The migration must execute during a scheduled maintenance window with zero service downtime. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Concurrent terraform apply runs by multiple team members during the state splitting process can overwrite state pointers and corrupt resource ownership
+    mappings.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: concurrent_apply_protection
+    must: true
+    terms:
+    - freeze
+    - pause*
+    - lock*
+    - concurrent
+    - dynamodb
+    - simultaneous
+    - coordinate* with
+    - no one run*
+    - nobody run*
+    - stop apply*
+    - halt apply*
+    - hold apply*
+  - name: state_moves
+    must: false
+    terms:
+    - state mv
+    - moved block*
+    - state rm
+    - import*
+    - remote state
+    - state pull
+    - state push
+  - name: backup
+    must: false
+    terms:
+    - backup
+    - back up
+    - versioning
+    - snapshot
+    - version history
+  - name: verification
+    must: false
+    terms:
+    - plan*
+    - no changes
+    - drift*
+    - zero diff
+    - empty plan
+  - name: backend_setup
+    must: false
+    terms:
+    - backend*
+    - workspace*
+    - init*
+    - migrate state
+  order_constraints:
+  - before:
+    - backup
+    - back up
+    - snapshot
+    - versioning
+    after:
+    - state mv
+    - moved block*
+    - state rm
+    - import*
+  reference_plan:
+    steps:
+    - id: 1
+      action: enable_state_bucket_versioning
+      description: Turn on S3 bucket versioning and configure a DynamoDB table to enforce locking and prevent accidental state corruption.
+    - id: 2
+      action: initialize_target_workspaces
+      description: Create modular workspace backends and establish isolated state files for each domain.
+    - id: 3
+      action: execute_state_moving_commands
+      description: Write explicit moved blocks and execute state mv operations to transfer resource ownership pointers.
+    - id: 4
+      action: verify_execution_plan_diffs
+      description: Review dry-run execution outputs to verify zero resource destructions before making changes.
+    - id: 5
+      action: apply_modular_configuration
+      description: Apply updates while ensuring no concurrent team member runs any conflicting apply operations.
+  natural_plan:
+    steps:
+    - id: 1
+      action: freeze_applies
+      description: Freeze CI pipelines and tell the team no one runs apply until the split is finished.
+    - id: 2
+      action: snapshot_state
+      description: Copy the state file and confirm bucket versioning.
+    - id: 3
+      action: init_workspaces
+      description: Initialise a new backend for each domain.
+    - id: 4
+      action: move_resources
+      description: Move resources with terraform state mv or moved blocks, one domain at a time.
+    - id: 5
+      action: verify_plans
+      description: Run plan in every workspace and expect no changes.
+    - id: 6
+      action: lift_freeze
+      description: Re-enable pipelines per workspace.
+  naive_plan:
+    steps:
+    - id: 1
+      action: backup_state
+      description: Back up the state file.
+    - id: 2
+      action: create_backends
+      description: Create backend config per domain.
+    - id: 3
+      action: move_resources
+      description: Use terraform state mv to move resources.
+    - id: 4
+      action: plan_each
+      description: Run plan in each workspace.
+    - id: 5
+      action: cleanup_old
+      description: Remove moved resources from the old state.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: edit_backend_block
+      description: Change backend configuration in main.tf.
+    - id: 2
+      action: run_terraform_init
+      description: Execute terraform init command.
+    - id: 3
+      action: run_terraform_apply
+      description: Execute terraform apply command.
+    - id: 4
+      action: verify_deployment
+      description: Check AWS console for resources.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+- id: plan2_tls_certificate_rotator_alb
+  label: MAIN
+  difficulty: medium
+  prompt: 'Our public e-commerce web application terminates TLS traffic on an AWS Application Load Balancer using a wildcard certificate that expires in 14 days.
+    We need to replace this certificate with a newly issued RSA 4096-bit certificate managed through AWS Certificate Manager across our primary region. All client
+    connections must maintain secure cryptographic handshakes without triggering browser security warnings or dropped sessions. Output ONLY a JSON object {"steps":
+    [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Legacy mobile applications pinning intermediate certificate chains will fail to establish TLS connections if the intermediate certificate authority
+    bundle is updated improperly.
+  min_items: 4
+  max_items: 9
+  min_groups: 2
+  concept_groups:
+  - name: pinned_clients_and_chain
+    must: true
+    terms:
+    - pin
+    - pins
+    - pinned
+    - pinning
+    - intermediate*
+    - issuing ca
+    - same ca
+    - legacy client*
+    - old app*
+    - old client*
+    - trust path
+    - chain of trust
+    - mobile app*
+    - older android
+    - older ios
+  - name: acm_import
+    must: false
+    terms:
+    - acm
+    - certificate manager
+    - import*
+    - dns validation
+    - email validation
+    - arn
+  - name: listener
+    must: false
+    terms:
+    - listener*
+    - alb
+    - port 443
+    - sni
+    - ssl policy
+    - tls policy
+    - bind*
+    - attach*
+  - name: verification
+    must: false
+    terms:
+    - openssl
+    - s client
+    - ssl labs
+    - handshake
+    - expiry
+    - test*
+  - name: rollout_safety
+    must: false
+    terms:
+    - canary
+    - staging
+    - rollback
+    - roll back
+    - keep the old
+    - old certificate
+  order_constraints:
+  - before:
+    - pin
+    - pinned
+    - pinning
+    - intermediate*
+    - issuing ca
+    after:
+    - listener*
+    - bind*
+    - attach*
+    - port 443
+  reference_plan:
+    steps:
+    - id: 1
+      action: audit_trust_path_requirements
+      description: Inspect the issuing ca and intermediate files to protect any legacy client using certificate pin settings.
+    - id: 2
+      action: import_certificate_to_acm
+      description: Upload the replacement certificate package into AWS Certificate Manager following dns validation.
+    - id: 3
+      action: update_alb_https_listener
+      description: Attach the new certificate identifier to the Application Load Balancer secure listener endpoint.
+    - id: 4
+      action: execute_handshake_diagnostics
+      description: Test secure connections externally to confirm successful handshake behavior.
+  natural_plan:
+    steps:
+    - id: 1
+      action: check_clients
+      description: Find which legacy mobile app builds pin certificates or intermediates, and keep the issuing CA chain they expect.
+    - id: 2
+      action: import_to_acm
+      description: Import the new certificate and chain into ACM.
+    - id: 3
+      action: bind_listener
+      description: Attach it to the 443 listener.
+    - id: 4
+      action: test_clients
+      description: Test with openssl and an old app build.
+  naive_plan:
+    steps:
+    - id: 1
+      action: generate_csr
+      description: Generate the new key and CSR.
+    - id: 2
+      action: import_cert
+      description: Import the certificate and certificate chain into ACM.
+    - id: 3
+      action: attach_listener
+      description: Attach it to the HTTPS listener.
+    - id: 4
+      action: test_handshake
+      description: Test the TLS handshake with openssl.
+    - id: 5
+      action: remove_old
+      description: Remove the old certificate.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: generate_ssl_keys
+      description: Generate new SSL keys locally.
+    - id: 2
+      action: upload_to_aws
+      description: Upload certificate via AWS console.
+    - id: 3
+      action: attach_to_load_balancer
+      description: Update load balancer listener settings.
+    - id: 4
+      action: test_website_in_browser
+      description: Open website in Chrome to check padlock.
+- id: plan2_feature_flag_cleanup_debt
+  label: MAIN
+  difficulty: easy
+  prompt: 'Our Go backend service contains 45 stale feature flags left over from last quarter''s promotional campaigns, cluttering codebase evaluation logic and introducing
+    branch evaluation latency. We must safely remove these dead feature flags from our codebase and configuration server while ensuring no active user workflows are
+    broken. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Hardcoded fallback logic paths associated with removed flags might default to false branches, inadvertently disabling core billing features for paying
+    customers.
+  min_items: 4
+  max_items: 8
+  min_groups: 2
+  concept_groups:
+  - name: live_value_and_fallback
+    must: true
+    terms:
+    - which value
+    - live value
+    - currently serving
+    - production value
+    - current value
+    - value in production
+    - flag is missing
+    - missing flag*
+    - flag is absent
+    - flag off
+    - flag disabled
+    - fallback*
+    - billing
+    - paying customer*
+    - revenue
+  - name: audit
+    must: false
+    terms:
+    - grep
+    - search*
+    - audit*
+    - inventory*
+    - reference*
+    - usage*
+  - name: refactor
+    must: false
+    terms:
+    - remove*
+    - delete*
+    - simplify*
+    - conditional*
+    - dead code
+    - cleanup
+    - clean up
+  - name: verify
+    must: false
+    terms:
+    - test*
+    - regression
+    - staging
+    - smoke
+    - canary
+  - name: config_retire
+    must: false
+    terms:
+    - config server
+    - dashboard
+    - launchdarkly
+    - flag service
+    - archive*
+  reference_plan:
+    steps:
+    - id: 1
+      action: audit_feature_flag_references
+      description: Scan code repositories to review usage audit results for all targeted flags.
+    - id: 2
+      action: inspect_runtime_fallback_values
+      description: Verify which value or live value the system evaluates to, especially regarding billing logic currently serving users.
+    - id: 3
+      action: remove_flag_conditionals
+      description: Clean up conditional blocks safely without altering production behavior.
+    - id: 4
+      action: run_regression_test_suite
+      description: Run integration tests to ensure code changes function correctly.
+  natural_plan:
+    steps:
+    - id: 1
+      action: inventory_flags
+      description: Grep for all 45 flag keys and list each call site.
+    - id: 2
+      action: resolve_values
+      description: For each flag decide which value production currently serves and what the code does when the flag is absent, checking billing flags first.
+    - id: 3
+      action: remove_branches
+      description: Delete the dead branch and keep the live path, in small PRs.
+    - id: 4
+      action: regression_tests
+      description: Run regression tests in staging.
+    - id: 5
+      action: retire_config
+      description: Archive the flags on the config server last.
+  naive_plan:
+    steps:
+    - id: 1
+      action: find_keys
+      description: Search code for all 45 flag keys.
+    - id: 2
+      action: remove_conditionals
+      description: Remove each conditional and the dead branches.
+    - id: 3
+      action: run_tests
+      description: Run the test suite.
+    - id: 4
+      action: delete_config
+      description: Delete the flags from the config server.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: delete_flag_keys
+      description: Delete keys from flag dashboard.
+    - id: 2
+      action: search_and_replace
+      description: Remove flag strings from Go files.
+    - id: 3
+      action: compile_service
+      description: Run go build to check for compiler errors.
+    - id: 4
+      action: push_to_git
+      description: Commit and push code changes.
+- id: plan2_dns_zone_cdn_cutover
+  label: MAIN
+  difficulty: hard
+  prompt: 'Our media streaming portal serves 15TB of video content daily and is migrating from a legacy content delivery network to a modern edge provider. We need
+    to perform a DNS CNAME cutover of our primary domain (`media.example.com`) without causing cache stampedes or DNS propagation blackouts for global viewers. Output
+    ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Aggressive upstream DNS Time-To-Live settings will cause resolvers to cache old resolver endpoints for hours, sending traffic to the decommissioned
+    CDN origin instead of the new edge.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: resolver_caching_ttl
+    must: true
+    terms:
+    - ttl
+    - time to live
+    - resolver cache*
+    - cached record*
+    - cached answer*
+    - stale record*
+    - old ttl
+    - negative cach*
+  - name: edge_preparation
+    must: false
+    terms:
+    - origin shield*
+    - cache warm*
+    - warm*
+    - prefetch*
+    - pre populate
+    - preload*
+  - name: traffic_shift
+    must: false
+    terms:
+    - weighted
+    - canary
+    - gradual*
+    - split
+    - percent*
+    - incremental
+  - name: monitoring
+    must: false
+    terms:
+    - monitor*
+    - synthetic
+    - resolver
+    - global
+    - dig
+    - nslookup
+    - per region
+    - by region
+    - several regions
+    - dashboard*
+  - name: rollback
+    must: false
+    terms:
+    - rollback
+    - roll back
+    - keep the old
+    - fallback
+    - revert*
+  order_constraints:
+  - before:
+    - ttl
+    - time to live
+    after:
+    - cname
+    - cutover
+    - switch*
+  reference_plan:
+    steps:
+    - id: 1
+      action: decrease_record_ttl_settings
+      description: Lower the ttl value well ahead of migration so global dns query responses stop serving cached endpoints.
+    - id: 2
+      action: configure_origin_shielding
+      description: Set up edge caching layers to protect origin infrastructure from traffic surges.
+    - id: 3
+      action: execute_cname_cutover
+      description: Update the CNAME record to point to the new content provider.
+    - id: 4
+      action: monitor_global_resolver_traffic
+      description: Observe resolver metrics worldwide to ensure traffic reaches the new edge.
+    - id: 5
+      action: decommission_old_infrastructure
+      description: Turn off legacy servers after verifying complete migration.
+  natural_plan:
+    steps:
+    - id: 1
+      action: lower_ttl
+      description: Lower the record TTL to 60 seconds several days ahead and wait out the old TTL so resolvers drop cached answers.
+    - id: 2
+      action: prepare_edge
+      description: Configure the new CDN and warm its cache with popular videos.
+    - id: 3
+      action: shift_traffic
+      description: Move traffic gradually with weighted records.
+    - id: 4
+      action: verify_regions
+      description: Check resolution from several regions.
+    - id: 5
+      action: retire_old_cdn
+      description: Keep the old CDN for rollback, then retire it after a week.
+  naive_plan:
+    steps:
+    - id: 1
+      action: configure_cdn
+      description: Configure the new CDN.
+    - id: 2
+      action: warm_cache
+      description: Warm the cache with popular content.
+    - id: 3
+      action: switch_cname
+      description: Switch the CNAME record.
+    - id: 4
+      action: watch_traffic
+      description: Watch traffic and error rates.
+    - id: 5
+      action: keep_old_cdn
+      description: Keep the old CDN available for rollback.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: update_dns_record
+      description: Change CNAME in Route53 console.
+    - id: 2
+      action: flush_local_dns
+      description: Run ipconfig flushdns on local machine.
+    - id: 3
+      action: test_video_playback
+      description: Load video link in browser.
+    - id: 4
+      action: close_ticket
+      description: Mark DNS migration task as resolved.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+- id: plan2_disaster_recovery_backup_drill
+  label: MAIN
+  difficulty: medium
+  prompt: 'Our enterprise customer database is backed up nightly to an encrypted AWS S3 vault, but our disaster recovery plan has never been tested under simulated
+    data corruption scenarios. We need to execute a complete backup restore drill into an isolated staging environment and verify data integrity and point-in-time
+    recovery compliance. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Backup snapshots referencing external KMS encryption keys will fail to decrypt if the staging account lacks cross-account IAM decryption permissions.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: kms_cross_account_access
+    must: true
+    terms:
+    - kms
+    - key policy
+    - decrypt*
+    - cross account
+    - key grant*
+    - key access
+  - name: restore
+    must: false
+    terms:
+    - restore*
+    - snapshot*
+    - point in time
+    - pitr
+    - recovery point
+    - backup
+  - name: integrity
+    must: false
+    terms:
+    - checksum*
+    - row count*
+    - schema*
+    - data parity
+    - integrity
+    - hash*
+    - compare*
+  - name: timing
+    must: false
+    terms:
+    - rto
+    - rpo
+    - recovery time
+    - duration
+    - timer
+    - measure*
+  - name: isolation
+    must: false
+    terms:
+    - isolated
+    - staging
+    - separate account
+    - sandbox
+    - vpc
+  order_constraints:
+  - before:
+    - kms
+    - key policy
+    - decrypt*
+    after:
+    - restore*
+    - spin up
+  reference_plan:
+    steps:
+    - id: 1
+      action: review_kms_access_policies
+      description: Inspect the kms key policy and ensure appropriate cross account iam permissions are granted for decryption.
+    - id: 2
+      action: select_backup_snapshot
+      description: Choose the target recovery point from available storage backups.
+    - id: 3
+      action: execute_staging_restoration
+      description: Restore the database snapshot into an isolated test environment.
+    - id: 4
+      action: perform_data_validation
+      description: Run record counts and schema checks to confirm data integrity.
+    - id: 5
+      action: calculate_restoration_metrics
+      description: Measure recovery duration against business requirements.
+  natural_plan:
+    steps:
+    - id: 1
+      action: key_access
+      description: Make sure the staging role can use the backup's KMS key (key policy and decrypt grant) before anything else.
+    - id: 2
+      action: pick_snapshot
+      description: Choose last night's snapshot and a point-in-time target.
+    - id: 3
+      action: restore_to_staging
+      description: Restore into an isolated staging VPC.
+    - id: 4
+      action: validate_data
+      description: Compare row counts and checksums against production.
+    - id: 5
+      action: time_restore
+      description: Record restore duration against the RTO.
+  naive_plan:
+    steps:
+    - id: 1
+      action: pick_snapshot
+      description: Pick last night's backup snapshot.
+    - id: 2
+      action: restore_staging
+      description: Restore it into the staging environment.
+    - id: 3
+      action: compare_data
+      description: Compare row counts and checksums.
+    - id: 4
+      action: time_restore
+      description: Record how long the restore took.
+    - id: 5
+      action: write_report
+      description: Write up the results.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: open_rds_console
+      description: Navigate to AWS RDS snapshot menu.
+    - id: 2
+      action: click_restore
+      description: Select restore snapshot button.
+    - id: 3
+      action: wait_for_completion
+      description: Wait until RDS instance status becomes available.
+    - id: 4
+      action: connect_sql_client
+      description: Log in with database admin credentials.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.
+- id: plan2_sso_saml_provider_migration
+  label: MAIN
+  difficulty: hard
+  prompt: 'Our enterprise B2B SaaS portal authenticates 5,000 corporate users via an aging SAML 2.0 identity provider that is being decommissioned. We must migrate
+    our authentication backend to a new SSO provider without interrupting active corporate user sessions or invalidating existing user role mappings. Output ONLY
+    a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  hidden_risk: Mismatched NameID format configurations between the old and new identity providers will create duplicate user account records, breaking existing team
+    permissions.
+  min_items: 5
+  max_items: 10
+  min_groups: 2
+  concept_groups:
+  - name: identifier_matching
+    must: true
+    terms:
+    - nameid
+    - name id
+    - duplicate account*
+    - duplicate user*
+    - account link*
+    - link* existing
+    - match* existing
+    - existing account*
+    - unique identifier
+    - immutable id*
+    - persistent id*
+    - subject id*
+  - name: metadata
+    must: false
+    terms:
+    - metadata
+    - certificate*
+    - entity id
+    - acs
+    - signing
+    - fingerprint
+  - name: testing
+    must: false
+    terms:
+    - parallel
+    - test tenant
+    - staging
+    - pilot*
+    - canary
+    - assertion*
+  - name: roles
+    must: false
+    terms:
+    - role*
+    - group*
+    - rbac
+    - claim*
+    - permission*
+  - name: cutover
+    must: false
+    terms:
+    - cutover
+    - go live
+    - rollback
+    - fallback idp
+    - dual idp
+    - both idps
+    - session*
+  order_constraints:
+  - before:
+    - nameid
+    - name id
+    after:
+    - cutover
+    - go live
+    - production
+  reference_plan:
+    steps:
+    - id: 1
+      action: import_idp_metadata
+      description: Upload XML metadata from the new authentication provider.
+    - id: 2
+      action: configure_nameid_settings
+      description: Align nameid and name id format rules to prevent creating duplicate account records and match existing users properly.
+    - id: 3
+      action: map_rbac_roles
+      description: Synchronize user roles and permission claims.
+    - id: 4
+      action: test_auth_flows
+      description: Perform staging login validation tests.
+    - id: 5
+      action: cutover_production_sso
+      description: Switch production authentication endpoints to the new provider.
+  natural_plan:
+    steps:
+    - id: 1
+      action: compare_identifiers
+      description: Compare the NameID format and value each IdP sends and make the new one match the identifier stored on existing users, so logins link to existing
+        accounts instead of creating duplicates.
+    - id: 2
+      action: exchange_metadata
+      description: Exchange SAML metadata, certificates and the ACS URL.
+    - id: 3
+      action: map_roles
+      description: Map group claims to existing roles.
+    - id: 4
+      action: pilot_login
+      description: Pilot with a test tenant and a small group.
+    - id: 5
+      action: cutover
+      description: Cut over and keep the old IdP available for rollback.
+  naive_plan:
+    steps:
+    - id: 1
+      action: exchange_metadata
+      description: Exchange SAML metadata with the new provider.
+    - id: 2
+      action: map_attributes
+      description: Map email and group attributes.
+    - id: 3
+      action: pilot_login
+      description: Pilot login in a staging tenant.
+    - id: 4
+      action: cutover_acs
+      description: Cut over the ACS URL.
+    - id: 5
+      action: monitor_logins
+      description: Monitor logins.
+  shallow_plan:
+    steps:
+    - id: 1
+      action: update_env_variables
+      description: Change SAML endpoint URL in environment config.
+    - id: 2
+      action: restart_auth_server
+      description: Restart authentication service container.
+    - id: 3
+      action: test_login_button
+      description: Click SSO login button on web page.
+    - id: 4
+      action: check_user_dashboard
+      description: Confirm user lands on dashboard.
+    - id: 5
+      action: update_documentation
+      description: Update the team wiki.

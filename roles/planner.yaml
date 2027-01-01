@@ -1,0 +1,327 @@
+# Role file format (draft v0). One file = one role. Drop a new file in roles/ to add a role.
+#
+# Check types (how a task is scored, cheapest and most reliable first):
+#   python_tests  - run asserts against the model's code (exit 0 = pass)
+#   regex         - output must match a pattern
+#   plan_check    - parse JSON output, validate structure + required keyword coverage
+#   json_schema   - output must parse and validate against a schema
+#   command       - run a command on the output, exit 0 = pass
+#   render_compare- compare a rendered image to a reference (for Blender-style roles)
+#   llm_judge     - another model grades the output. Last resort, flagged as lower trust.
+
+id: planner
+name: Planner
+description: Breaks a coding task into ordered, actionable steps output as JSON.
+
+requires:
+  capabilities: [text]
+  min_context: 8192
+
+runtime:
+  temperature: 0.4          # planning benefits from some variance
+  timeout_s: 180
+  runs_per_task: 3
+  think: false              # disable extended thinking; plan tasks need structured output
+
+scoring:
+  min_pass_rate: 0.5
+  weights:
+    pass_rate: 0.7
+    speed_tps: 0.2
+    vram_efficiency: 0.1
+
+tasks:
+  - id: plan_add_endpoint
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add a new
+      POST endpoint /users to an existing Python Flask application. The endpoint
+      should accept JSON input, validate it, store a user, and return a response.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 4
+        item_required: [id, action, description]
+      required_keywords: [route, validat, test]
+
+  - id: plan_refactor_long_function
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to refactor
+      a 200-line Python function into smaller, single-responsibility functions.
+      Assume there are existing tests that must continue to pass.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [extract, test]
+
+  - id: plan_debug_ci_failure
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to investigate
+      and fix a Python test that consistently fails in CI but passes locally.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [reproduc, log, fix]
+
+  - id: plan_add_input_validation
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add input
+      validation to an existing Python function that currently trusts its arguments.
+      The function processes user-submitted data.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [validat, error, test]
+
+  - id: plan_add_database_migration
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add a new
+      column to an existing production database table using a migration script.
+      The service must stay available during the migration.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 4
+        item_required: [id, action, description]
+      required_keywords: [migrat, backup, test]
+
+  - id: plan_add_caching
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add caching
+      to an expensive database query in a Python web application.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [cache, invalidat, test]
+
+  - id: plan_write_module_tests
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add a
+      test suite to a Python module that currently has no tests at all.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [coverage, test, edge]
+
+  - id: plan_extract_config
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to move
+      hardcoded configuration values in a Python application to environment
+      variables.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [hardcode, env, test]
+
+  - id: plan_add_rate_limiting
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add
+      rate limiting to a public Python REST API endpoint to prevent abuse.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [limit, respons, test]
+
+  - id: plan_fix_memory_leak
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to investigate
+      and fix a Python service that gradually consumes more memory over time until
+      it is restarted.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [profil, fix, test]
+
+  - id: plan_add_authentication
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add JWT
+      authentication to an existing Python REST API that currently has no
+      authentication.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 4
+        item_required: [id, action, description]
+      required_keywords: [token, protect, test]
+
+  - id: plan_upgrade_dependency
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to upgrade
+      a core Python dependency across a major version boundary (e.g. SQLAlchemy
+      1.x to 2.x) in a production application.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 4
+        item_required: [id, action, description]
+      required_keywords: [breaking, test, rollback]
+
+  - id: plan_add_api_versioning
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add URL
+      path versioning (/v1/, /v2/) to an existing Python REST API without
+      breaking current clients.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [version, backward, test]
+
+  - id: plan_optimize_slow_query
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to investigate
+      and optimize a database query that takes over 10 seconds to run.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 3
+        item_required: [id, action, description]
+      required_keywords: [execution, index, test]
+
+  - id: plan_add_webhook
+    prompt: |
+      You are a software planning agent. Create a step-by-step plan to add an
+      outbound webhook system that notifies external services when certain
+      events occur in a Python application.
+
+      Output a JSON object with a "steps" array. Each step must have:
+        - "id": integer starting at 1
+        - "action": short snake_case label
+        - "description": one sentence
+
+      Output only the JSON object, no other text.
+    check:
+      type: plan_check
+      schema:
+        root_key: steps
+        min_items: 4
+        item_required: [id, action, description]
+      required_keywords: [event, retry, test]

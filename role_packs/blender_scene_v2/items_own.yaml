@@ -1,0 +1,636 @@
+# 12 scenes simplified from the user's own Blender projects: sizes rounded, anything lying or turned became an upright shape.
+# accepted.checks are the functions in check.py. good is a worked answer, bad are two near misses.
+items:
+- id: r01
+  skill: own
+  note: 'from night-street, simplified, 2 objects'
+  question: "Two things stand on the grass beside a road; do not add the grass or the road. A yellow cylinder named post, 0.12 in diameter and 1.4 high, at x 5, y 10.6. A green box named mailbox, 0.6 wide, 0.4 deep and 1.4 high, at x 6.7, y 37. The grass is the floor."
+  accepted:
+    names: [post, mailbox]
+    checks:
+    - [size, 0.12, 0.12, 1.4, post]
+    - [at, 5, 10.6, 0.7, post]
+    - [size, 0.6, 0.4, 1.4, mailbox]
+    - [at, 6.7, 37, 0.7, mailbox]
+    - [shape, cylinder, post]
+    - [shape, box, mailbox]
+    - [color, yellow, post]
+    - [color, green, mailbox]
+  good:
+  - |-
+    {"objects": [
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [5, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [6.7, 37, 0.7], "color": "green"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [5, 10.6, 0], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [6.7, 37, 0], "color": "green"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [5, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.4, 0.6, 1.4], "location": [6.7, 37, 0.7], "color": "green"}
+    ]}
+- id: r02
+  skill: own
+  note: 'from space-station-test, simplified, 3 objects'
+  question: "Part of a space station, three boxes, all centred on x 0, y 0. A white box named lab, 8.6 wide, 4.4 deep and 4.4 high, lies on the floor. A box named pillar, 2.6 wide, 3 deep and 2.2 high, stands on the lab. A grey box named truss, 2.4 wide, 20 deep and 2 high, lies on the pillar."
+  accepted:
+    names: [lab, pillar, truss]
+    checks:
+    - [size, 8.6, 4.4, 4.4, lab]
+    - [at, 0, 0, 2.2, lab]
+    - [size, 2.6, 3, 2.2, pillar]
+    - [at, 0, 0, 5.5, pillar]
+    - [size, 2.4, 20, 2, truss]
+    - [at, 0, 0, 7.6, truss]
+    - [shape, box, lab, pillar, truss]
+    - [color, white, lab]
+    - [color, grey, truss]
+  good:
+  - |-
+    {"objects": [
+    {"name": "lab", "shape": "box", "size": [8.6, 4.4, 4.4], "location": [0, 0, 2.2], "color": "white"},
+    {"name": "pillar", "shape": "box", "size": [2.6, 3, 2.2], "location": [0, 0, 5.5]},
+    {"name": "truss", "shape": "box", "size": [2.4, 20, 2], "location": [0, 0, 7.6], "color": "grey"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "lab", "shape": "box", "size": [8.6, 4.4, 4.4], "location": [0, 0, 2.2], "color": "white"},
+    {"name": "pillar", "shape": "box", "size": [2.6, 3, 2.2], "location": [0, 0, 5.5]},
+    {"name": "truss", "shape": "box", "size": [2.4, 20, 2], "location": [0, 0, 6.6], "color": "grey"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "lab", "shape": "box", "size": [8.6, 4.4, 4.4], "location": [0, 0, 2.2], "color": "white"},
+    {"name": "pillar", "shape": "box", "size": [2.6, 3, 2.2], "location": [0, 0, 5.5]},
+    {"name": "truss", "shape": "box", "size": [20, 2.4, 2], "location": [0, 0, 7.6], "color": "grey"}
+    ]}
+- id: r03
+  skill: own
+  note: 'from night-street, simplified, 3 objects'
+  question: "A street lamp. A brown cylinder named pole, 0.3 in diameter and 7.4 high, stands on the floor at x 5, y 8.3. A box named arm, 2 wide, 0.1 deep and 0.1 high, points to the left from the pole: its right end touches the leftmost point of the pole, its underside is 7 above the floor and it is also centred on y 8.3. An orange box named lamp, 0.3 wide, 0.3 deep and 0.1 high, hangs under the arm: its top touches the underside of the arm, its left face is level with the left end of the arm, and it is centred on y 8.3."
+  accepted:
+    names: [pole, arm, lamp]
+    checks:
+    - [size, 0.3, 0.3, 7.4, pole]
+    - [at, 5, 8.3, 3.7, pole]
+    - [size, 2, 0.1, 0.1, arm]
+    - [at, 3.85, 8.3, 7.05, arm]
+    - [size, 0.3, 0.3, 0.1, lamp]
+    - [at, 3, 8.3, 6.95, lamp]
+    - [shape, cylinder, pole]
+    - [shape, box, arm, lamp]
+    - [color, brown, pole]
+    - [color, orange, lamp]
+  good:
+  - |-
+    {"objects": [
+    {"name": "pole", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [5, 8.3, 3.7], "color": "brown"},
+    {"name": "arm", "shape": "box", "size": [2, 0.1, 0.1], "location": [3.85, 8.3, 7.05]},
+    {"name": "lamp", "shape": "box", "size": [0.3, 0.3, 0.1], "location": [3, 8.3, 6.95], "color": "orange"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "pole", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [5, 8.3, 3.7], "color": "brown"},
+    {"name": "arm", "shape": "box", "size": [2, 0.1, 0.1], "location": [4, 8.3, 7.05]},
+    {"name": "lamp", "shape": "box", "size": [0.3, 0.3, 0.1], "location": [3.15, 8.3, 6.95], "color": "orange"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "pole", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [5, 8.3, 3.7], "color": "brown"},
+    {"name": "arm", "shape": "box", "size": [2, 0.1, 0.1], "location": [3.85, 8.3, 7.05]},
+    {"name": "lamp", "shape": "box", "size": [0.3, 0.3, 0.1], "location": [3, 8.3, 7.15], "color": "orange"}
+    ]}
+- id: r04
+  skill: own
+  note: 'from lantern-dragon (town), simplified, 4 objects'
+  question: "A house with two storeys in an old canal town, four boxes, all centred on x 0, y 0. From the ground up, each resting on the one before: floor_1, roof_1, floor_2, roof_2. floor_1 is 7 wide, 5.4 deep and 2.7 high. floor_2 is 1 narrower and 0.8 less deep than floor_1, and just as high. Each roof is in total 1.5 wider and 1.8 deeper than the storey right under it. roof_1 is 0.5 high and roof_2 is 1.9 high."
+  accepted:
+    names: [floor_1, roof_1, floor_2, roof_2]
+    checks:
+    - [size, 7, 5.4, 2.7, floor_1]
+    - [at, 0, 0, 1.35, floor_1]
+    - [size, 8.5, 7.2, 0.5, roof_1]
+    - [at, 0, 0, 2.95, roof_1]
+    - [size, 6, 4.6, 2.7, floor_2]
+    - [at, 0, 0, 4.55, floor_2]
+    - [size, 7.5, 6.4, 1.9, roof_2]
+    - [at, 0, 0, 6.85, roof_2]
+    - [shape, box, floor_1, roof_1, floor_2, roof_2]
+  good:
+  - |-
+    {"objects": [
+    {"name": "floor_1", "shape": "box", "size": [7, 5.4, 2.7], "location": [0, 0, 1.35]},
+    {"name": "roof_1", "shape": "box", "size": [8.5, 7.2, 0.5], "location": [0, 0, 2.95]},
+    {"name": "floor_2", "shape": "box", "size": [6, 4.6, 2.7], "location": [0, 0, 4.55]},
+    {"name": "roof_2", "shape": "box", "size": [7.5, 6.4, 1.9], "location": [0, 0, 6.85]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "floor_1", "shape": "box", "size": [7, 5.4, 2.7], "location": [0, 0, 1.35]},
+    {"name": "roof_1", "shape": "box", "size": [8.5, 7.2, 0.5], "location": [0, 0, 2.95]},
+    {"name": "floor_2", "shape": "box", "size": [6, 4.6, 2.7], "location": [0, 0, 4.55]},
+    {"name": "roof_2", "shape": "box", "size": [8.5, 7.2, 1.9], "location": [0, 0, 6.85]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "floor_1", "shape": "box", "size": [7, 5.4, 2.7], "location": [0, 0, 1.35]},
+    {"name": "roof_1", "shape": "box", "size": [8.5, 7.2, 0.5], "location": [0, 0, 2.95]},
+    {"name": "floor_2", "shape": "box", "size": [6, 4.6, 2.7], "location": [0, 0, 4.05]},
+    {"name": "roof_2", "shape": "box", "size": [7.5, 6.4, 1.9], "location": [0, 0, 6.35]}
+    ]}
+- id: r05
+  skill: own
+  note: 'from tank-test (target), simplified, 5 objects'
+  question: "A shooting target of five boxes, symmetric about x 0. foot_left and foot_right, each 0.2 wide, 1.4 deep and 0.14 high, lie on the floor with their centres at x -1.1 and x 1.1, y 0. post_left and post_right, each 0.16 wide and 0.14 deep, stand on the middle of the feet, and their tops are 3.5 above the floor. board is 2.9 wide, 0.1 deep and 2.9 high, centred on x 0; it touches the front faces of both posts and its underside is 0.4 above the floor."
+  accepted:
+    names: [foot_left, foot_right, post_left, post_right, board]
+    checks:
+    - [size, 0.2, 1.4, 0.14, foot_left]
+    - [at, -1.1, 0, 0.07, foot_left]
+    - [size, 0.2, 1.4, 0.14, foot_right]
+    - [at, 1.1, 0, 0.07, foot_right]
+    - [size, 0.16, 0.14, 3.36, post_left]
+    - [at, -1.1, 0, 1.82, post_left]
+    - [size, 0.16, 0.14, 3.36, post_right]
+    - [at, 1.1, 0, 1.82, post_right]
+    - [size, 2.9, 0.1, 2.9, board]
+    - [at, 0, -0.12, 1.85, board]
+    - [shape, box, foot_left, foot_right, post_left, post_right, board]
+  good:
+  - |-
+    {"objects": [
+    {"name": "foot_left", "shape": "box", "size": [0.2, 1.4, 0.14], "location": [-1.1, 0, 0.07]},
+    {"name": "foot_right", "shape": "box", "size": [0.2, 1.4, 0.14], "location": [1.1, 0, 0.07]},
+    {"name": "post_left", "shape": "box", "size": [0.16, 0.14, 3.36], "location": [-1.1, 0, 1.82]},
+    {"name": "post_right", "shape": "box", "size": [0.16, 0.14, 3.36], "location": [1.1, 0, 1.82]},
+    {"name": "board", "shape": "box", "size": [2.9, 0.1, 2.9], "location": [0, -0.12, 1.85]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "foot_left", "shape": "box", "size": [0.2, 1.4, 0.14], "location": [-1.1, 0, 0.07]},
+    {"name": "foot_right", "shape": "box", "size": [0.2, 1.4, 0.14], "location": [1.1, 0, 0.07]},
+    {"name": "post_left", "shape": "box", "size": [0.16, 0.14, 3.36], "location": [-1.1, 0, 1.82]},
+    {"name": "post_right", "shape": "box", "size": [0.16, 0.14, 3.36], "location": [1.1, 0, 1.82]},
+    {"name": "board", "shape": "box", "size": [2.9, 0.1, 2.9], "location": [0, 0.12, 1.85]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "foot_left", "shape": "box", "size": [0.2, 1.4, 0.14], "location": [-1.1, 0, 0.07]},
+    {"name": "foot_right", "shape": "box", "size": [0.2, 1.4, 0.14], "location": [1.1, 0, 0.07]},
+    {"name": "post_left", "shape": "box", "size": [0.16, 0.14, 3.5], "location": [-1.1, 0, 1.89]},
+    {"name": "post_right", "shape": "box", "size": [0.16, 0.14, 3.5], "location": [1.1, 0, 1.89]},
+    {"name": "board", "shape": "box", "size": [2.9, 0.1, 2.9], "location": [0, -0.12, 1.85]}
+    ]}
+- id: r06
+  skill: own
+  note: 'from lantern-dragon (boats), simplified, 6 objects'
+  question: "A boat with a sunshade; the water is the floor. hull is a box 1.6 wide, 6 deep and 0.5 high on the floor, centred on x -2.4, y 17. awning is a box 1.5 wide, 2.2 deep and 0.1 high, exactly above the middle of the hull. Four boxes named post_front_left, post_front_right, post_back_left and post_back_right, each 0.06 wide, 0.06 deep and 1 high, stand on the hull and carry the awning, each at its corner with its outer faces flush with the edges of the awning."
+  accepted:
+    names: [hull, post_front_left, post_front_right, post_back_left, post_back_right, awning]
+    checks:
+    - [size, 1.6, 6, 0.5, hull]
+    - [at, -2.4, 17, 0.25, hull]
+    - [size, 0.06, 0.06, 1, post_front_left]
+    - [at, -3.12, 15.93, 1, post_front_left]
+    - [size, 0.06, 0.06, 1, post_front_right]
+    - [at, -1.68, 15.93, 1, post_front_right]
+    - [size, 0.06, 0.06, 1, post_back_left]
+    - [at, -3.12, 18.07, 1, post_back_left]
+    - [size, 0.06, 0.06, 1, post_back_right]
+    - [at, -1.68, 18.07, 1, post_back_right]
+    - [size, 1.5, 2.2, 0.1, awning]
+    - [at, -2.4, 17, 1.55, awning]
+    - [shape, box, hull, post_front_left, post_front_right, post_back_left, post_back_right, awning]
+  good:
+  - |-
+    {"objects": [
+    {"name": "hull", "shape": "box", "size": [1.6, 6, 0.5], "location": [-2.4, 17, 0.25]},
+    {"name": "post_front_left", "shape": "box", "size": [0.06, 0.06, 1], "location": [-3.12, 15.93, 1]},
+    {"name": "post_front_right", "shape": "box", "size": [0.06, 0.06, 1], "location": [-1.68, 15.93, 1]},
+    {"name": "post_back_left", "shape": "box", "size": [0.06, 0.06, 1], "location": [-3.12, 18.07, 1]},
+    {"name": "post_back_right", "shape": "box", "size": [0.06, 0.06, 1], "location": [-1.68, 18.07, 1]},
+    {"name": "awning", "shape": "box", "size": [1.5, 2.2, 0.1], "location": [-2.4, 17, 1.55]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "hull", "shape": "box", "size": [1.6, 6, 0.5], "location": [-2.4, 17, 0.25]},
+    {"name": "post_front_left", "shape": "box", "size": [0.06, 0.06, 1], "location": [-3.15, 15.9, 1]},
+    {"name": "post_front_right", "shape": "box", "size": [0.06, 0.06, 1], "location": [-1.65, 15.9, 1]},
+    {"name": "post_back_left", "shape": "box", "size": [0.06, 0.06, 1], "location": [-3.15, 18.1, 1]},
+    {"name": "post_back_right", "shape": "box", "size": [0.06, 0.06, 1], "location": [-1.65, 18.1, 1]},
+    {"name": "awning", "shape": "box", "size": [1.5, 2.2, 0.1], "location": [-2.4, 17, 1.55]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "hull", "shape": "box", "size": [1.6, 6, 0.5], "location": [-2.4, 17, 0.25]},
+    {"name": "post_front_left", "shape": "box", "size": [0.06, 0.06, 1], "location": [-3.12, 15.93, 0.5]},
+    {"name": "post_front_right", "shape": "box", "size": [0.06, 0.06, 1], "location": [-1.68, 15.93, 0.5]},
+    {"name": "post_back_left", "shape": "box", "size": [0.06, 0.06, 1], "location": [-3.12, 18.07, 0.5]},
+    {"name": "post_back_right", "shape": "box", "size": [0.06, 0.06, 1], "location": [-1.68, 18.07, 0.5]},
+    {"name": "awning", "shape": "box", "size": [1.5, 2.2, 0.1], "location": [-2.4, 17, 1.05]}
+    ]}
+- id: r07
+  skill: own
+  note: 'from tank-test, simplified, 7 objects'
+  question: "A tank with its barrel to the right. hull is a green box 6.6 wide, 2.4 deep and 1 high, centred on x 0, y 0, its underside 0.4 above the floor. Two black boxes, each 6 wide, 0.5 deep and 0.9 high, stand on the floor centred on x 0: track_near touches the front face of the hull and track_far its back face. turret is a green cylinder 3.4 in diameter and 0.8 high that stands on the hull, its centre at x 0.2, y 0. barrel is a box 4 wide, 0.2 deep and 0.2 high on y 0 that sticks out to the right: its left end touches the rightmost point of the turret, and its centre is as high as the centre of the turret. Two cylinders stand on the turret at y 0: hatch, 1 in diameter and 0.2 high, with its centre 0.5 to the left of the centre of the turret, and antenna, 0.1 in diameter and 1.6 high, with its centre 1.2 to the left of the centre of the turret."
+  accepted:
+    names: [hull, track_near, track_far, turret, barrel, hatch, antenna]
+    checks:
+    - [size, 6.6, 2.4, 1, hull]
+    - [at, 0, 0, 0.9, hull]
+    - [size, 6, 0.5, 0.9, track_near]
+    - [at, 0, -1.45, 0.45, track_near]
+    - [size, 6, 0.5, 0.9, track_far]
+    - [at, 0, 1.45, 0.45, track_far]
+    - [size, 3.4, 3.4, 0.8, turret]
+    - [at, 0.2, 0, 1.8, turret]
+    - [size, 4, 0.2, 0.2, barrel]
+    - [at, 3.9, 0, 1.8, barrel]
+    - [size, 1, 1, 0.2, hatch]
+    - [at, -0.3, 0, 2.3, hatch]
+    - [size, 0.1, 0.1, 1.6, antenna]
+    - [at, -1, 0, 3, antenna]
+    - [shape, box, hull, track_near, track_far, barrel]
+    - [shape, cylinder, turret, hatch, antenna]
+    - [color, green, hull, turret]
+    - [color, black, track_near, track_far]
+  good:
+  - |-
+    {"objects": [
+    {"name": "hull", "shape": "box", "size": [6.6, 2.4, 1], "location": [0, 0, 0.9], "color": "green"},
+    {"name": "track_near", "shape": "box", "size": [6, 0.5, 0.9], "location": [0, -1.45, 0.45], "color": "black"},
+    {"name": "track_far", "shape": "box", "size": [6, 0.5, 0.9], "location": [0, 1.45, 0.45], "color": "black"},
+    {"name": "turret", "shape": "cylinder", "size": [3.4, 3.4, 0.8], "location": [0.2, 0, 1.8], "color": "green"},
+    {"name": "barrel", "shape": "box", "size": [4, 0.2, 0.2], "location": [3.9, 0, 1.8]},
+    {"name": "hatch", "shape": "cylinder", "size": [1, 1, 0.2], "location": [-0.3, 0, 2.3]},
+    {"name": "antenna", "shape": "cylinder", "size": [0.1, 0.1, 1.6], "location": [-1, 0, 3]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "hull", "shape": "box", "size": [6.6, 2.4, 1], "location": [0, 0, 0.9], "color": "green"},
+    {"name": "track_near", "shape": "box", "size": [6, 0.5, 0.9], "location": [0, -1.45, 0.45], "color": "black"},
+    {"name": "track_far", "shape": "box", "size": [6, 0.5, 0.9], "location": [0, 1.45, 0.45], "color": "black"},
+    {"name": "turret", "shape": "cylinder", "size": [3.4, 3.4, 0.8], "location": [0.2, 0, 1.8], "color": "green"},
+    {"name": "barrel", "shape": "box", "size": [4, 0.2, 0.2], "location": [3.7, 0, 1.8]},
+    {"name": "hatch", "shape": "cylinder", "size": [1, 1, 0.2], "location": [-0.3, 0, 2.3]},
+    {"name": "antenna", "shape": "cylinder", "size": [0.1, 0.1, 1.6], "location": [-1, 0, 3]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "hull", "shape": "box", "size": [6.6, 2.4, 1], "location": [0, 0, 0.9], "color": "green"},
+    {"name": "track_near", "shape": "box", "size": [6, 0.5, 0.9], "location": [0, -1.45, 0.45], "color": "black"},
+    {"name": "track_far", "shape": "box", "size": [6, 0.5, 0.9], "location": [0, 1.45, 0.45], "color": "black"},
+    {"name": "turret", "shape": "cylinder", "size": [3.4, 3.4, 0.8], "location": [0.2, 0, 1.8], "color": "green"},
+    {"name": "barrel", "shape": "box", "size": [4, 0.2, 0.2], "location": [3.9, 0, 1.8]},
+    {"name": "hatch", "shape": "cylinder", "size": [1, 1, 0.2], "location": [-0.5, 0, 2.3]},
+    {"name": "antenna", "shape": "cylinder", "size": [0.1, 0.1, 1.6], "location": [-1.2, 0, 3]}
+    ]}
+- id: r08
+  skill: own
+  note: 'from space-station-test, simplified, 8 objects'
+  question: "The modules of a space station, eight boxes on the floor, each 4.4 high. Six of them form a row from left to right in which each touches the next: zvezda, zarya, unity, destiny, harmony and dragon. Their widths in that order are 12.5, 12, 6, 8.6, 7 and 5. They are all 4.4 deep and centred on y 0, and the left face of zvezda is at x -25. Two more touch harmony and are centred on its x: kibo, 4.4 wide and 11 deep, touches its back face, and columbus, 4.4 wide and 7 deep, touches its front face."
+  accepted:
+    names: [zvezda, zarya, unity, destiny, harmony, dragon, kibo, columbus]
+    checks:
+    - [size, 12.5, 4.4, 4.4, zvezda]
+    - [at, -18.75, 0, 2.2, zvezda]
+    - [size, 12, 4.4, 4.4, zarya]
+    - [at, -6.5, 0, 2.2, zarya]
+    - [size, 6, 4.4, 4.4, unity]
+    - [at, 2.5, 0, 2.2, unity]
+    - [size, 8.6, 4.4, 4.4, destiny]
+    - [at, 9.8, 0, 2.2, destiny]
+    - [size, 7, 4.4, 4.4, harmony]
+    - [at, 17.6, 0, 2.2, harmony]
+    - [size, 5, 4.4, 4.4, dragon]
+    - [at, 23.6, 0, 2.2, dragon]
+    - [size, 4.4, 11, 4.4, kibo]
+    - [at, 17.6, 7.7, 2.2, kibo]
+    - [size, 4.4, 7, 4.4, columbus]
+    - [at, 17.6, -5.7, 2.2, columbus]
+    - [shape, box, zvezda, zarya, unity, destiny, harmony, dragon, kibo, columbus]
+  good:
+  - |-
+    {"objects": [
+    {"name": "zvezda", "shape": "box", "size": [12.5, 4.4, 4.4], "location": [-18.75, 0, 2.2]},
+    {"name": "zarya", "shape": "box", "size": [12, 4.4, 4.4], "location": [-6.5, 0, 2.2]},
+    {"name": "unity", "shape": "box", "size": [6, 4.4, 4.4], "location": [2.5, 0, 2.2]},
+    {"name": "destiny", "shape": "box", "size": [8.6, 4.4, 4.4], "location": [9.8, 0, 2.2]},
+    {"name": "harmony", "shape": "box", "size": [7, 4.4, 4.4], "location": [17.6, 0, 2.2]},
+    {"name": "dragon", "shape": "box", "size": [5, 4.4, 4.4], "location": [23.6, 0, 2.2]},
+    {"name": "kibo", "shape": "box", "size": [4.4, 11, 4.4], "location": [17.6, 7.7, 2.2]},
+    {"name": "columbus", "shape": "box", "size": [4.4, 7, 4.4], "location": [17.6, -5.7, 2.2]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "zvezda", "shape": "box", "size": [12.5, 4.4, 4.4], "location": [-18.75, 0, 2.2]},
+    {"name": "zarya", "shape": "box", "size": [12, 4.4, 4.4], "location": [-6.5, 0, 2.2]},
+    {"name": "unity", "shape": "box", "size": [6, 4.4, 4.4], "location": [2.5, 0, 2.2]},
+    {"name": "destiny", "shape": "box", "size": [8.6, 4.4, 4.4], "location": [9.8, 0, 2.2]},
+    {"name": "harmony", "shape": "box", "size": [7, 4.4, 4.4], "location": [17.6, 0, 2.2]},
+    {"name": "dragon", "shape": "box", "size": [5, 4.4, 4.4], "location": [23.6, 0, 2.2]},
+    {"name": "kibo", "shape": "box", "size": [4.4, 11, 4.4], "location": [17.6, -7.7, 2.2]},
+    {"name": "columbus", "shape": "box", "size": [4.4, 7, 4.4], "location": [17.6, 5.7, 2.2]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "zvezda", "shape": "box", "size": [12.5, 4.4, 4.4], "location": [-18.75, 0, 2.2]},
+    {"name": "zarya", "shape": "box", "size": [12, 4.4, 4.4], "location": [-6.5, 0, 2.2]},
+    {"name": "unity", "shape": "box", "size": [6, 4.4, 4.4], "location": [2.5, 0, 2.2]},
+    {"name": "destiny", "shape": "box", "size": [8.6, 4.4, 4.4], "location": [9.8, 0, 2.2]},
+    {"name": "harmony", "shape": "box", "size": [7, 4.4, 4.4], "location": [18.6, 0, 2.2]},
+    {"name": "dragon", "shape": "box", "size": [5, 4.4, 4.4], "location": [24.6, 0, 2.2]},
+    {"name": "kibo", "shape": "box", "size": [4.4, 11, 4.4], "location": [18.6, 7.7, 2.2]},
+    {"name": "columbus", "shape": "box", "size": [4.4, 7, 4.4], "location": [18.6, -5.7, 2.2]}
+    ]}
+- id: r09
+  skill: own
+  note: 'from night-street, simplified, 6 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"road\", \"shape\": \"box\", \"size\": [10.8, 60, 0.1], \"location\": [0, 30, 0.05], \"color\": \"black\"}, {\"name\": \"pole\", \"shape\": \"cylinder\", \"size\": [0.3, 0.3, 7.4], \"location\": [6, 8.3, 3.7], \"color\": \"brown\"}, {\"name\": \"post\", \"shape\": \"cylinder\", \"size\": [0.12, 0.12, 1.4], \"location\": [6, 10.6, 0.7], \"color\": \"yellow\"}, {\"name\": \"mailbox\", \"shape\": \"box\", \"size\": [0.6, 0.4, 1.4], \"location\": [7.7, 37, 0.7], \"color\": \"green\"}, {\"name\": \"car\", \"shape\": \"box\", \"size\": [1.8, 4.4, 1.6], \"location\": [-2, 50, 0.9], \"color\": \"blue\"}, {\"name\": \"house\", \"shape\": \"box\", \"size\": [9, 15, 4.6], \"location\": [-16.2, 38, 2.3], \"color\": \"white\"}]} Make three changes. The car drives 20 towards the front of the scene. The post moves to the other side of the road, at the same distance from the edge of the road and with the same y. The pole becomes 1 higher and still stands on the floor. Change nothing else and answer with the whole new scene."
+  accepted:
+    names: [road, pole, post, mailbox, car, house]
+    checks:
+    - [size, 10.8, 60, 0.1, road]
+    - [at, 0, 30, 0.05, road]
+    - [size, 0.3, 0.3, 8.4, pole]
+    - [at, 6, 8.3, 4.2, pole]
+    - [size, 0.12, 0.12, 1.4, post]
+    - [at, -6, 10.6, 0.7, post]
+    - [size, 0.6, 0.4, 1.4, mailbox]
+    - [at, 7.7, 37, 0.7, mailbox]
+    - [size, 1.8, 4.4, 1.6, car]
+    - [at, -2, 30, 0.9, car]
+    - [size, 9, 15, 4.6, house]
+    - [at, -16.2, 38, 2.3, house]
+    - [shape, box, road, mailbox, car, house]
+    - [shape, cylinder, pole, post]
+    - [color, black, road]
+    - [color, brown, pole]
+    - [color, yellow, post]
+    - [color, green, mailbox]
+    - [color, blue, car]
+    - [color, white, house]
+  good:
+  - |-
+    {"objects": [
+    {"name": "road", "shape": "box", "size": [10.8, 60, 0.1], "location": [0, 30, 0.05], "color": "black"},
+    {"name": "pole", "shape": "cylinder", "size": [0.3, 0.3, 8.4], "location": [6, 8.3, 4.2], "color": "brown"},
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [-6, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [7.7, 37, 0.7], "color": "green"},
+    {"name": "car", "shape": "box", "size": [1.8, 4.4, 1.6], "location": [-2, 30, 0.9], "color": "blue"},
+    {"name": "house", "shape": "box", "size": [9, 15, 4.6], "location": [-16.2, 38, 2.3], "color": "white"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "road", "shape": "box", "size": [10.8, 60, 0.1], "location": [0, 30, 0.05], "color": "black"},
+    {"name": "pole", "shape": "cylinder", "size": [0.3, 0.3, 8.4], "location": [6, 8.3, 4.2], "color": "brown"},
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [-6, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [7.7, 37, 0.7], "color": "green"},
+    {"name": "car", "shape": "box", "size": [1.8, 4.4, 1.6], "location": [-2, 70, 0.9], "color": "blue"},
+    {"name": "house", "shape": "box", "size": [9, 15, 4.6], "location": [-16.2, 38, 2.3], "color": "white"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "road", "shape": "box", "size": [10.8, 60, 0.1], "location": [0, 30, 0.05], "color": "black"},
+    {"name": "pole", "shape": "cylinder", "size": [0.3, 0.3, 8.4], "location": [6, 8.3, 3.7], "color": "brown"},
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [-6, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [7.7, 37, 0.7], "color": "green"},
+    {"name": "car", "shape": "box", "size": [1.8, 4.4, 1.6], "location": [-2, 30, 0.9], "color": "blue"},
+    {"name": "house", "shape": "box", "size": [9, 15, 4.6], "location": [-16.2, 38, 2.3], "color": "white"}
+    ]}
+- id: r10
+  skill: own
+  note: 'from space-station-test, simplified, 9 objects'
+  question: "The solar wings of a space station, symmetric about x 0 and about y 0. A grey box named truss, 3.6 wide, 110 deep and 3 high, is centred on x 0, y 0, its underside 6 above the floor. Eight boxes, each 33 wide, 11 deep and 0.1 high, are the wings, all with their centres as high as the centre of the truss. wing_left_1 to wing_left_4, from front to back, touch the left face of the truss, and wing_right_1 to wing_right_4, from front to back, touch its right face. The outermost wings, numbers 1 and 4, have their centres 49 in front of and behind y 0. Between wing 1 and wing 2, and also between wing 3 and wing 4, there is a free gap of 2."
+  accepted:
+    names: [truss, wing_left_1, wing_left_2, wing_left_3, wing_left_4, wing_right_1, wing_right_2, wing_right_3, wing_right_4]
+    checks:
+    - [size, 3.6, 110, 3, truss]
+    - [at, 0, 0, 7.5, truss]
+    - [size, 33, 11, 0.1, wing_left_1]
+    - [at, -18.3, -49, 7.5, wing_left_1]
+    - [size, 33, 11, 0.1, wing_left_2]
+    - [at, -18.3, -36, 7.5, wing_left_2]
+    - [size, 33, 11, 0.1, wing_left_3]
+    - [at, -18.3, 36, 7.5, wing_left_3]
+    - [size, 33, 11, 0.1, wing_left_4]
+    - [at, -18.3, 49, 7.5, wing_left_4]
+    - [size, 33, 11, 0.1, wing_right_1]
+    - [at, 18.3, -49, 7.5, wing_right_1]
+    - [size, 33, 11, 0.1, wing_right_2]
+    - [at, 18.3, -36, 7.5, wing_right_2]
+    - [size, 33, 11, 0.1, wing_right_3]
+    - [at, 18.3, 36, 7.5, wing_right_3]
+    - [size, 33, 11, 0.1, wing_right_4]
+    - [at, 18.3, 49, 7.5, wing_right_4]
+    - [shape, box, truss, wing_left_1, wing_left_2, wing_left_3, wing_left_4, wing_right_1, wing_right_2, wing_right_3, wing_right_4]
+    - [color, grey, truss]
+  good:
+  - |-
+    {"objects": [
+    {"name": "truss", "shape": "box", "size": [3.6, 110, 3], "location": [0, 0, 7.5], "color": "grey"},
+    {"name": "wing_left_1", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, -49, 7.5]},
+    {"name": "wing_left_2", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, -36, 7.5]},
+    {"name": "wing_left_3", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, 36, 7.5]},
+    {"name": "wing_left_4", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, 49, 7.5]},
+    {"name": "wing_right_1", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, -49, 7.5]},
+    {"name": "wing_right_2", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, -36, 7.5]},
+    {"name": "wing_right_3", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, 36, 7.5]},
+    {"name": "wing_right_4", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, 49, 7.5]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "truss", "shape": "box", "size": [3.6, 110, 3], "location": [0, 0, 7.5], "color": "grey"},
+    {"name": "wing_left_1", "shape": "box", "size": [33, 11, 0.1], "location": [-16.5, -49, 7.5]},
+    {"name": "wing_left_2", "shape": "box", "size": [33, 11, 0.1], "location": [-16.5, -36, 7.5]},
+    {"name": "wing_left_3", "shape": "box", "size": [33, 11, 0.1], "location": [-16.5, 36, 7.5]},
+    {"name": "wing_left_4", "shape": "box", "size": [33, 11, 0.1], "location": [-16.5, 49, 7.5]},
+    {"name": "wing_right_1", "shape": "box", "size": [33, 11, 0.1], "location": [16.5, -49, 7.5]},
+    {"name": "wing_right_2", "shape": "box", "size": [33, 11, 0.1], "location": [16.5, -36, 7.5]},
+    {"name": "wing_right_3", "shape": "box", "size": [33, 11, 0.1], "location": [16.5, 36, 7.5]},
+    {"name": "wing_right_4", "shape": "box", "size": [33, 11, 0.1], "location": [16.5, 49, 7.5]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "truss", "shape": "box", "size": [3.6, 110, 3], "location": [0, 0, 7.5], "color": "grey"},
+    {"name": "wing_left_1", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, -49, 7.5]},
+    {"name": "wing_left_2", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, -47, 7.5]},
+    {"name": "wing_left_3", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, 47, 7.5]},
+    {"name": "wing_left_4", "shape": "box", "size": [33, 11, 0.1], "location": [-18.3, 49, 7.5]},
+    {"name": "wing_right_1", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, -49, 7.5]},
+    {"name": "wing_right_2", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, -47, 7.5]},
+    {"name": "wing_right_3", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, 47, 7.5]},
+    {"name": "wing_right_4", "shape": "box", "size": [33, 11, 0.1], "location": [18.3, 49, 7.5]}
+    ]}
+- id: r11
+  skill: own
+  note: 'from lantern-dragon (pagoda), simplified, 11 objects'
+  question: "A pagoda with five storeys, centred on x 0, y 0. Every storey is a box with a roof, also a box, on top of it. From the ground up: storey_1, roof_1, storey_2, roof_2 and so on to storey_5, roof_5, each resting on the one before. storey_1 is 5.6 wide, 5.6 deep and 2.5 high. Each next storey is 0.5 narrower, 0.5 less deep and 0.1 lower than the storey before it. Every roof is 0.5 high and in total 4 wider and 4 deeper than the storey right under it. A yellow cone named spire, 0.7 in diameter and 3.6 high, stands on the middle of roof_5."
+  accepted:
+    names: [storey_1, roof_1, storey_2, roof_2, storey_3, roof_3, storey_4, roof_4, storey_5, roof_5, spire]
+    checks:
+    - [size, 5.6, 5.6, 2.5, storey_1]
+    - [at, 0, 0, 1.25, storey_1]
+    - [size, 9.6, 9.6, 0.5, roof_1]
+    - [at, 0, 0, 2.75, roof_1]
+    - [size, 5.1, 5.1, 2.4, storey_2]
+    - [at, 0, 0, 4.2, storey_2]
+    - [size, 9.1, 9.1, 0.5, roof_2]
+    - [at, 0, 0, 5.65, roof_2]
+    - [size, 4.6, 4.6, 2.3, storey_3]
+    - [at, 0, 0, 7.05, storey_3]
+    - [size, 8.6, 8.6, 0.5, roof_3]
+    - [at, 0, 0, 8.45, roof_3]
+    - [size, 4.1, 4.1, 2.2, storey_4]
+    - [at, 0, 0, 9.8, storey_4]
+    - [size, 8.1, 8.1, 0.5, roof_4]
+    - [at, 0, 0, 11.15, roof_4]
+    - [size, 3.6, 3.6, 2.1, storey_5]
+    - [at, 0, 0, 12.45, storey_5]
+    - [size, 7.6, 7.6, 0.5, roof_5]
+    - [at, 0, 0, 13.75, roof_5]
+    - [size, 0.7, 0.7, 3.6, spire]
+    - [at, 0, 0, 15.8, spire]
+    - [shape, box, storey_1, roof_1, storey_2, roof_2, storey_3, roof_3, storey_4, roof_4, storey_5, roof_5]
+    - [shape, cone, spire]
+    - [color, yellow, spire]
+  good:
+  - |-
+    {"objects": [
+    {"name": "storey_1", "shape": "box", "size": [5.6, 5.6, 2.5], "location": [0, 0, 1.25]},
+    {"name": "roof_1", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 2.75]},
+    {"name": "storey_2", "shape": "box", "size": [5.1, 5.1, 2.4], "location": [0, 0, 4.2]},
+    {"name": "roof_2", "shape": "box", "size": [9.1, 9.1, 0.5], "location": [0, 0, 5.65]},
+    {"name": "storey_3", "shape": "box", "size": [4.6, 4.6, 2.3], "location": [0, 0, 7.05]},
+    {"name": "roof_3", "shape": "box", "size": [8.6, 8.6, 0.5], "location": [0, 0, 8.45]},
+    {"name": "storey_4", "shape": "box", "size": [4.1, 4.1, 2.2], "location": [0, 0, 9.8]},
+    {"name": "roof_4", "shape": "box", "size": [8.1, 8.1, 0.5], "location": [0, 0, 11.15]},
+    {"name": "storey_5", "shape": "box", "size": [3.6, 3.6, 2.1], "location": [0, 0, 12.45]},
+    {"name": "roof_5", "shape": "box", "size": [7.6, 7.6, 0.5], "location": [0, 0, 13.75]},
+    {"name": "spire", "shape": "cone", "size": [0.7, 0.7, 3.6], "location": [0, 0, 15.8], "color": "yellow"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "storey_1", "shape": "box", "size": [5.6, 5.6, 2.5], "location": [0, 0, 1.25]},
+    {"name": "roof_1", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 2.75]},
+    {"name": "storey_2", "shape": "box", "size": [5.1, 5.1, 2.4], "location": [0, 0, 4.2]},
+    {"name": "roof_2", "shape": "box", "size": [9.1, 9.1, 0.5], "location": [0, 0, 5.65]},
+    {"name": "storey_3", "shape": "box", "size": [4.6, 4.6, 2.3], "location": [0, 0, 7.05]},
+    {"name": "roof_3", "shape": "box", "size": [8.6, 8.6, 0.5], "location": [0, 0, 8.45]},
+    {"name": "storey_4", "shape": "box", "size": [4.1, 4.1, 2.2], "location": [0, 0, 9.8]},
+    {"name": "roof_4", "shape": "box", "size": [8.1, 8.1, 0.5], "location": [0, 0, 11.15]},
+    {"name": "storey_5", "shape": "box", "size": [3.6, 3.6, 2.1], "location": [0, 0, 11.95]},
+    {"name": "roof_5", "shape": "box", "size": [7.6, 7.6, 0.5], "location": [0, 0, 13.25]},
+    {"name": "spire", "shape": "cone", "size": [0.7, 0.7, 3.6], "location": [0, 0, 15.3], "color": "yellow"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "storey_1", "shape": "box", "size": [5.6, 5.6, 2.5], "location": [0, 0, 1.25]},
+    {"name": "roof_1", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 2.75]},
+    {"name": "storey_2", "shape": "box", "size": [5.1, 5.1, 2.4], "location": [0, 0, 4.2]},
+    {"name": "roof_2", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 5.65]},
+    {"name": "storey_3", "shape": "box", "size": [4.6, 4.6, 2.3], "location": [0, 0, 7.05]},
+    {"name": "roof_3", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 8.45]},
+    {"name": "storey_4", "shape": "box", "size": [4.1, 4.1, 2.2], "location": [0, 0, 9.8]},
+    {"name": "roof_4", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 11.15]},
+    {"name": "storey_5", "shape": "box", "size": [3.6, 3.6, 2.1], "location": [0, 0, 12.45]},
+    {"name": "roof_5", "shape": "box", "size": [9.6, 9.6, 0.5], "location": [0, 0, 13.75]},
+    {"name": "spire", "shape": "cone", "size": [0.7, 0.7, 3.6], "location": [0, 0, 15.8], "color": "yellow"}
+    ]}
+- id: r12
+  skill: own
+  note: 'from night-street, simplified, 12 objects'
+  question: "A street that runs from front to back. road is a box 10.8 wide, 60 deep and 0.1 high on the floor, centred on x 0, and its front end is at y 0. sidewalk_left and sidewalk_right are boxes 1.2 wide, 0.2 high and as deep as the road, on the floor to the left and right of it, level with its ends. Between the road and each sidewalk is a strip of grass 1.5 wide; do not add the grass. In the middle of the right strip of grass, on the floor, stand pole_near, a cylinder 0.3 in diameter and 7.4 high at y 8; post, a yellow cylinder 0.12 in diameter and 1.4 high at y 10.6; and mailbox, a green box 0.6 wide, 0.4 deep and 1.4 high at y 37. pole_far, a cylinder of the same size as pole_near, stands on the floor in the middle of the left strip at y 48. car is a box 1.8 wide, 4.4 deep and 1.6 high that stands on the road at y 20, in the middle of the left half of the road. house_left and house_right are boxes 9 wide, 15 deep and 4.6 high on the floor: house_left at y 38, with 6 of free space between it and sidewalk_left, and house_right at y 50, with 20 of free space between it and sidewalk_right. trunk is a cylinder 0.8 in diameter and 6 high on the floor at x 14, y 45, and crown is a sphere 8 in diameter that rests on the middle of its top."
+  accepted:
+    names: [road, sidewalk_left, sidewalk_right, pole_near, pole_far, post, mailbox, car, house_left, house_right, trunk, crown]
+    checks:
+    - [size, 10.8, 60, 0.1, road]
+    - [at, 0, 30, 0.05, road]
+    - [size, 1.2, 60, 0.2, sidewalk_left]
+    - [at, -7.5, 30, 0.1, sidewalk_left]
+    - [size, 1.2, 60, 0.2, sidewalk_right]
+    - [at, 7.5, 30, 0.1, sidewalk_right]
+    - [size, 0.3, 0.3, 7.4, pole_near]
+    - [at, 6.15, 8, 3.7, pole_near]
+    - [size, 0.3, 0.3, 7.4, pole_far]
+    - [at, -6.15, 48, 3.7, pole_far]
+    - [size, 0.12, 0.12, 1.4, post]
+    - [at, 6.15, 10.6, 0.7, post]
+    - [size, 0.6, 0.4, 1.4, mailbox]
+    - [at, 6.15, 37, 0.7, mailbox]
+    - [size, 1.8, 4.4, 1.6, car]
+    - [at, -2.7, 20, 0.9, car]
+    - [size, 9, 15, 4.6, house_left]
+    - [at, -18.6, 38, 2.3, house_left]
+    - [size, 9, 15, 4.6, house_right]
+    - [at, 32.6, 50, 2.3, house_right]
+    - [size, 0.8, 0.8, 6, trunk]
+    - [at, 14, 45, 3, trunk]
+    - [size, 8, 8, 8, crown]
+    - [at, 14, 45, 10, crown]
+    - [shape, box, road, sidewalk_left, sidewalk_right, mailbox, car, house_left, house_right]
+    - [shape, cylinder, pole_near, pole_far, post, trunk]
+    - [shape, sphere, crown]
+    - [color, yellow, post]
+    - [color, green, mailbox]
+  good:
+  - |-
+    {"objects": [
+    {"name": "road", "shape": "box", "size": [10.8, 60, 0.1], "location": [0, 30, 0.05]},
+    {"name": "sidewalk_left", "shape": "box", "size": [1.2, 60, 0.2], "location": [-7.5, 30, 0.1]},
+    {"name": "sidewalk_right", "shape": "box", "size": [1.2, 60, 0.2], "location": [7.5, 30, 0.1]},
+    {"name": "pole_near", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [6.15, 8, 3.7]},
+    {"name": "pole_far", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [-6.15, 48, 3.7]},
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [6.15, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [6.15, 37, 0.7], "color": "green"},
+    {"name": "car", "shape": "box", "size": [1.8, 4.4, 1.6], "location": [-2.7, 20, 0.9]},
+    {"name": "house_left", "shape": "box", "size": [9, 15, 4.6], "location": [-18.6, 38, 2.3]},
+    {"name": "house_right", "shape": "box", "size": [9, 15, 4.6], "location": [32.6, 50, 2.3]},
+    {"name": "trunk", "shape": "cylinder", "size": [0.8, 0.8, 6], "location": [14, 45, 3]},
+    {"name": "crown", "shape": "sphere", "size": [8, 8, 8], "location": [14, 45, 10]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "road", "shape": "box", "size": [10.8, 60, 0.1], "location": [0, 30, 0.05]},
+    {"name": "sidewalk_left", "shape": "box", "size": [1.2, 60, 0.2], "location": [-7.5, 30, 0.1]},
+    {"name": "sidewalk_right", "shape": "box", "size": [1.2, 60, 0.2], "location": [7.5, 30, 0.1]},
+    {"name": "pole_near", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [6.15, 8, 3.7]},
+    {"name": "pole_far", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [-6.15, 48, 3.7]},
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [6.15, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [6.15, 37, 0.7], "color": "green"},
+    {"name": "car", "shape": "box", "size": [1.8, 4.4, 1.6], "location": [-2.7, 20, 0.8]},
+    {"name": "house_left", "shape": "box", "size": [9, 15, 4.6], "location": [-18.6, 38, 2.3]},
+    {"name": "house_right", "shape": "box", "size": [9, 15, 4.6], "location": [32.6, 50, 2.3]},
+    {"name": "trunk", "shape": "cylinder", "size": [0.8, 0.8, 6], "location": [14, 45, 3]},
+    {"name": "crown", "shape": "sphere", "size": [8, 8, 8], "location": [14, 45, 10]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "road", "shape": "box", "size": [10.8, 60, 0.1], "location": [0, 30, 0.05]},
+    {"name": "sidewalk_left", "shape": "box", "size": [1.2, 60, 0.2], "location": [-7.5, 30, 0.1]},
+    {"name": "sidewalk_right", "shape": "box", "size": [1.2, 60, 0.2], "location": [7.5, 30, 0.1]},
+    {"name": "pole_near", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [5.4, 8, 3.7]},
+    {"name": "pole_far", "shape": "cylinder", "size": [0.3, 0.3, 7.4], "location": [-5.4, 48, 3.7]},
+    {"name": "post", "shape": "cylinder", "size": [0.12, 0.12, 1.4], "location": [6.15, 10.6, 0.7], "color": "yellow"},
+    {"name": "mailbox", "shape": "box", "size": [0.6, 0.4, 1.4], "location": [6.15, 37, 0.7], "color": "green"},
+    {"name": "car", "shape": "box", "size": [1.8, 4.4, 1.6], "location": [-2.7, 20, 0.9]},
+    {"name": "house_left", "shape": "box", "size": [9, 15, 4.6], "location": [-18.6, 38, 2.3]},
+    {"name": "house_right", "shape": "box", "size": [9, 15, 4.6], "location": [32.6, 50, 2.3]},
+    {"name": "trunk", "shape": "cylinder", "size": [0.8, 0.8, 6], "location": [14, 45, 3]},
+    {"name": "crown", "shape": "sphere", "size": [8, 8, 8], "location": [14, 45, 10]}
+    ]}

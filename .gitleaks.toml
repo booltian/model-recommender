@@ -1,0 +1,8 @@
+title = "model-recommender"
+
+[extend]
+useDefault = true
+
+[allowlist]
+  description = "Fake key in critic.yaml seeded-bug snippet (benchmark test case, not a secret)"
+  regexes = ['''sk-prod-a3f9c2d1e8b74a56''']

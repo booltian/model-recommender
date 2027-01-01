@@ -1,0 +1,15 @@
+
+task                    ref→must PASS  wrong→must FAIL   status
+---------------------------------------------------------------
+rotate_list                    PASS ✓           FAIL ✓       OK
+sliding_window_max             PASS ✓           FAIL ✓       OK
+nth_element                    PASS ✓           FAIL ✓       OK
+bisect_insert                  PASS ✓           FAIL ✓       OK
+parse_key_value                PASS ✓           FAIL ✓       OK
+parse_csv_line                 PASS ✓           FAIL ✓       OK
+deep_merge                     PASS ✓           FAIL ✓       OK
+flatten_nested                 PASS ✓           FAIL ✓       OK
+tree_height                    PASS ✓           FAIL ✓       OK
+count_paths                    PASS ✓           FAIL ✓       OK
+
+RESULT: ALL 10 TASKS OK — reference passes, wrong solution fails

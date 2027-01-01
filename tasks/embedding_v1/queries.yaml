@@ -1,0 +1,136 @@
+# embedding_v1 queries -- DRAFT, not frozen. Needs the user's blind audit before any model is scored.
+#
+# Each query is a question about this project, written in different words from the chunk that answers it.
+# relevant: the chunk ids in tasks/embedding_v1/corpus.jsonl (corpus sha256 eb8bf86d8361bc84) that answer it;
+# a model passes the query when any of them is in its top k (roles/embedding_v1.yaml).
+# Drafted 2026-12-03 by Claude from the chunk texts; labels not yet checked by a second reader.
+# Revision 2 (same day, before any model call): q03 q12 q22 q30 q36 q39 reworded to drop words copied from their
+# chunks, because BM25 alone passed 25/41 (limit 0.6). Checked against BM25 only, never against an embedding model.
+# Revision 3 (2026-12-03, label audit by Claude at the user's request; NOT the user's blind audit): every listed chunk
+# answers its query; from BM25's top 3, three unlisted answers added: q02 NOTES:74:0, q20 NOTES_PIPELINE_HARNESS:20:5,
+# q32 NOTES_PIPELINE_HARNESS:114:0. q06 NOTES:60:0 (borderline) added by the user's decision (2026-12-03): its SymPy
+# hand labels say simplify()/Eq() on user strings are VULN because they call sympify.
+queries:
+  - id: q01
+    query: Why does Ollama's list of loaded models give the wrong memory figure for the small Gemma model, and what is measured instead?
+    relevant: ["NOTES:11:0"]
+  - id: q02
+    query: On the combined set of standard and hard coding tasks, by how many tasks may the leader beat another model and still count as a tie?
+    relevant: ["NOTES:18:0", "NOTES:74:0"]
+  - id: q03
+    query: Which model's inner monologue could not be switched off, and what special setup would it need before being compared again?
+    relevant: ["NOTES:21:0", "NOTES:21:1"]
+  - id: q04
+    query: Why did the security reviewer add nothing when it was paired with the weak small coder?
+    relevant: ["NOTES:37:0"]
+  - id: q05
+    query: Is writing Python objects to disk with pickle treated as a blocking security problem or only a warning?
+    relevant: ["NOTES:50:0"]
+  - id: q06
+    query: Is it risky to turn a formula a user typed into an expression with the symbolic math library?
+    relevant: ["NOTES:51:0", "NOTES:60:0"]
+  - id: q07
+    query: Is an old, broken hash function acceptable when it only checks that a downloaded file arrived intact?
+    relevant: ["NOTES:52:0"]
+  - id: q08
+    query: Does passing a program and its arguments as a list, without going through a shell, count as safe?
+    relevant: ["NOTES:54:0"]
+  - id: q09
+    query: At the smallest context size tested, how much extra memory did keeping both models loaded at once cost?
+    relevant: ["NOTES:82:0"]
+  - id: q10
+    query: At the middle context size, did the two models slow each other down when both were on the GPU?
+    relevant: ["NOTES:83:0"]
+  - id: q11
+    query: Why could the memory reading with both models loaded not be trusted at the largest context size?
+    relevant: ["NOTES:84:0"]
+  - id: q12
+    query: After both models were tested together, what actually evicted Google's small model from video memory?
+    relevant: ["NOTES:85:0"]
+  - id: q13
+    query: Why do the same YAML files carry two different fingerprints, one in the notes and one in the database?
+    relevant: ["NOTES:99:0"]
+  - id: q14
+    query: Why did two extra database files appear as untracked after a run, and what must be done before copying the database?
+    relevant: ["NOTES:100:0"]
+  - id: q15
+    query: What goes wrong when an interrupted benchmark is restarted and a task had only some of its repeats saved?
+    relevant: ["NOTES:110:0"]
+  - id: q16
+    query: What checks are required before starting another benchmark process and after one reports that it finished?
+    relevant: ["NOTES:111:0"]
+  - id: q17
+    query: How was the limit of one model kept in memory made permanent on Windows, and how was it confirmed?
+    relevant: ["NOTES:149:0"]
+  - id: q18
+    query: Why was the passing bar for the plan-writing role set below one half?
+    relevant: ["NOTES:151:0"]
+  - id: q19
+    query: When can a role's top pick not be called final because nearly every model passes the tasks?
+    relevant: ["NOTES:159:0"]
+  - id: q20
+    query: Why are the stored run timestamps several hours off, and from which row are they correct?
+    relevant: ["NOTES:162:0", "NOTES:162:1", "NOTES_PIPELINE_HARNESS:20:5"]
+  - id: q21
+    query: Which old file versions reproduce the fingerprints stored for the planning roles, and which fingerprint could not be traced?
+    relevant: ["NOTES_PIPELINE_HARNESS:8:0"]
+  - id: q22
+    query: What resource caps did the isolated runtime in the first two agent experiments impose?
+    relevant: ["NOTES_PIPELINE_HARNESS:12:0"]
+  - id: q23
+    query: Could other computers on the home network reach the local model server?
+    relevant: ["NOTES_PIPELINE_HARNESS:14:0"]
+  - id: q24
+    query: What was the first real job sent through the pipeline with its own assertions, and which model wrote it?
+    relevant: ["NOTES_PIPELINE_HARNESS:23:0"]
+  - id: q25
+    query: Were the blocked kernel call numbers in the Linux isolation layer confirmed, and against what source?
+    relevant: ["NOTES_PIPELINE_HARNESS:33:0", "NOTES_PIPELINE_HARNESS:33:1", "NOTES_PIPELINE_HARNESS:33:2"]
+  - id: q26
+    query: Did doubling the reasoning step's context window rescue the hard tasks that ran out of room?
+    relevant: ["NOTES_PIPELINE_HARNESS:36:0"]
+  - id: q27
+    query: What was the idea for breaking one failed parser into several smaller jobs?
+    relevant: ["NOTES_PIPELINE_HARNESS:37:0"]
+  - id: q28
+    query: How often did the default coder succeed on its first try across the everyday tasks, and how often with the fallback steps?
+    relevant: ["NOTES_PIPELINE_HARNESS:55:0"]
+  - id: q29
+    query: Below what first-try success rate would starting with reasoning switched on be faster on average?
+    relevant: ["NOTES_PIPELINE_HARNESS:55:0", "NOTES_PIPELINE_HARNESS:55:1"]
+  - id: q30
+    query: What has to pass on a borrowed second PC before it may run any model at all?
+    relevant: ["NOTES_PIPELINE_HARNESS:61:0"]
+  - id: q31
+    query: How is a request that runs out of time stored, compared with other kinds of failure?
+    relevant: ["NOTES_PIPELINE_HARNESS:69:0"]
+  - id: q32
+    query: How did the sampling and context handling of the ternary model's server differ from the usual setup?
+    relevant: ["NOTES_PIPELINE_HARNESS:77:0", "NOTES_PIPELINE_HARNESS:114:0"]
+  - id: q33
+    query: Which hard task had unclear wording about which error to raise first, and did it help or hurt the ternary model?
+    relevant: ["NOTES_PIPELINE_HARNESS:89:1", "NOTES_PIPELINE_HARNESS:89:2"]
+  - id: q34
+    query: How long did each fallback step with the ternary model take, including starting and stopping its server?
+    relevant: ["NOTES_PIPELINE_HARNESS:101:0"]
+  - id: q35
+    query: What stops a run when a model still produces reasoning text after being told not to?
+    relevant: ["NOTES_PIPELINE_HARNESS:111:0"]
+  - id: q36
+    query: Did the electricity outage explain why the second half of the 27B hard-tier run took longer per call?
+    relevant: ["NOTES_PIPELINE_HARNESS:119:0"]
+  - id: q37
+    query: How quickly did the 27B model load on later tasks compared with the first one?
+    relevant: ["NOTES_PIPELINE_HARNESS:133:0"]
+  - id: q38
+    query: Why were coding agents that expect very long contexts or very large models ruled out without being tried?
+    relevant: ["NOTES_PIPELINE_HARNESS:10:0"]
+  - id: q39
+    query: Why did the all-tests script once claim a clean result although one file never got going?
+    relevant: ["NOTES_PIPELINE_HARNESS:5:0"]
+  - id: q40
+    query: What question decides an unclear security label when the rules do not cover a case?
+    relevant: ["NOTES:49:0", "NOTES:35:0"]
+  - id: q41
+    query: Which database query was planned for filling in the memory figures of the planning stage once models were loaded?
+    relevant: ["NOTES:148:0"]

@@ -1,0 +1,293 @@
+items:
+- id: s01
+  file: tasks/ocr_v1/synthetic/s01.png
+  sha256: 5919d563de1cdad4
+  kind: code
+  font: DejaVuSansMono.ttf
+  size: 16
+  rotation: 0
+  text: "def dedupe(items):\n    seen = set()\n    out = []\n    for x in items:\n        if x not in seen:\n            seen.add(x)\n            out.append(x)\n    return out"
+- id: s02
+  file: tasks/ocr_v1/synthetic/s02.png
+  sha256: e5f2ed14fdb2bd19
+  kind: code
+  font: DejaVuSansMono.ttf
+  size: 15
+  rotation: 0
+  text: "OLLAMA = \"http://127.0.0.1:11434\"\nBATCH = 16\nDET_TOL = 1e-5\nif drift > DET_TOL:\n    raise RunError(f\"{model}: drift {drift:.2e}\")"
+- id: s03
+  file: tasks/ocr_v1/synthetic/s03.png
+  sha256: c028fdb1d654638a
+  kind: code
+  font: LiberationMono-Regular.ttf
+  size: 14
+  rotation: 0
+  text: 'SELECT model, COUNT(*), SUM(passed)
+
+    FROM run_logs
+
+    WHERE run_id = ''20261203T232117Z_55438ebc''
+
+    GROUP BY model ORDER BY 3 DESC;'
+- id: s04
+  file: tasks/ocr_v1/synthetic/s04.png
+  sha256: '2021847505648745'
+  kind: code
+  font: NotoSansMono-Regular.ttf
+  size: 15
+  rotation: 0
+  text: "for i in range(0, len(inputs), BATCH):\n    part = inputs[i:i + BATCH]\n    body = {\"model\": model, \"input\": part}\n    vecs += _post(\"/api/embed\", body)[\"embeddings\"]"
+- id: s05
+  file: tasks/ocr_v1/synthetic/s05.png
+  sha256: 687842baa3043dc1
+  kind: code
+  font: DejaVuSansMono.ttf
+  size: 13
+  rotation: 0
+  text: "roles:\n  embedding:\n    status: FINAL\n    floor: 0.6\n    declared_pick: \"qwen3-embedding:4b\"\n    pick_settings:\n      num_ctx: 1024"
+- id: s06
+  file: tasks/ocr_v1/synthetic/s06.png
+  sha256: 6873b07b838fa38a
+  kind: code
+  font: LiberationMono-Regular.ttf
+  size: 16
+  rotation: 0
+  text: 'git add -A
+
+    git commit -m "section 49: num_ctx 1024"
+
+    python3 tests/run_all.py'
+- id: s07
+  file: tasks/ocr_v1/synthetic/s07.png
+  sha256: d7969ae9c211db08
+  kind: terminal
+  font: DejaVuSansMono.ttf
+  size: 14
+  rotation: 0
+  text: "run ctx1024_20261203T233914Z_55438ebc  commit 1e7a481\n  passes 36/41 (scored run 36); gained none, lost none\n  GPU delta 2801 MB (scored run 8745; budget 8273)\nDECISION: ADOPT num_ctx 1024 for qwen3-embedding:4b"
+- id: s08
+  file: tasks/ocr_v1/synthetic/s08.png
+  sha256: 136787616899bd06
+  kind: terminal
+  font: NotoSansMono-Regular.ttf
+  size: 14
+  rotation: 0
+  text: 'NAME                    ID              SIZE
+
+    qwen3-embedding:4b      df5bd2e3c74c    2.5 GB
+
+    qwen3-embedding:0.6b    ac6da0dfba84    639 MB
+
+    embeddinggemma:300m     85462619ee72    621 MB'
+- id: s09
+  file: tasks/ocr_v1/synthetic/s09.png
+  sha256: aad78f3c48abe192
+  kind: terminal
+  font: LiberationMono-Regular.ttf
+  size: 13
+  rotation: 0
+  text: 'TOTAL: 677 passed, 0 failed
+
+    [OK]   tests/test_pick_settings.py: 6 passed, 0 failed
+
+    [FAIL] tests/test_transfer_kit.py: 124 passed, 8 failed'
+- id: s10
+  file: tasks/ocr_v1/synthetic/s10.png
+  sha256: c52b52ba90ab100c
+  kind: terminal
+  font: DejaVuSansMono.ttf
+  size: 15
+  rotation: 0
+  text: 'PS C:\Claude\model-recommender> ollama ps
+
+    NAME                  SIZE      PROCESSOR    UNTIL
+
+    qwen3.5:9b            6.6 GB    100% GPU     4 minutes from now'
+- id: s11
+  file: tasks/ocr_v1/synthetic/s11.png
+  sha256: 75f74cc5ce8d3fd8
+  kind: terminal
+  font: NotoSansMono-Regular.ttf
+  size: 13
+  rotation: 0
+  text: "Traceback (most recent call last):\n  File \"runner.py\", line 615, in ask\nsocket.timeout: The read operation timed out"
+- id: s12
+  file: tasks/ocr_v1/synthetic/s12.png
+  sha256: 532bcd4fa193d430
+  kind: ui
+  font: DejaVuSans.ttf
+  size: 18
+  rotation: 0
+  text: File   Edit   Create   Select   Modify   Display   Windows   Mesh
+- id: s13
+  file: tasks/ocr_v1/synthetic/s13.png
+  sha256: 9175c43f31dc603d
+  kind: ui
+  font: LiberationSans-Regular.ttf
+  size: 16
+  rotation: 0
+  text: 'Render Settings
+
+    Image Format: OpenEXR
+
+    Camera (AA): 4
+
+    Diffuse: 2
+
+    Specular: 2'
+- id: s14
+  file: tasks/ocr_v1/synthetic/s14.png
+  sha256: 128e77f0d2ebe91d
+  kind: ui
+  font: Lato-Regular.ttf
+  size: 17
+  rotation: 0
+  text: 'Save changes before closing?
+
+    [ Save ]   [ Don''t Save ]   [ Cancel ]'
+- id: s15
+  file: tasks/ocr_v1/synthetic/s15.png
+  sha256: 1fb510307cbe413c
+  kind: ui
+  font: Carlito-Regular.ttf
+  size: 15
+  rotation: 0
+  text: "Explorer\n  model-recommender\n    experiments\n    roles\n    tasks\n    recommend.py"
+- id: s16
+  file: tasks/ocr_v1/synthetic/s16.png
+  sha256: ed6e0538a67e7ae2
+  kind: ui
+  font: DejaVuSans.ttf
+  size: 14
+  rotation: 0
+  text: 'Disabled: Export Selection (no objects selected)'
+- id: s17
+  file: tasks/ocr_v1/synthetic/s17.png
+  sha256: df6adba1be579eae
+  kind: numbers
+  font: DejaVuSansMono.ttf
+  size: 18
+  rotation: 0
+  text: 'sha256 eb8bf86d8361bc84
+
+    sha256 14c84616aacea5b1
+
+    sha256 55438ebcf5595a09'
+- id: s18
+  file: tasks/ocr_v1/synthetic/s18.png
+  sha256: d96d88f1ed0e0208
+  kind: numbers
+  font: LiberationSans-Regular.ttf
+  size: 16
+  rotation: 0
+  text: v0.40.17   v1.5   3.11.9   2026-12-03   16380 MiB   34.1 GB
+- id: s19
+  file: tasks/ocr_v1/synthetic/s19.png
+  sha256: c466083d8e95bf46
+  kind: numbers
+  font: LiberationMono-Regular.ttf
+  size: 15
+  rotation: 0
+  text: 'model         hit@5   MB
+
+    qwen3-4b      36/41   2801
+
+    gemma-300m    32/41    653
+
+    nomic-v1.5    23/41    320'
+- id: s20
+  file: tasks/ocr_v1/synthetic/s20.png
+  sha256: 9fa2aac51ef54848
+  kind: numbers
+  font: DejaVuSans.ttf
+  size: 15
+  rotation: 0
+  text: 'Order #A7-0093-KX   Total: $1,284.50   Due 01/15/2027'
+- id: s21
+  file: tasks/ocr_v1/synthetic/s21.png
+  sha256: b9b920fcd1322e93
+  kind: small
+  font: LiberationSerif-Regular.ttf
+  size: 11
+  rotation: 0
+  text: 'Pass = a relevant chunk in the top 5. The floor is one more than
+
+    the keyword baseline, so a pick must beat plain keyword search.'
+- id: s22
+  file: tasks/ocr_v1/synthetic/s22.png
+  sha256: d4c6c6cd99a4893d
+  kind: small
+  font: LiberationSans-Regular.ttf
+  size: 10
+  rotation: 0
+  text: 'Headroom: 1500 MB -> 14880 MB available. Single pick fits.'
+- id: s23
+  file: tasks/ocr_v1/synthetic/s23.png
+  sha256: faf7fd10cf840758
+  kind: small
+  font: Lato-Regular.ttf
+  size: 11
+  rotation: 0
+  text: 'Note: the checker false-fails about 15% of good plans, so the floor
+
+    was set at 0.35 before any stage 2 result was seen.'
+- id: s24
+  file: tasks/ocr_v1/synthetic/s24.png
+  sha256: ebf7e79c6c68be54
+  kind: small
+  font: NotoSansMono-Regular.ttf
+  size: 10
+  rotation: 0
+  text: 'WARN: /api/ps VRAM (475MB) vs nvidia-smi delta (4909MB) differ by >25%'
+- id: s25
+  file: tasks/ocr_v1/synthetic/s25.png
+  sha256: 9c92660cfee5d645
+  kind: prose
+  font: DejaVuSerif.ttf
+  size: 16
+  rotation: 0
+  text: 'The ceiling rule: a role whose top models pass 90% or more
+
+    of its tasks cannot separate them; it needs a harder tier.'
+- id: s26
+  file: tasks/ocr_v1/synthetic/s26.png
+  sha256: c987a34161d2d8e8
+  kind: prose
+  font: Carlito-Regular.ttf
+  size: 17
+  rotation: 0
+  text: 'Import the sculpt, retopologize the head, and bake
+
+    the displacement map at 4K before texturing.'
+- id: s27
+  file: tasks/ocr_v1/synthetic/s27.png
+  sha256: 3ae1a25a58e7c0b5
+  kind: lowcontrast
+  font: DejaVuSans.ttf
+  size: 16
+  rotation: 0
+  text: Last saved 3 minutes ago - autosave on
+- id: s28
+  file: tasks/ocr_v1/synthetic/s28.png
+  sha256: 1b661468f34a7021
+  kind: lowcontrast
+  font: DejaVuSansMono.ttf
+  size: 15
+  rotation: 0
+  text: '# TODO: unload the model before the next block'
+- id: s29
+  file: tasks/ocr_v1/synthetic/s29.png
+  sha256: 8d26819f540d30dc
+  kind: rotated
+  font: LiberationSans-Regular.ttf
+  size: 18
+  rotation: 3
+  text: Ternary Bonsai 2 27B on llama-server
+- id: s30
+  file: tasks/ocr_v1/synthetic/s30.png
+  sha256: d85f09b2fd4a138d
+  kind: rotated
+  font: DejaVuSansMono.ttf
+  size: 15
+  rotation: -4
+  text: pipeline.py --task-dir work9 --escalate --go

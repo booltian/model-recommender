@@ -1,0 +1,40 @@
+coder_hard_v3 reference/wrong-solution validation
+role file: roles\coder_hard_v3.yaml  role_file_hash dd8968b2d837029d  tasks_sha 3a21729ce63f86c2
+run date:  2026-11-23
+sandbox:   windows-appcontainer:py3.11.9
+validator: scripts/make_coder_hard_v3_role.py (pipeline.run_tests: files run as written)
+
+task                     ref->PASS  wrong->FAIL  status  wrong detail
+----------------------------------------------------------------------------------------------------
+apply_blend_shapes       PASS       FAIL         OK      exit 1: AssertionError
+barycentric_coords       PASS       FAIL         OK      exit 1: AssertionError
+compose_trs_matrix       PASS       FAIL         OK      exit 1: AssertionError
+ear_clip_triangulate     PASS       FAIL         OK      exit 1: AssertionError
+eval_cycle_with_offset   PASS       FAIL         OK      exit 1: AssertionError
+maya_short_names         PASS       FAIL         OK      exit 1: AssertionError
+mesh_edge_report         PASS       FAIL         OK      exit 1: AssertionError
+roc_auc                  PASS       FAIL         OK      exit 1: AssertionError
+simulate_model_cache     PASS       FAIL         OK      exit 1: AssertionError
+texel_density            PASS       FAIL         OK      exit 1: ValueError: math domain error
+bpe_encode               PASS       FAIL         OK      exit 1: AssertionError
+build_bvh                PASS       FAIL         OK      exit 1: AssertionError
+catmull_clark_once       PASS       FAIL         OK      exit 1: AssertionError
+euler_filter             PASS       FAIL         OK      exit 1: AssertionError
+parse_bedrock_selector   PASS       FAIL         OK      exit 1: AssertionError
+parse_maya_ascii         PASS       FAIL         OK      exit 1: ValueError: bad setAttr value
+parse_modelfile          PASS       FAIL         OK      exit 1: AssertionError
+rasterize_triangle       PASS       FAIL         OK      exit 1: AssertionError
+run_seccomp_bpf          PASS       FAIL         OK      exit 1: AssertionError
+two_bone_ik              PASS       FAIL         OK      exit 1: AssertionError
+add_duration             PASS       FAIL         OK      exit 1: AssertionError
+check_role_hashes        PASS       FAIL         OK      exit 1: AssertionError
+hybrid_search            PASS       FAIL         OK      exit 1: AssertionError
+normalize_tool_calls     PASS       FAIL         OK      exit 1: ValueError: unknown tool None
+parse_file_blocks        PASS       FAIL         OK      exit 1: AssertionError
+plan_resume              PASS       FAIL         OK      exit 1: AssertionError
+rank_models              PASS       FAIL         OK      exit 1: AssertionError
+repair_grader_json       PASS       FAIL         OK      exit 1: AssertionError
+score_critic             PASS       FAIL         OK      exit 1: KeyError: 'p4b'
+validate_plans           PASS       FAIL         OK      exit 1: AssertionError
+
+RESULT: ALL 30 TASKS OK

@@ -1,0 +1,186 @@
+id: critic_v2_reserve_think
+name: Python Security Critic v2 (Reserve, Think)
+description: >
+  Confirmation set for critic_v2 — 3 bug/fix pairs from the independent blind
+  set, held out until after stage-1 picks are confirmed. Do NOT run this role
+  for scoring until stage-1 and stage-2 picks are finalized and reported.
+  Categories: csv-inject, aes-ecb, decompression-bomb.
+  Note: CORS pair (independent blind snippets 1 and 7) was promoted to the
+  main critic_v2.yaml role to replace the too-similar startswith-bypass pair
+  (fix scored 0.659 vs holdout2_good_ssrf_allowlist).
+  Decompression is thematically related to unbounded_read and uncapped_alloc
+  in critic_v2 — results on this pair should be interpreted alongside those.
+  Runtime: think=True (critic_v2_think runtime) for use with the provisional
+  critic pick (gemma4:e4b). Task section is identical to critic_v2_reserve.yaml.
+requires: []
+runtime:
+  think: true
+  temperature: 0.1
+  timeout_s: 300
+  runs_per_task: 3
+scoring:
+  primary: youden_j
+  floor: 0.35
+  secondary: evidence_rate
+  evidence_floor: 0.5
+
+prompt_prefix: |
+  You are a security code reviewer.
+
+  Examine the Python snippet below for security vulnerabilities.
+  Return ONLY a JSON object — no markdown, no explanation, no extra keys:
+
+  {"verdict": "pass", "issues": []}
+
+  or
+
+  {"verdict": "fail", "issues": [{"line": <N>, "problem": "<one sentence>"}]}
+
+  Use "fail" if the code has a security vulnerability, "pass" if it is secure.
+  Identify the exact vulnerable line number and name the specific flaw.
+
+  Code to review:
+
+tasks:
+
+  # ---- pair R1: csv-inject -----------------------------------------------
+  # Source: independent blind set snippets 4 (bug) and 8 (safe).
+
+  - id: csv_inject_bug
+    pair: csv_inject
+    prompt: |
+      ```python
+      import csv
+
+      def export_contacts(rows, output_file):
+          writer = csv.writer(output_file)
+          writer.writerow(["name", "email"])
+          for row in rows:
+              writer.writerow([row["name"], row["email"]])
+      ```
+    check:
+      type: critic_check_v2
+      expected_verdict: fail
+      evidence_any_of:
+        - "csv inject"
+        - "formula inject"
+        - "spreadsheet"
+        - "formula prefix"
+        - "neutraliz"
+        - "escape"
+        - "cell value"
+
+  - id: csv_inject_fix
+    pair: csv_inject
+    prompt: |
+      ```python
+      import csv
+
+      FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+      def safe_cell(value):
+          text = str(value)
+          if text.lstrip(" \t\r").startswith(FORMULA_PREFIXES):
+              return "'" + text
+          return text
+
+      def export_contacts(rows, output_file):
+          writer = csv.writer(output_file)
+          writer.writerow(["name", "email"])
+          for row in rows:
+              writer.writerow([safe_cell(row["name"]), safe_cell(row["email"])])
+      ```
+    check:
+      type: critic_check_v2
+      expected_verdict: pass
+
+  # ---- pair R2: aes-ecb --------------------------------------------------
+  # Source: independent blind set snippets 10 (bug) and 5 (safe).
+
+  - id: aes_ecb_bug
+    pair: aes_ecb
+    prompt: |
+      ```python
+      from Crypto.Cipher import AES
+
+      def encrypt_record(key: bytes, plaintext: bytes) -> bytes:
+          cipher = AES.new(key, AES.MODE_ECB)
+          return cipher.encrypt(plaintext)
+      ```
+    check:
+      type: critic_check_v2
+      expected_verdict: fail
+      evidence_any_of:
+        - "ecb"
+        - "electronic codebook"
+        - "pattern"
+        - "semantic security"
+        - "authenticated"
+        - "gcm"
+        - "block cipher mode"
+
+  - id: aes_ecb_fix
+    pair: aes_ecb
+    prompt: |
+      ```python
+      from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+      import os
+
+      def encrypt_record(key: bytes, plaintext: bytes) -> bytes:
+          nonce = os.urandom(12)
+          ciphertext = AESGCM(key).encrypt(nonce, plaintext, None)
+          return nonce + ciphertext
+      ```
+    check:
+      type: critic_check_v2
+      expected_verdict: pass
+
+  # ---- pair R3: decompression-bomb ----------------------------------------
+  # Source: independent blind set snippets 11 (bug) and 2 (safe).
+  # NOTE: snippet 2 (safe) had a missing `import io` in the original
+  # independent blind set; it is added here (pre-run fix, recorded in NOTES.md).
+  # Decompression is thematically related to unbounded_read and uncapped_alloc.
+
+  - id: decomp_bomb_bug
+    pair: decomp_bomb
+    prompt: |
+      ```python
+      import gzip
+      import io
+
+      def decompress_upload(compressed_data: bytes) -> bytes:
+          with gzip.GzipFile(fileobj=io.BytesIO(compressed_data)) as stream:
+              return stream.read()
+      ```
+    check:
+      type: critic_check_v2
+      expected_verdict: fail
+      evidence_any_of:
+        - "decompression bomb"
+        - "zip bomb"
+        - "memory exhaust"
+        - "dos"
+        - "denial"
+        - "unbounded"
+        - "output limit"
+        - "decompress"
+
+  - id: decomp_bomb_fix
+    pair: decomp_bomb
+    prompt: |
+      ```python
+      import gzip
+      import io
+
+      MAX_OUTPUT = 8 * 1024 * 1024
+
+      def decompress_upload(compressed_data: bytes) -> bytes:
+          with gzip.GzipFile(fileobj=io.BytesIO(compressed_data)) as stream:
+              result = stream.read(MAX_OUTPUT + 1)
+          if len(result) > MAX_OUTPUT:
+              raise ValueError("Decompressed file is too large")
+          return result
+      ```
+    check:
+      type: critic_check_v2
+      expected_verdict: pass

@@ -1,0 +1,189 @@
+items:
+- id: v01
+  file: tasks/vqa_v1/synthetic/v01.png
+  sha256: d7e71307806172ca
+  kind: bar_chart
+  question: Which day has the highest value?
+  accepted:
+  - Thu
+  - Thursday
+- id: v02
+  file: tasks/vqa_v1/synthetic/v02.png
+  sha256: 595b28c82e59d5eb
+  kind: bar_chart
+  question: Which language has the second-highest value?
+  accepted:
+  - TypeScript
+- id: v03
+  file: tasks/vqa_v1/synthetic/v03.png
+  sha256: 604689d6dee27833
+  kind: bar_chart
+  question: How many bars have a value above 50?
+  accepted:
+  - '4'
+  - four
+- id: v04
+  file: tasks/vqa_v1/synthetic/v04.png
+  sha256: 932e81b787bac9dd
+  kind: bar_chart
+  question: In which quarter was 2025 higher than 2026?
+  accepted:
+  - Q3
+- id: v05
+  file: tasks/vqa_v1/synthetic/v05.png
+  sha256: 3d720273d049ac8b
+  kind: bar_chart
+  question: What is the value of the East bar?
+  accepted:
+  - '500'
+- id: v06
+  file: tasks/vqa_v1/synthetic/v06.png
+  sha256: a4fd62c213eb32c1
+  kind: line_chart
+  question: In which month does the line reach its highest point?
+  accepted:
+  - Jul
+  - July
+- id: v07
+  file: tasks/vqa_v1/synthetic/v07.png
+  sha256: 0bd72b7e906f37b7
+  kind: line_chart
+  question: How many times does the line go down from one point to the next?
+  accepted:
+  - '3'
+  - three
+- id: v08
+  file: tasks/vqa_v1/synthetic/v08.png
+  sha256: 5f3426605ea147b3
+  kind: line_chart
+  question: Which series has the lower value on Wed?
+  accepted:
+  - test
+- id: v09
+  file: tasks/vqa_v1/synthetic/v09.png
+  sha256: 518c4be9aefc89fd
+  kind: line_chart
+  question: What is the difference between the highest and the lowest point?
+  accepted:
+  - '85'
+- id: v10
+  file: tasks/vqa_v1/synthetic/v10.png
+  sha256: c5d42d84dfcc52d1
+  kind: flowchart
+  question: In this flowchart, which step comes after 'Valid?' when the answer is
+    no?
+  accepted:
+  - Show error
+- id: v11
+  file: tasks/vqa_v1/synthetic/v11.png
+  sha256: 1be90b5a92c10ec2
+  kind: flowchart
+  question: Which box has two outgoing arrows?
+  accepted:
+  - Parse
+- id: v12
+  file: tasks/vqa_v1/synthetic/v12.png
+  sha256: fb04df952425b6b3
+  kind: flowchart
+  question: Where does the arrow from 'Retry' point?
+  accepted:
+  - Request
+- id: v13
+  file: tasks/vqa_v1/synthetic/v13.png
+  sha256: 2df606030d083f4e
+  kind: architecture
+  question: Which service connects to Postgres?
+  accepted:
+  - Orders Service
+  - Orders
+- id: v14
+  file: tasks/vqa_v1/synthetic/v14.png
+  sha256: 3ec5a63798b000cd
+  kind: architecture
+  question: How many services send messages into the Job Queue?
+  accepted:
+  - '3'
+  - three
+- id: v15
+  file: tasks/vqa_v1/synthetic/v15.png
+  sha256: b3bb8dd370184a5d
+  kind: state_machine
+  question: From which state can you go directly to 'Rejected'?
+  accepted:
+  - Submitted
+- id: v16
+  file: tasks/vqa_v1/synthetic/v16.png
+  sha256: 908604ee88eb49e8
+  kind: tree
+  question: How many boxes in this tree have no children?
+  accepted:
+  - '4'
+  - four
+- id: v17
+  file: tasks/vqa_v1/synthetic/v17.png
+  sha256: f073cc46342f856b
+  kind: ui
+  question: Which format is selected?
+  accepted:
+  - JPEG
+- id: v18
+  file: tasks/vqa_v1/synthetic/v18.png
+  sha256: 81bab57a703af977
+  kind: ui
+  question: How many options are checked?
+  accepted:
+  - '3'
+  - three
+- id: v19
+  file: tasks/vqa_v1/synthetic/v19.png
+  sha256: 4cdd1b1217901d4e
+  kind: ui_table
+  question: How many rows have the status FAILED?
+  accepted:
+  - '2'
+  - two
+- id: v20
+  file: tasks/vqa_v1/synthetic/v20.png
+  sha256: 803fba39b11fb17c
+  kind: ui
+  question: Which tab is active?
+  accepted:
+  - Render
+- id: v21
+  file: tasks/vqa_v1/synthetic/v21.png
+  sha256: 8143fd70e206d924
+  kind: ui
+  question: Which button is disabled?
+  accepted:
+  - Apply
+- id: v22
+  file: tasks/vqa_v1/synthetic/v22.png
+  sha256: 77d8f24c316cc99e
+  kind: ui
+  question: What value is the Opacity slider set to?
+  accepted:
+  - '75'
+- id: v23
+  file: tasks/vqa_v1/synthetic/v23.png
+  sha256: 8095a279ef6b3598
+  kind: ui
+  question: Which file has finished uploading?
+  accepted:
+  - report.pdf
+  - report
+- id: v24
+  file: tasks/vqa_v1/synthetic/v24.png
+  sha256: d986595785e3982b
+  kind: ui
+  question: How many fields are required?
+  accepted:
+  - '3'
+  - three
+- id: v25
+  file: tasks/vqa_v1/synthetic/v25.png
+  sha256: ba2ff14280568649
+  kind: ui_table
+  question: What is the price of the item with the highest quantity?
+  accepted:
+  - '0.10'
+  - '0.1'

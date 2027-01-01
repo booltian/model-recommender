@@ -1,0 +1,213 @@
+# registry.yaml -- declared evaluation registry for recommend.py
+#
+# status values: FINAL | PROVISIONAL | NO_PICK
+#   FINAL      -- clean-tree run, pick issued.
+#   PROVISIONAL -- run was on a dirty tree, or other quality caveat. Pick may change.
+#   NO_PICK    -- no model cleared the floor. recommend.py skips scoring and prints the note.
+#
+# cost_rule: vram_first (coder) or tps_first (planner/critic)
+# is_critic: true if the role uses Youden's J (TPR+TNR-1) instead of pass-rate
+# floor: Youden's J minimum (critic) or pass-rate minimum (others); 0.0 means no floor
+# n_tasks_expected: tasks a full-roster model should have (others shown as PARTIAL)
+#
+# no_pick_reason (optional, NO_PICK only): printed after "NO PICK --" in place of the generic
+#   "no model cleared the floor. See notes."
+#
+# prereg_role (optional): a frozen role file; recommend.py recomputes its pre-registered decision from the one run
+#   and uses that as the pick instead of the generic tie rule.
+#
+# run_ids: the exact set to query. Never add unregistered runs here without
+#          committing a new registry entry with updated status.
+
+roles:
+  coder:
+    # The hard tier decides (NOTES.md "coder_hard_v2 tier run", rule commits c06624b + 97a1d3a); the 27 older
+    # tasks are not pooled with it, so only the coder_hard_v2 run is scored here.
+    run_ids:
+      - 20261122T202108Z_01abadfc   # coder_hard_v2.yaml hash 01abadfc60597c2f, 12 tasks, commit 97a1d3a (clean)
+    previous_run_ids:               # not scored; the saturated tiers behind the previous pick
+      - 20261109T212112Z_728c4f26   # coder.yaml hash 728c4f26, 17 tasks, commit 5bf77ec (clean)
+      - 20261110T030214Z_638397a2   # coder_hard.yaml hash 638397a2, 10 tasks, commit 55a8c4a (clean)
+    status: FINAL
+    cost_rule: vram_first
+    is_critic: false
+    floor: 0.5                      # role min_pass_rate; pre-registered floor 6/12
+    n_tasks_expected: 12
+    declared_pick: qwen3.5:9b       # 10/12, only model in the tied group (margin 1); 26/27 on the older tiers
+    notes: >
+      coder_hard_v2 (12 tasks, 4 models, interleaved, Ollama 0.40.17, Windows sandbox): qwen3.5:9b 10/12,
+      gemma4:e4b 6/12, granite4.1:8b 3/12, qwen2.5-coder:7b 2/12. Best below the 11/12 ceiling, so the tier
+      separates the models. Previous pick: qwen2.5-coder:7b (2026-11-10), tied with qwen3.5:9b on the
+      saturated 27-task tiers (25/27 vs 26/27) and chosen on VRAM.
+    # Second answer: the best model that fits the GPU (best_fit.py, NOTES_PIPELINE_HARNESS.md section 44).
+    # Shown next to the pick above; never the pick, never in validated_picks, so pipeline.py is unaffected.
+    best_fit:
+      tier: coder_hard_v3
+      role_file: roles/coder_hard_v3.yaml
+      role_file_hash: dd8968b2d837029d   # every row's role_file_hash must start with this
+      engine: Ollama
+      refs: "NOTES_PIPELINE_HARNESS.md section 44"
+      excluded: "ternary-bonsai-2-27b (17/30) runs on the PrismML llama-server, not Ollama; it stays a pipeline ladder step only"
+      extractor_commits: [df3567c, d75cc75]   # pipeline functions at d75cc75 equal df3567c's (analyze_qwen38_hard_v3, section 40)
+      default:
+        model: "qwen3.5:9b"
+        run_id: 20261123T220357Z_dd8968b2
+      candidates:
+        - {model: "qwen2.5-coder:14b", run_id: 20261123T220357Z_dd8968b2}
+        - {model: "phi4:14b", run_id: 20261123T220357Z_dd8968b2}
+        - {model: "codestral:22b", run_id: 20261123T220357Z_dd8968b2}
+        - {model: "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS", run_id: 20261202T045739Z_dd8968b2}
+
+  embedding:
+    # embedding_v1 (NOTES_PIPELINE_HARNESS.md sections 45-47): note retrieval, hit@5 over 41 frozen questions.
+    # The pick comes from the pre-registered rule (experiments/analyze_embedding_v1.py); declared_pick cross-checks
+    # that recommend.py's generic tie rule lands on the same model.
+    run_ids:
+      - 20261203T232117Z_55438ebc   # roles/embedding_v1.yaml hash 55438ebc, 41 queries, commit d70f3c1 (clean)
+    status: FINAL
+    cost_rule: vram_first
+    is_critic: false
+    floor: 0.6                      # pre-registered floor 25/41 (BM25 hits + 1); 25/41 = 0.61 passes, 24/41 does not
+    n_tasks_expected: 41
+    declared_pick: "qwen3-embedding:4b"   # 36/41, 13-0 vs nomic-embed-text:v1.5, Holm p 0.0010
+    pick_settings:                  # adopted by section 48: same 41 results at num_ctx 1024, 2801 MB instead of 8745 MB
+      model: "qwen3-embedding:4b"
+      num_ctx: 1024
+      run_id: ctx1024_20261203T233914Z_55438ebc
+      refs: "NOTES_PIPELINE_HARNESS.md sections 48-49"
+    notes: >
+      embedding_v1 (41 questions about this project over 563 note chunks, pass = a relevant chunk in the top 5;
+      Ollama 0.40.17, run 20261203T232117Z_55438ebc): qwen3-embedding:4b 36/41, embeddinggemma:300m 32/41
+      (also eligible, Holm p 0.035, 653 MB), qwen3-embedding:0.6b 24/41, nomic-embed-text:v1.5 23/41 (the old
+      default; below the keyword-search floor), nomic-embed-text-v2-moe 23/41. Previous default: nomic-embed-text.
+
+  ocr:
+    # ocr_v1 (NOTES_PIPELINE_HARNESS.md sections 50-50.D): text from images, word F1 >= 0.90 with reading order
+    # ignored, 45 frozen items (30 generated, 15 of the user's screenshots). The pick comes from the
+    # pre-registered rule (experiments/analyze_ocr_v1.py); declared_pick cross-checks recommend.py's tie rule.
+    run_ids:
+      - 20261204T021516Z_d8b2de49   # roles/ocr_v1.yaml hash d8b2de49, 45 items, commit d46e050 (clean)
+    status: FINAL
+    cost_rule: vram_first
+    is_critic: false
+    floor: 0.5                      # pre-registered floor 23/45; 23/45 = 0.511 passes, 22/45 does not
+    n_tasks_expected: 45
+    declared_pick: "gemma4:e4b"     # incumbent, 39/45; no challenger eligible (best qwen3-vl:8b-instruct 40/45, 3-2, Holm 1.0)
+    notes: >
+      ocr_v1 (45 images, Ollama 0.40.17, run 20261204T021516Z_d8b2de49): qwen3-vl:8b-instruct 40/45,
+      gemma4:e4b 39/45 (incumbent, kept), qwen3-vl:4b-instruct 39/45, deepseek-ocr:3b 29/45,
+      glm-ocr 6/45 (hit the 2048-token limit on 44 of 45 items). Margin needed 43; no challenger
+      qualified. Image questions are a separate, later role.
+
+  image_questions:
+    # vqa_hard_v1 (NOTES_PIPELINE_HARNESS.md sections 53-53.R): short answers to counting and cross-referencing
+    # questions about screenshots, charts, diagrams and tables; 40 frozen items (30 generated, 10 from WebClick and
+    # PubTables-v2). vqa_v1 (section 52.R) hit the ceiling, so this harder tier decides. The pick comes from the
+    # pre-registered rule (experiments/analyze_vqa_hard_v1.py); declared_pick cross-checks recommend.py's tie rule.
+    run_ids:
+      - 20261218T014340Z_9a5863a2   # roles/vqa_hard_v1.yaml hash 9a5863a2, 40 items, commit 4a3e726 (clean)
+    status: FINAL
+    cost_rule: vram_first
+    is_critic: false
+    floor: 0.5                      # pre-registered floor 20/40; 20/40 = 0.5 passes (rate >= floor)
+    n_tasks_expected: 40
+    declared_pick: "qwen3.5:9b"     # incumbent, 20/40; no challenger eligible (all fewer passes, Holm > 0.3)
+    notes: >
+      vqa_hard_v1 (40 images, Ollama 0.40.17, run 20261218T014340Z_9a5863a2): qwen3.5:9b 20/40 (incumbent, kept),
+      qwen3-vl:4b-instruct 17/40, qwen3-vl:8b-instruct 14/40, minicpm-v4.5 14/40. Margin needed 24; no
+      challenger qualified. Real dataset items nearly unsolved (2 of 40 answers). Same model as the coder pick.
+
+  formula:
+    # formula_hard_v1 (NOTES_PIPELINE_HARNESS.md sections 56-56.R): formula image to LaTeX, 60 frozen items (50
+    # handwritten by the user, 10 printed). formula_v1 (section 55.R) hit the ceiling, so this harder tier decides.
+    # prereg_role is needed here: the generic tie rule would pick qwen3.5:9b against the pre-registered decision.
+    run_ids:
+      - 20261228T065029Z_bdc94981   # roles/formula_hard_v1.yaml hash bdc94981, 60 items, commit ae8bca7 (clean)
+    status: FINAL
+    cost_rule: vram_first
+    is_critic: false
+    floor: 0.5                      # pre-registered floor 30/60
+    n_tasks_expected: 60
+    prereg_role: roles/formula_hard_v1.yaml
+    declared_pick: "gemma4:e4b"     # incumbent, 42/60; no challenger eligible (best qwen3.5:9b 51/60, 14-5, Holm 0.25)
+    notes: >
+      formula_hard_v1 (60 images, Ollama 0.40.17, run 20261228T065029Z_bdc94981): gemma4:e4b 42/60 (incumbent, kept),
+      qwen3.5:9b 51/60, qwen3-vl:8b-instruct 43/60, qwen3-vl:4b-instruct 42/60, minicpm-v4.5 38/60. qwen3.5:9b
+      scored higher but its lead is not proven (14-5, Holm 0.25); 60 items often miss a lead of this size. Same
+      model as the ocr pick, so no extra VRAM.
+
+  blender_scene:
+    # blender_scene_v3 (NOTES_PIPELINE_HARNESS.md sections 60-60.R): a written brief to a 3D scene of simple shapes, as data;
+    # 60 frozen items (48 generated, 12 from the user's own scenes). v1 had only its smoke run; v2 (section 59.R) also ended
+    # without a pick. v3 was fixed as the last version before its run, so the role is closed.
+    run_ids:
+      - 20261229T000813Z_20c4144e   # role_packs/blender_scene_v3/role.yaml hash 20c4144e, 60 items, commit f885ba4 (clean)
+    status: NO_PICK
+    cost_rule: vram_first
+    is_critic: false
+    floor: 0.5                      # pre-registered floor 30/60
+    n_tasks_expected: 60
+    no_pick_reason: "no model reached the floor of 30/60 (blender_scene_v3); the role is closed (section 60.R)"
+    best_candidate_seen: "hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS 26/60 on blender_scene_v3, below the floor of 30"
+    notes: >
+      blender_scene_v3 (60 briefs, Ollama 0.40.17, run 20261229T000813Z_20c4144e): Qwen3.8-27B UD-IQ3_XXS 26/60,
+      qwen3.5:9b 9/60 (incumbent), gemma4:e4b 8/60, qwen2.5-coder:7b 5/60, phi4:14b 5/60, BlenderLLM Q4_K_M 3/60.
+      Qwen3.8 is clearly better than the incumbent (17-0, Holm p 0.0001) but below the floor. Floor is not being lowered.
+
+  planner:
+    run_ids:
+      - 20261110T013026Z_d690b305   # planner.yaml hash d690b305, commit 4cf6f2f-dirty
+    status: NO_PICK
+    cost_rule: tps_first
+    is_critic: false
+    floor: 0.0
+    n_tasks_expected: 15
+    pick_caveat: "unvalidated (instrument audit failed, see planner_v2)"
+    best_candidate_seen: "gemma4:e4b 13/15 on planner.yaml, dirty tree (4cf6f2f-dirty), provisional, unvalidated (instrument audit failed, see planner_v2)"
+    no_pick_reason: "superseded by planner_v2 NO PICK (blind audit 2026-11-13)"
+    notes: >
+      Superseded by planner_v2 NO PICK (blind audit 2026-11-13); 2026-11-24 decision.
+      Dirty-tree run (commit 4cf6f2f-dirty).
+
+  planner_v2:
+    run_ids:
+      - 20261112T202106Z_70ee1940   # planner_v2.yaml hash 70ee1940, stage 1 think-off, 7 models, 30 tasks, clean
+      - 20261113T014915Z_43b060ae   # planner_v2_think.yaml hash 43b060ae, stage 2 think-on, 3 models, 30 tasks, clean
+    status: NO_PICK
+    cost_rule: tps_first
+    is_critic: false
+    floor: 0.35   # checker ~15% false-fail on good plans; chosen before any stage 2 result
+    n_tasks_expected: 30
+    declared_pick:                     # reserve intentionally not run -- instrument validity failed (see NOTES.md)
+      model: qwen3.5:9b
+      think: true
+      main_run_ids:
+        - 20261113T014915Z_43b060ae   # stage 2 think-on run_id
+    best_candidate_seen: "qwen3.5:9b (think-on) k=12/30 checker-computed (upper bound); human audit 5/30 = 0.17 on hidden-risk criterion -- below floor, not validated"
+    notes: >
+      NO PICK -- instrument validity failed on blind audit (2026-11-13). Checker-pass precision
+      15/30 = 0.50 (Wilson 0.33-0.67); human-corrected task-level score 5/30 = 0.17, below
+      floor 0.35. Cause: keyword coverage with min_groups=2 makes the hidden-risk group
+      optional; incidental term matches inflate checker pass rate. Checker-computed 12/30 for
+      qwen3.5:9b (think-on) is an upper bound. Reserve stage not run. No task or checker edits
+      (freeze holds). Planner v2 (plan_check_v2, 30 MAIN tasks). Stage 1 think-off + stage 2
+      think-on complete; declared_pick written (eb84168) but superseded by NO PICK verdict.
+
+  critic:
+    run_ids:
+      - 20261110T055645Z_4b59648b   # critic_holdout_v1.yaml hash 4b59648b, 25 tasks, think-off, clean
+      - 20261110T173938Z_20b2b33a   # critic_v2.yaml hash 20b2b33a, stage 1 (25-task), think-off, clean
+      - 20261110T211934Z_64198727   # critic_v2_think.yaml hash 64198727, stage 2 (40-task), think-on, clean
+      - 20261111T041216Z_2f4f55f7   # critic_v2_reserve_think.yaml hash 2f4f55f7, 6-task reserve, think-on
+    status: NO_PICK
+    cost_rule: tps_first
+    is_critic: true
+    floor: 0.35
+    n_tasks_expected: 40
+    best_candidate_seen: "gemma4:e4b (think-on) J=0.650 on 40-task set (rough CI 0.43-0.87); NOT confirmed on 6-task reserve (3/6, J=0.000)"
+    notes: >
+      DISCONFIRMED. Stage 1 (critic_holdout_v1, 25 tasks, think-off): no model cleared J>=0.35;
+      best qwen3.5:9b J=0.275. Stage 2 (critic_v2_think, 40 tasks, think-on): gemma4:e4b J=0.650
+      (CI 0.43-0.87), above floor. Reserve confirmation (critic_v2_reserve_think, 6 tasks,
+      think-on, pre-registered): 3/6 correct, J=0.000 -- DISCONFIRMED. Per pre-registration:
+      CRITIC PICK = NONE. Floor is not being lowered.

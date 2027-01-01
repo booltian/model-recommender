@@ -1,0 +1,24 @@
+coder_hard_v2 reference/wrong-solution validation
+role file: roles\coder_hard_v2.yaml  role_file_hash 01abadfc60597c2f  tasks_sha 8dc80f5e438bc4ed
+run date:  2026-11-22
+sandbox:   windows-appcontainer:py3.11.9
+validator: scripts/validate_coder_hard_v2.py
+
+For each task: reference (known-good) must PASS all tests; wrong (plausible-bad) must FAIL at least one.
+
+task                   ref->PASS  wrong->FAIL  status  wrong detail
+----------------------------------------------------------------------------------------------------
+weighted_median        PASS       FAIL         OK      exit 1: AssertionError
+rle_encode             PASS       FAIL         OK      exit 1: AssertionError
+sliding_anomalies      PASS       FAIL         OK      exit 1: AssertionError
+point_in_triangle      PASS       FAIL         OK      exit 1: AssertionError
+spearman_rank          PASS       FAIL         OK      exit 1: AssertionError
+euler_matrix           PASS       FAIL         OK      exit 1: AssertionError
+parse_maya_set_attr    PASS       FAIL         OK      exit 1: ValueError: invalid setAttr line
+parse_ini              PASS       FAIL         OK      exit 1: AssertionError
+compare_semver         PASS       FAIL         OK      exit 1: AssertionError
+render_template        PASS       FAIL         OK      exit 1: KeyError: 'bad name'
+clip_segment           PASS       FAIL         OK      exit 1: AssertionError
+topological_sort       PASS       FAIL         OK      exit 1: AssertionError
+
+RESULT: ALL 12 TASKS OK

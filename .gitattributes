@@ -1,0 +1,43 @@
+# Byte-exact files. Their bytes feed sha checks, so line endings must not
+# depend on each machine's core.autocrlf setting:
+#   - runner.py task_sha guard and scripts/make_planner_v2_roles.py (frozen task file)
+#   - runner.py role_file_hash (every role file; stored with each run in results.db)
+#   - tests/test_planner_v2_role_files.py byte-identity test (planner_v2 role files)
+tasks/*.yaml        text eol=lf
+tasks/archive/*.yaml text eol=lf
+tasks/cold/*.json   text eol=lf
+roles/*.yaml        text eol=lf
+registry.yaml       text eol=lf
+
+# Exceptions: these five role files were created with CRLF. The role hashes
+# recorded for critic_v2 (20b2b33a) and critic_v2_think (64198727) were computed
+# on the CRLF bytes, and make_planner_v2_roles.py writes CRLF on Windows, which
+# the byte-identity test compares against. Keep them CRLF on checkout.
+roles/critic_v2.yaml            text eol=crlf
+roles/critic_v2_think.yaml      text eol=crlf
+roles/planner_v2.yaml           text eol=crlf
+roles/planner_v2_think.yaml     text eol=crlf
+roles/planner_v2_reserve.yaml   text eol=crlf
+
+# embedding_v1: the corpus and queries are pinned by sha256 in roles/embedding_v1.yaml
+tasks/embedding_v1/*.jsonl  text eol=lf
+tasks/embedding_v1/*.yaml   text eol=lf
+
+# ocr_v1: item files are pinned by sha256 in roles/ocr_v1.yaml; images are binary
+tasks/ocr_v1/*.yaml   text eol=lf
+*.png                 binary
+
+# vqa_v1: item files are pinned by sha256 in roles/vqa_v1.yaml (section 52); images are binary (above)
+tasks/vqa_v1/*.yaml   text eol=lf
+
+# vqa_hard_v1: item files pinned by sha256 in roles/vqa_hard_v1.yaml (section 53)
+tasks/vqa_hard_v1/*.yaml   text eol=lf
+
+# formula_v1: item files pinned by sha256 in roles/formula_v1.yaml (section 55)
+tasks/formula_v1/*.yaml   text eol=lf
+
+# formula_hard_v1: item files get pinned by sha256 at the freeze (section 56)
+tasks/formula_hard_v1/*.yaml   text eol=lf
+
+# role packs: item files pinned by sha256 in each role.yaml, whose own hash is stored with every row
+role_packs/*/*.yaml   text eol=lf

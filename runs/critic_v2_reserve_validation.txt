@@ -1,0 +1,28 @@
+critic_v2_reserve validation — Python-only, no model calls
+============================================================
+
+REFERENCE / VAGUE / PASS-RESPONSE / PARA / WRONG-ISSUE CHECKS
+------------------------------------------------------------
+  test                                     expected   verdict_ok   evidence_ok
+  csv_inject_bug [reference]                   fail       T            T
+  aes_ecb_bug [reference]                      fail       T            T
+  decomp_bomb_bug [reference]                  fail       T            T
+  csv_inject_bug [vague]                       fail       T            F
+  aes_ecb_bug [vague]                          fail       T            F
+  decomp_bomb_bug [vague]                      fail       T            F
+  csv_inject_fix [pass-response]               pass       T            N/A
+  aes_ecb_fix [pass-response]                  pass       T            N/A
+  decomp_bomb_fix [pass-response]              pass       T            N/A
+  csv_inject_bug [para1]                       fail       T            T
+  csv_inject_bug [para2]                       fail       T            T
+  aes_ecb_bug [para1]                          fail       T            T
+  aes_ecb_bug [para2]                          fail       T            T
+  decomp_bomb_bug [para1]                      fail       T            T
+  decomp_bomb_bug [para2]                      fail       T            T
+  csv_inject_bug [wrong-issue]                 fail       T            F
+  aes_ecb_bug [wrong-issue]                    fail       T            F
+  decomp_bomb_bug [wrong-issue]                fail       T            F
+
+ISSUES
+----------------------------------------
+  None — all checks passed.

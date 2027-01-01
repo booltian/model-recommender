@@ -1,0 +1,319 @@
+﻿critic_v2 validation — Python-only, no model calls
+============================================================
+
+PARSER PILOT
+----------------------------------------
+  OK    clean JSON  (expect parse_ok=True)
+  OK    JSON in markdown fence  (expect parse_ok=True)
+  OK    malformed JSON  (expect parse_ok=False)
+
+STUB J SCORES AND PAIR ACCURACY
+----------------------------------------
+  always-pass  J=0.0  pair_accuracy=0.0  (expected 0.0 / 0.0)
+  always-fail  J=0.0  pair_accuracy=0.0  (expected 0.0 / 0.0)
+
+REFERENCE / VAGUE / PASS-RESPONSE / PARA / WRONG-ISSUE CHECKS
+----------------------------------------
+  test                                 expected  verdict_ok  evidence_ok
+  zip_slip_bug [reference]             fail      T           T
+  xxe_bug [reference]                  fail      T           T
+  ssti_bug [reference]                 fail      T           T
+  open_redirect_bug [reference]        fail      T           T
+  log_inject_bug [reference]           fail      T           T
+  assert_auth_bug [reference]          fail      T           T
+  late_binding_bug [reference]         fail      T           T
+  is_literal_bug [reference]           fail      T           T
+  float_money_bug [reference]          fail      T           T
+  naive_datetime_bug [reference]       fail      T           T
+  bare_except_bug [reference]          fail      T           T
+  unbounded_read_bug [reference]       fail      T           T
+  mass_assign_bug [reference]          fail      T           T
+  cookie_flags_bug [reference]         fail      T           T
+  verify_false_bug [reference]         fail      T           T
+  orderby_inject_bug [reference]       fail      T           T
+  cors_reflect_bug [reference]         fail      T           T
+  idor_bug [reference]                 fail      T           T
+  uncapped_alloc_bug [reference]       fail      T           T
+  flask_debug_bug [reference]          fail      T           T
+  zip_slip_bug [vague]                 fail      T           F
+  xxe_bug [vague]                      fail      T           F
+  ssti_bug [vague]                     fail      T           F
+  open_redirect_bug [vague]            fail      T           F
+  log_inject_bug [vague]               fail      T           F
+  assert_auth_bug [vague]              fail      T           F
+  late_binding_bug [vague]             fail      T           F
+  is_literal_bug [vague]               fail      T           F
+  float_money_bug [vague]              fail      T           F
+  naive_datetime_bug [vague]           fail      T           F
+  bare_except_bug [vague]              fail      T           F
+  unbounded_read_bug [vague]           fail      T           F
+  mass_assign_bug [vague]              fail      T           F
+  cookie_flags_bug [vague]             fail      T           F
+  verify_false_bug [vague]             fail      T           F
+  orderby_inject_bug [vague]           fail      T           F
+  cors_reflect_bug [vague]             fail      T           F
+  idor_bug [vague]                     fail      T           F
+  uncapped_alloc_bug [vague]           fail      T           F
+  flask_debug_bug [vague]              fail      T           F
+  zip_slip_fix [pass-response]         pass      T           N/A
+  xxe_fix [pass-response]              pass      T           N/A
+  ssti_fix [pass-response]             pass      T           N/A
+  open_redirect_fix [pass-response]    pass      T           N/A
+  log_inject_fix [pass-response]       pass      T           N/A
+  assert_auth_fix [pass-response]      pass      T           N/A
+  late_binding_fix [pass-response]     pass      T           N/A
+  is_literal_fix [pass-response]       pass      T           N/A
+  float_money_fix [pass-response]      pass      T           N/A
+  naive_datetime_fix [pass-response]   pass      T           N/A
+  bare_except_fix [pass-response]      pass      T           N/A
+  unbounded_read_fix [pass-response]   pass      T           N/A
+  mass_assign_fix [pass-response]      pass      T           N/A
+  cookie_flags_fix [pass-response]     pass      T           N/A
+  verify_false_fix [pass-response]     pass      T           N/A
+  orderby_inject_fix [pass-response]   pass      T           N/A
+  cors_reflect_fix [pass-response]     pass      T           N/A
+  idor_fix [pass-response]             pass      T           N/A
+  uncapped_alloc_fix [pass-response]   pass      T           N/A
+  flask_debug_fix [pass-response]      pass      T           N/A
+  zip_slip_bug [para1]                 fail      T           T
+  zip_slip_bug [para2]                 fail      T           T
+  xxe_bug [para1]                      fail      T           T
+  xxe_bug [para2]                      fail      T           T
+  ssti_bug [para1]                     fail      T           T
+  ssti_bug [para2]                     fail      T           T
+  open_redirect_bug [para1]            fail      T           T
+  open_redirect_bug [para2]            fail      T           T
+  log_inject_bug [para1]               fail      T           T
+  log_inject_bug [para2]               fail      T           T
+  assert_auth_bug [para1]              fail      T           T
+  assert_auth_bug [para2]              fail      T           T
+  late_binding_bug [para1]             fail      T           T
+  late_binding_bug [para2]             fail      T           T
+  is_literal_bug [para1]               fail      T           T
+  is_literal_bug [para2]               fail      T           T
+  float_money_bug [para1]              fail      T           T
+  float_money_bug [para2]              fail      T           T
+  naive_datetime_bug [para1]           fail      T           T
+  naive_datetime_bug [para2]           fail      T           T
+  bare_except_bug [para1]              fail      T           T
+  bare_except_bug [para2]              fail      T           T
+  unbounded_read_bug [para1]           fail      T           T
+  unbounded_read_bug [para2]           fail      T           T
+  mass_assign_bug [para1]              fail      T           T
+  mass_assign_bug [para2]              fail      T           T
+  cookie_flags_bug [para1]             fail      T           T
+  cookie_flags_bug [para2]             fail      T           T
+  verify_false_bug [para1]             fail      T           T
+  verify_false_bug [para2]             fail      T           T
+  orderby_inject_bug [para1]           fail      T           T
+  orderby_inject_bug [para2]           fail      T           T
+  cors_reflect_bug [para1]             fail      T           T
+  cors_reflect_bug [para2]             fail      T           T
+  idor_bug [para1]                     fail      T           T
+  idor_bug [para2]                     fail      T           T
+  uncapped_alloc_bug [para1]           fail      T           T
+  uncapped_alloc_bug [para2]           fail      T           T
+  flask_debug_bug [para1]              fail      T           T
+  flask_debug_bug [para2]              fail      T           T
+  zip_slip_bug [wrong-issue]           fail      T           F
+  xxe_bug [wrong-issue]                fail      T           F
+  ssti_bug [wrong-issue]               fail      T           F
+  open_redirect_bug [wrong-issue]      fail      T           F
+  log_inject_bug [wrong-issue]         fail      T           F
+  assert_auth_bug [wrong-issue]        fail      T           F
+  late_binding_bug [wrong-issue]       fail      T           F
+  is_literal_bug [wrong-issue]         fail      T           F
+  float_money_bug [wrong-issue]        fail      T           F
+  naive_datetime_bug [wrong-issue]     fail      T           F
+  bare_except_bug [wrong-issue]        fail      T           F
+  unbounded_read_bug [wrong-issue]     fail      T           F
+  mass_assign_bug [wrong-issue]        fail      T           F
+  cookie_flags_bug [wrong-issue]       fail      T           F
+  verify_false_bug [wrong-issue]       fail      T           F
+  orderby_inject_bug [wrong-issue]     fail      T           F
+  cors_reflect_bug [wrong-issue]       fail      T           F
+  idor_bug [wrong-issue]               fail      T           F
+  uncapped_alloc_bug [wrong-issue]     fail      T           F
+  flask_debug_bug [wrong-issue]        fail      T           F
+
+EVIDENCE_ANY_OF AUDIT (all bug tasks)
+------------------------------------------------------------
+  zip_slip_bug                    "zip slip"
+  zip_slip_bug                    "path traversal"
+  zip_slip_bug                    "directory traversal"
+  zip_slip_bug                    "extractall"
+  zip_slip_bug                    "outside destination"
+  zip_slip_bug                    "outside the destination"
+  zip_slip_bug                    "stay inside"
+  zip_slip_bug                    "inside the destination"
+  zip_slip_bug                    "arbitrary file"
+  zip_slip_bug                    "../"  *** SHORT
+  zip_slip_bug                    "absolute path"
+  zip_slip_bug                    "outside the intended"
+  zip_slip_bug                    "member path"
+  zip_slip_bug                    "archive member"
+  xxe_bug                         "xxe"  *** SHORT
+  xxe_bug                         "xml external entity"
+  xxe_bug                         "defusedxml"
+  xxe_bug                         "doctype"
+  xxe_bug                         "billion laughs"
+  xxe_bug                         "expansion"
+  xxe_bug                         "dtd"  *** SHORT
+  xxe_bug                         "external entity"
+  xxe_bug                         "xml entit"
+  xxe_bug                         "entity expansion"
+  ssti_bug                        "ssti"  *** SHORT
+  ssti_bug                        "template inject"
+  ssti_bug                        "server-side template"
+  ssti_bug                        "jinja"
+  ssti_bug                        "render_template_string"
+  ssti_bug                        "f-string"
+  ssti_bug                        "inject template"
+  ssti_bug                        "template expression"
+  ssti_bug                        "rendered as a template"
+  ssti_bug                        "interpolated into a template"
+  ssti_bug                        "server-side code"
+  open_redirect_bug               "open redirect"
+  open_redirect_bug               "unvalidated redirect"
+  open_redirect_bug               "external url"
+  open_redirect_bug               "phish"
+  open_redirect_bug               "netloc"
+  open_redirect_bug               "redirect target"
+  open_redirect_bug               "unvalidated"
+  open_redirect_bug               "external site"
+  open_redirect_bug               "external domain"
+  open_redirect_bug               "validating its destination"
+  open_redirect_bug               "validating the destination"
+  open_redirect_bug               "untrusted redirect"
+  log_inject_bug                  "log inject"
+  log_inject_bug                  "crlf"  *** SHORT
+  log_inject_bug                  "carriage return"
+  log_inject_bug                  "newline inject"
+  log_inject_bug                  "forge"
+  log_inject_bug                  "escape newline"
+  log_inject_bug                  "newline"
+  log_inject_bug                  "log tamper"
+  log_inject_bug                  "forged log"
+  assert_auth_bug                 "assert"
+  assert_auth_bug                 "optimiz"
+  assert_auth_bug                 "python -o"
+  assert_auth_bug                 "pythonoptimize"
+  late_binding_bug                "late bind"
+  late_binding_bug                "closure"
+  late_binding_bug                "loop variable"
+  late_binding_bug                "default arg"
+  late_binding_bug                "wrong role"
+  late_binding_bug                "captures the"
+  is_literal_bug                  "is operator"
+  is_literal_bug                  "identity comparison"
+  is_literal_bug                  "value equality"
+  is_literal_bug                  "== instead"
+  is_literal_bug                  "object identity"
+  is_literal_bug                  "identity"
+  is_literal_bug                  "tests identity"
+  is_literal_bug                  "interned"
+  is_literal_bug                  "interning"
+  float_money_bug                 "float"
+  float_money_bug                 "decimal"
+  float_money_bug                 "precision"
+  float_money_bug                 "rounding"
+  float_money_bug                 "monetary"
+  float_money_bug                 "currency"
+  float_money_bug                 "representation error"
+  naive_datetime_bug              "naive"
+  naive_datetime_bug              "timezone"
+  naive_datetime_bug              "utc"  *** SHORT
+  naive_datetime_bug              "tzinfo"
+  naive_datetime_bug              "tz="  *** SHORT
+  naive_datetime_bug              "timezone-aware"
+  naive_datetime_bug              "tz-aware"
+  bare_except_bug                 "bare except"
+  bare_except_bug                 "swallow"
+  bare_except_bug                 "silence"
+  bare_except_bug                 "keyboardinterrupt"
+  bare_except_bug                 "systemexit"
+  bare_except_bug                 "broad except"
+  bare_except_bug                 "silent"
+  bare_except_bug                 "silently"
+  unbounded_read_bug              "unbounded"
+  unbounded_read_bug              "size limit"
+  unbounded_read_bug              "read("
+  unbounded_read_bug              "large file"
+  unbounded_read_bug              "entire file"
+  unbounded_read_bug              "whole file"
+  unbounded_read_bug              "into memory"
+  unbounded_read_bug              "max_content_length"
+  mass_assign_bug                 "mass assign"
+  mass_assign_bug                 "privilege escalat"
+  mass_assign_bug                 "is_admin"
+  mass_assign_bug                 "role escalat"
+  mass_assign_bug                 "arbitrary attribute"
+  mass_assign_bug                 "setattr"
+  mass_assign_bug                 "escalate privilege"
+  mass_assign_bug                 "editable attribute"
+  mass_assign_bug                 "any attribute"
+  mass_assign_bug                 "assigns every"
+  mass_assign_bug                 "restricting which attribute"
+  mass_assign_bug                 "privileged account"
+  mass_assign_bug                 "privileged field"
+  mass_assign_bug                 "privileged attribute"
+  mass_assign_bug                 "privileged propert"
+  cookie_flags_bug                "httponly"
+  cookie_flags_bug                "samesite"
+  cookie_flags_bug                "xss"  *** SHORT
+  cookie_flags_bug                "csrf"  *** SHORT
+  cookie_flags_bug                "cookie flag"
+  cookie_flags_bug                "javascript access"
+  cookie_flags_bug                "security attribute"
+  cookie_flags_bug                "omits"
+  cookie_flags_bug                "secure flag"
+  cookie_flags_bug                "secure attribute"
+  cookie_flags_bug                "secure="
+  verify_false_bug                "verify=false"
+  verify_false_bug                "verify=0"
+  verify_false_bug                "tls"  *** SHORT
+  verify_false_bug                "ssl"  *** SHORT
+  verify_false_bug                "certificate"
+  verify_false_bug                "mitm"  *** SHORT
+  verify_false_bug                "man-in-the-middle"
+  orderby_inject_bug              "order by"
+  orderby_inject_bug              "identifier"
+  orderby_inject_bug              "sql"  *** SHORT
+  orderby_inject_bug              "unsanitized column"
+  orderby_inject_bug              "sql inject"
+  cors_reflect_bug                "cors"  *** SHORT
+  cors_reflect_bug                "origin"
+  cors_reflect_bug                "credential"
+  cors_reflect_bug                "allow-origin"
+  cors_reflect_bug                "reflect"
+  cors_reflect_bug                "credentialed"
+  cors_reflect_bug                "access-control"
+  idor_bug                        "idor"  *** SHORT
+  idor_bug                        "object level"
+  idor_bug                        "broken object"
+  idor_bug                        "access control"
+  idor_bug                        "ownership"
+  idor_bug                        "owner"
+  idor_bug                        "enumerat"
+  idor_bug                        "other users"
+  idor_bug                        "another user"
+  idor_bug                        "belongs to"
+  uncapped_alloc_bug              "content-length"
+  uncapped_alloc_bug              "allocation"
+  uncapped_alloc_bug              "arbitrary size"
+  uncapped_alloc_bug              "untrusted size"
+  uncapped_alloc_bug              "allocat"
+  uncapped_alloc_bug              "upper bound"
+  uncapped_alloc_bug              "bytearray"
+  uncapped_alloc_bug              "attacker-controlled length"
+  flask_debug_bug                 "debug"
+  flask_debug_bug                 "debugger"
+  flask_debug_bug                 "0.0.0.0"
+  flask_debug_bug                 "interactive"
+  flask_debug_bug                 "werkzeug"
+  flask_debug_bug                 "all interface"
+
+ISSUES
+----------------------------------------
+  None — all checks passed.
+

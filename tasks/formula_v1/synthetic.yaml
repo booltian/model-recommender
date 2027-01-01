@@ -1,0 +1,157 @@
+items:
+- id: g01
+  file: tasks/formula_v1/synthetic/g01.png
+  sha256: 19f43cca8d640939
+  level: simple
+  fontset: cm
+  accepted:
+  - x^2+3x-4
+- id: g02
+  file: tasks/formula_v1/synthetic/g02.png
+  sha256: da7bd53e00393d9c
+  level: simple
+  fontset: stix
+  accepted:
+  - e^{-x^2}
+- id: g03
+  file: tasks/formula_v1/synthetic/g03.png
+  sha256: 33ca3b18fe934f73
+  level: simple
+  fontset: dejavusans
+  accepted:
+  - a_n=a_1+(n-1)d
+- id: g04
+  file: tasks/formula_v1/synthetic/g04.png
+  sha256: 3a8f25cb1ee9bfc9
+  level: simple
+  fontset: cm
+  accepted:
+  - \log_2 8=3
+- id: g05
+  file: tasks/formula_v1/synthetic/g05.png
+  sha256: 2d65cc1a3108fcf1
+  level: simple
+  fontset: stix
+  accepted:
+  - \frac{a+b}{c-d}
+- id: g06
+  file: tasks/formula_v1/synthetic/g06.png
+  sha256: 14f84f89496d62d5
+  level: simple
+  fontset: dejavusans
+  accepted:
+  - \sqrt{x^2+y^2}
+- id: g07
+  file: tasks/formula_v1/synthetic/g07.png
+  sha256: f15b1bb9b904eac1
+  level: medium
+  fontset: cm
+  accepted:
+  - \sqrt[3]{27}=3
+- id: g08
+  file: tasks/formula_v1/synthetic/g08.png
+  sha256: 4551364b1153fa6f
+  level: medium
+  fontset: stix
+  accepted:
+  - \alpha^2+\beta^2=\gamma^2
+- id: g09
+  file: tasks/formula_v1/synthetic/g09.png
+  sha256: fc149e908a4db9a4
+  level: medium
+  fontset: dejavusans
+  accepted:
+  - \frac{\partial f}{\partial y}
+- id: g10
+  file: tasks/formula_v1/synthetic/g10.png
+  sha256: b721b709d522943a
+  level: medium
+  fontset: cm
+  accepted:
+  - e^{i\varphi}=\cos\varphi+i\sin\varphi
+- id: g11
+  file: tasks/formula_v1/synthetic/g11.png
+  sha256: 15ab1c25a132798d
+  level: medium
+  fontset: stix
+  accepted:
+  - \sum_{k=1}^{m}k^2=\frac{m(m+1)(2m+1)}{6}
+  - \sum\limits_{k=1}^{m}k^2=\frac{m(m+1)(2m+1)}{6}
+- id: g12
+  file: tasks/formula_v1/synthetic/g12.png
+  sha256: 5296fe5c5050129e
+  level: medium
+  fontset: dejavusans
+  accepted:
+  - \int_{0}^{\pi}\sin x\,dx=2
+  - \int\limits_{0}^{\pi}\sin x\,dx=2
+- id: g13
+  file: tasks/formula_v1/synthetic/g13.png
+  sha256: 65b624b7930460c3
+  level: medium
+  fontset: cm
+  accepted:
+  - \lim_{t\to 0}\frac{\tan 3t}{t}=3
+  - \lim_{t\rightarrow 0}\frac{\tan 3t}{t}=3
+  - \lim\limits_{t\to 0}\frac{\tan 3t}{t}=3
+  - \lim\limits_{t\rightarrow 0}\frac{\tan 3t}{t}=3
+- id: g14
+  file: tasks/formula_v1/synthetic/g14.png
+  sha256: d8a66b008c57630d
+  level: hard
+  fontset: stix
+  accepted:
+  - t=\frac{-q\pm\sqrt{q^2-4pr}}{2p}
+- id: g15
+  file: tasks/formula_v1/synthetic/g15.png
+  sha256: c65b66a4b6fdb7cb
+  level: hard
+  fontset: dejavusans
+  accepted:
+  - \binom{m}{j}=\frac{m!}{j!(m-j)!}
+  - '{m \choose j}=\frac{m!}{j!(m-j)!}'
+- id: g16
+  file: tasks/formula_v1/synthetic/g16.png
+  sha256: eae39d110555a0b3
+  level: hard
+  fontset: cm
+  accepted:
+  - \prod_{k=1}^{n}(1+x_k)
+  - \prod\limits_{k=1}^{n}(1+x_k)
+- id: g17
+  file: tasks/formula_v1/synthetic/g17.png
+  sha256: 817883c32ee596c9
+  level: hard
+  fontset: cm
+  accepted:
+  - f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}
+  - f'(x)=\lim_{h\rightarrow 0}\frac{f(x+h)-f(x)}{h}
+  - f'(x)=\lim\limits_{h\to 0}\frac{f(x+h)-f(x)}{h}
+  - f'(x)=\lim\limits_{h\rightarrow 0}\frac{f(x+h)-f(x)}{h}
+  - f^{\prime}(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}
+  - f^{\prime}(x)=\lim_{h\rightarrow 0}\frac{f(x+h)-f(x)}{h}
+  - f^{\prime}(x)=\lim\limits_{h\to 0}\frac{f(x+h)-f(x)}{h}
+  - f^{\prime}(x)=\lim\limits_{h\rightarrow 0}\frac{f(x+h)-f(x)}{h}
+- id: g18
+  file: tasks/formula_v1/synthetic/g18.png
+  sha256: 5df374f62ac101dd
+  level: hard
+  fontset: dejavusans
+  accepted:
+  - \int_{-\infty}^{\infty}e^{-3x^2}\,dx=\sqrt{\frac{\pi}{3}}
+  - \int\limits_{-\infty}^{\infty}e^{-3x^2}\,dx=\sqrt{\frac{\pi}{3}}
+- id: g19
+  file: tasks/formula_v1/synthetic/g19.png
+  sha256: 4fa168a932004d67
+  level: hard
+  fontset: cm
+  accepted:
+  - \frac{1}{1+\frac{1}{x}}
+- id: g20
+  file: tasks/formula_v1/synthetic/g20.png
+  sha256: 5939d86c63d0f221
+  level: hard
+  fontset: stix
+  accepted:
+  - \sigma^2=\frac{1}{n}\sum_{i=1}^{n}(x_i-\mu)^2
+  - \sigma^2=\frac{1}{n}\sum\limits_{i=1}^{n}(x_i-\mu)^2

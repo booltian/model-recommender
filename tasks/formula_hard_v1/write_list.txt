@@ -1,0 +1,57 @@
+# formula_hard_v1 DRAFT (NOTES_PIPELINE_HARNESS.md section 56): 50 formulas for the user to write by hand, 10 per sheet.
+# id | LaTeX. This is what to copy, not the answer key: keys follow what ends up on the paper.
+# Sheet 1: matrices and determinants
+h01 | \begin{pmatrix}7&-2\\5&3\end{pmatrix}
+h02 | \begin{bmatrix}1&0&4\\-3&6&2\\8&5&-9\end{bmatrix}
+h03 | \begin{vmatrix}p&q\\r&s\end{vmatrix}=ps-qr
+h04 | \begin{pmatrix}2\\-7\\4\end{pmatrix}
+h05 | \begin{bmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{bmatrix}
+h06 | \begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}
+h07 | A^{-1}=\frac{1}{6}\begin{bmatrix}4&-1\\-2&2\end{bmatrix}
+h08 | \begin{pmatrix}3&1\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}5\\8\end{pmatrix}
+h09 | \begin{bmatrix}\frac{1}{2}&\frac{3}{4}\\\frac{5}{6}&\frac{7}{8}\end{bmatrix}
+h10 | \begin{vmatrix}1&x&x^2\\1&y&y^2\\1&t&t^2\end{vmatrix}
+# Sheet 2: nested fractions, roots, kept parentheses
+h11 | \frac{3x+\frac{2}{y}}{5-\frac{x}{4}}
+h12 | \sqrt{7+\sqrt{3+\sqrt{2}}}
+h13 | \sqrt[4]{\frac{a^3}{b^5}}
+h14 | \frac{\sqrt{x+9}-3}{x}
+h15 | \frac{1}{2+\frac{3}{4+\frac{5}{6}}}
+h16 | y=\frac{-5\pm\sqrt{b^2-7ac}}{3a}
+h17 | \frac{(a+b)^3}{(a-b)^2}
+h18 | \sqrt{(m-n)^2+(p-q)^2}
+h19 | \frac{x^{2n}}{(2n)!}
+h20 | \left(\frac{r}{s}\right)^{\frac{3}{5}}
+# Sheet 3: limits, sums, stacked scripts
+h21 | \sum_{i=2}^{n-1}\frac{i+3}{i^2}
+h22 | \prod_{k=0}^{m}\left(1-\frac{x^2}{k+4}\right)
+h23 | \int_{-2}^{5}(3t^2-t)\,dt
+h24 | \int_{0}^{\infty}x^4e^{-6x}\,dx
+h25 | \lim_{x\to 3}\frac{x^2-9}{x-3}
+h26 | \sum_{i=1}^{m}\sum_{j=1}^{n}a_{ij}b_{ji}
+h27 | x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}
+h28 | e^{-\frac{(x-4)^2}{18}}
+h29 | \int_{0}^{1}\int_{0}^{y}xy^3\,dx\,dy
+h30 | T_{i,j}^{(k+1)}=\frac{1}{4}T_{i-1,j}^{(k)}
+# Sheet 4: symbols that look alike
+h31 | \lambda=\frac{h}{mv}
+h32 | \rho gh+\frac{1}{2}\rho v^2=P
+h33 | \omega=\sqrt{\frac{k}{m}}
+h34 | \mu\pm 3\frac{\sigma}{\sqrt{n}}
+h35 | E=\hbar\omega\left(n+\frac{1}{2}\right)
+h36 | \frac{\partial^2u}{\partial x^2}-\frac{\partial u}{\partial t}=0
+h37 | \nabla\cdot\vec{E}=\frac{\rho}{\epsilon_0}
+h38 | \theta\in[0,2\pi)
+h39 | |x-\xi|<\delta
+h40 | A\cup(B\cap C)\neq\emptyset
+# Sheet 5: cases and longer lines
+h41 | f(x)=\begin{cases}x^2&x<1\\3-x&x\geq 1\end{cases}
+h42 | \begin{cases}2x+3y=7\\x-4y=-2\end{cases}
+h43 | \frac{dy}{dx}=\frac{3x^2-2y}{2x+5y^4}
+h44 | P(C|D)=\frac{P(C\cap D)}{P(D)}
+h45 | \log_3(x+5)-\log_3(x-1)=2
+h46 | \sin(3\alpha)=3\sin\alpha-4\sin^3\alpha
+h47 | \int\frac{5x+1}{x^2+4x-6}\,dx
+h48 | \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\overline{x})^2}
+h49 | \left|\frac{a_{n+1}}{a_n}\right|\leq\frac{2}{3}
+h50 | \frac{a}{\sin A}=\frac{b}{\sin B}=2R

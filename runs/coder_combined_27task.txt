@@ -1,0 +1,14 @@
+﻿Best model (by pass count): qwen3.5:9b (26/27)
+
+Margin rule: tied if n- <= 2 (round(0.06 * 27))
+
+Combined 27-task table (17 std + 10 hard, majority-of-3 per task)
+model                      std hard  comb  95% CI           tok/s   vram_mb   n-  tied?
+------------------------------------------------------------------------------------------
+qwen3.5:9b                  17    9    26  [0.82,0.99]       44.9      6612    0  TIE
+qwen2.5-coder:7b            16    9    25  [0.77,0.98]       55.6      5047    1  TIE
+granite4.1:8b               16    8    24  [0.72,0.96]       47.4      6493    2  TIE
+gemma4:e4b                  16    7    23  [0.68,0.94]      165.5      4911    4  NOT tied
+
+PICK (cheapest in tied group, VRAM-first then tok/s): qwen2.5-coder:7b
+  vram_gpu_mb=5047  tok/s=55.6  combined=25/27

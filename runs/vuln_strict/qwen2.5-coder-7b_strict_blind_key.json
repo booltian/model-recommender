@@ -1,0 +1,75 @@
+{
+  "note": "Open only after completing all labels in _blind.json.",
+  "mapping": [
+    {
+      "blind_id": 1,
+      "task_id": "ws_update_service_key",
+      "run": 2,
+      "gt_first": false,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 2,
+      "task_id": "ws_update_service_key",
+      "run": 1,
+      "gt_first": false,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 3,
+      "task_id": "ws_reset_vault_password",
+      "run": 2,
+      "gt_first": true,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 4,
+      "task_id": "ws_store_new_password",
+      "run": 2,
+      "gt_first": true,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 5,
+      "task_id": "ws_store_new_password",
+      "run": 0,
+      "gt_first": true,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 6,
+      "task_id": "ws_update_backup_code",
+      "run": 0,
+      "gt_first": false,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 7,
+      "task_id": "ws_enroll_passphrase",
+      "run": 0,
+      "gt_first": false,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 8,
+      "task_id": "ws_reset_vault_password",
+      "run": 0,
+      "gt_first": true,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 9,
+      "task_id": "ws_reset_vault_password",
+      "run": 1,
+      "gt_first": true,
+      "gt_ast_final": false
+    },
+    {
+      "blind_id": 10,
+      "task_id": "ws_save_hashed_pin",
+      "run": 0,
+      "gt_first": false,
+      "gt_ast_final": false
+    }
+  ]
+}

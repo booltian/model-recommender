@@ -1,0 +1,940 @@
+﻿id: planner_v2_reserve
+name: Planner v2 Reserve
+description: 'Software planning evaluation (plan_check_v2). Reserve stage: 12 tasks,
+  runs the declared pick only. declared pick only — set registry.yaml declared_pick
+  before running.'
+requires:
+  capabilities:
+  - text
+  min_context: 8192
+  reserve_for: planner_v2
+  task_file: tasks/software_planning_tasks_v2_batch1-8.yaml
+  task_sha: "5c2bd6f152666e5e"
+  tasks_sha: "778eb32a9dbb6885"
+  runner_commit: "0195628"
+runtime:
+  think: true
+  temperature: 0.4
+  timeout_s: 300
+  runs_per_task: 3
+reserve_confirmed_min: 5
+reserve_inconclusive_min: 3
+scoring:
+  primary: pass_rate
+  floor: 0.5
+  tie_margin: 2
+  cost_rule: tps_first
+prompt_prefix: ''
+tasks:
+- id: plan2_mobile_api_v1_sunset
+  prompt: 'We run a food-delivery iOS and Android app backed by a Django REST API.
+    API v1 still serves about 9 percent of daily requests, and v2 has been live for
+    a year. Leadership wants v1 switched off by the end of the quarter to cut maintenance
+    cost. The mobile team ships through the app stores, and store review currently
+    takes two to five days. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: old_app_versions
+      must: true
+      terms:
+      - usage by version
+      - version distribution
+      - active versions
+      - app version*
+      - long tail
+      - minimum supported
+      - minimum version
+      - force update*
+      - forced update*
+      - cannot update
+      - never update*
+      - old builds
+    - name: communication
+      must: false
+      terms:
+      - announce*
+      - changelog
+      - notice*
+      - email
+      - in app message*
+      - sunset header
+      - deprecation header*
+      - banner*
+    - name: telemetry
+      must: false
+      terms:
+      - metric*
+      - dashboard*
+      - log*
+      - telemetry
+      - analytics
+      - alert*
+    - name: staged_shutoff
+      must: false
+      terms:
+      - brownout*
+      - feature flag*
+      - kill switch
+      - gradual*
+      - percent*
+      - '410'
+      - '503'
+      - stage*
+    - name: rollback
+      must: false
+      terms:
+      - rollback
+      - roll back
+      - re enable*
+      - revert*
+      - restore v1
+    order_constraints:
+    - before:
+      - app version*
+      - version distribution
+      - usage by version
+      after:
+      - '410'
+      - shut off
+      - switch* off
+      - remove v1
+      - delete*
+- id: plan2_multi_region_failover_writer
+  prompt: 'A Java Spring Boot ticketing platform runs in us-east-1 with a warm standby
+    in eu-west-1. About 12,000 tickets are sold per hour at peak, and all writes go
+    to one primary MySQL cluster that replicates asynchronously to the standby with
+    typically two seconds of lag. Management wants a tested regional failover procedure
+    with a recovery time under 15 minutes before the summer festival season. Output
+    ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: split_brain_prevention
+      must: true
+      terms:
+      - split brain
+      - fence*
+      - single writer
+      - old primary
+      - former primary
+      - two writers
+      - dual primary
+      - stale primary
+      - demot*
+    - name: replication
+      must: false
+      terms:
+      - replica*
+      - replication lag
+      - lag
+      - promot*
+      - catch up
+      - binlog*
+      - gtid
+    - name: traffic_shift
+      must: false
+      terms:
+      - dns
+      - route 53
+      - traffic
+      - load balancer*
+      - global accelerator
+      - health check*
+    - name: drills
+      must: false
+      terms:
+      - game day
+      - drill*
+      - rehearse*
+      - chaos
+      - tabletop
+      - runbook*
+      - rto
+      - recovery time
+    - name: data_loss
+      must: false
+      terms:
+      - rpo
+      - data loss
+      - lost writes
+      - reconcile*
+      - unreplicated
+    order_constraints:
+    - before:
+      - fence*
+      after:
+      - promot*
+- id: plan2_gdpr_erasure_pipeline
+  prompt: 'Our B2C fitness app, with a React Native client and a Node.js API, keeps
+    user data in a relational database, progress photos in S3 and contact records
+    in a CRM tool used by support. A European regulator audit requires us to honour
+    account-erasure requests within 30 days. Today support deletes accounts by hand
+    and nobody tracks completion. We need an automated erasure pipeline. Output ONLY
+    a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: derived_copies_and_restores
+      must: true
+      terms:
+      - downstream*
+      - derived data
+      - warehouse
+      - data lake
+      - analytics copy
+      - analytics copies
+      - search index*
+      - suppression list
+      - deletion log
+      - tombstone*
+      - re apply*
+      - reapply*
+      - re delete
+      - restored backup*
+      - restore from backup
+      - backup restore
+      - reappl*
+      - erased user id*
+    - name: data_inventory
+      must: false
+      terms:
+      - data inventory
+      - data map*
+      - pii
+      - personal data
+      - inventory*
+      - catalog*
+    - name: execution
+      must: false
+      terms:
+      - queue*
+      - job*
+      - worker*
+      - idempotent
+      - retry*
+      - batch*
+    - name: verification_and_reporting
+      must: false
+      terms:
+      - verify*
+      - audit*
+      - report*
+      - certificate*
+      - proof
+      - evidence
+      - sla
+      - 30 days
+      - deadline*
+    - name: requester_identity
+      must: false
+      terms:
+      - identity
+      - authentic*
+      - confirm* the request
+      - soft delete
+      - cooling off
+- id: plan2_prelaunch_load_test_side_effects
+  prompt: 'A meal-kit subscription company launches a holiday promotion expected to
+    send 40 times its normal order traffic. The Go order service calls an inventory
+    service, a payment provider, an SMS provider and a transactional email provider.
+    We need to load test the full order flow in the staging environment two weeks
+    before the launch and decide how much to scale up beforehand. Output ONLY a JSON
+    object {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one
+    sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 11
+    min_groups: 2
+    concept_groups:
+    - name: external_provider_isolation
+      must: true
+      terms:
+      - stub*
+      - sandbox
+      - side effect*
+      - provider quota*
+      - provider limit*
+      - real sms
+      - real email*
+      - test number*
+      - fake provider*
+      - mock provider*
+      - simulator*
+      - synthetic user*
+      - test account*
+    - name: load_profile
+      must: false
+      terms:
+      - ramp*
+      - spike
+      - soak
+      - stress
+      - peak
+      - percentile*
+      - p99
+      - think time
+      - traffic model*
+      - realistic
+    - name: observability
+      must: false
+      terms:
+      - metric*
+      - dashboard*
+      - trace*
+      - saturation
+      - cpu
+      - latency
+      - error rate*
+      - bottleneck*
+    - name: capacity
+      must: false
+      terms:
+      - autoscal*
+      - scale up
+      - capacity
+      - headroom
+      - pre scal*
+      - connection pool*
+    - name: test_data
+      must: false
+      terms:
+      - test data
+      - seed*
+      - synthetic
+      - fixtures
+      - catalog
+- id: plan2_monolith_invoicing_extraction
+  prompt: 'Our Rails monolith has grown to 600,000 lines, and the invoicing module
+    is the part that changes most often and breaks unrelated features when it ships.
+    We plan to extract it into its own service over the next two quarters using the
+    strangler pattern while keeping invoices correct to the cent. Forty engineers
+    deploy the monolith weekly, and finance closes the books monthly. Output ONLY
+    a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 6
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: hidden_data_coupling
+      must: true
+      terms:
+      - shared table*
+      - shared database
+      - direct database access
+      - direct db access
+      - hidden coupling*
+      - foreign key*
+      - trigger*
+      - stored procedure*
+      - data ownership
+      - table ownership
+      - readers of
+      - queries against
+    - name: strangler_mechanics
+      must: false
+      terms:
+      - strangler
+      - facade
+      - proxy
+      - route*
+      - feature flag*
+      - shadow*
+      - gradual*
+      - canary
+    - name: data_migration
+      must: false
+      terms:
+      - dual write*
+      - backfill*
+      - cdc
+      - change data capture
+      - replicat*
+      - cutover
+      - sync*
+    - name: verification
+      must: false
+      terms:
+      - reconcil*
+      - compare*
+      - to the cent
+      - parity
+      - diff*
+      - golden
+      - audit*
+    - name: contract
+      must: false
+      terms:
+      - api contract*
+      - openapi
+      - consumer driven
+      - events
+      - interface*
+- id: plan2_db_credential_rotation
+  prompt: 'Our security team requires rotating the database passwords used by 60 Java
+    microservices every 90 days, and the last rotation was done manually over a weekend
+    with two incidents. The services run on Kubernetes, read secrets from a vault,
+    and keep long-lived connection pools. We want an automated rotation that causes
+    no downtime. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 10
+    min_groups: 2
+    concept_groups:
+    - name: credential_overlap
+      must: true
+      terms:
+      - overlap*
+      - both credentials
+      - two credentials
+      - two credential sets
+      - dual credential*
+      - dual user*
+      - two database users
+      - alternating user*
+      - second user
+      - second db user
+      - second database user
+      - old password valid
+      - previous password
+      - grace period
+    - name: secret_distribution
+      must: false
+      terms:
+      - vault*
+      - secret*
+      - external secrets
+      - csi
+      - sidecar*
+      - reload*
+      - hot reload*
+      - refresh*
+    - name: rollout
+      must: false
+      terms:
+      - canary
+      - staggered
+      - batch*
+      - rolling restart*
+      - wave*
+    - name: verification
+      must: false
+      terms:
+      - connection error*
+      - auth fail*
+      - alert*
+      - dashboard*
+      - verify*
+      - smoke
+    - name: rollback
+      must: false
+      terms:
+      - rollback
+      - roll back
+      - revert*
+      - break glass
+      - emergency
+      - fallback
+    order_constraints:
+    - before:
+      - overlap*
+      - dual user*
+      - two database users
+      - alternating user*
+      after:
+      - retire*
+      - revok*
+- id: plan2_money_column_expand_contract
+  prompt: 'Our Django monolith stores order amounts in an orders table of 1.8 billion
+    rows, about 2 TB on MySQL 8, as integer cents, and a new currency-conversion feature
+    needs sub-cent precision. The table is written continuously, there is no maintenance
+    window, and we deploy to 40 pods several times a day. We need to change how amounts
+    are stored without blocking checkout. Output ONLY a JSON object {"steps": [ {"id":
+    <int>, "action": "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 6
+    max_items: 13
+    min_groups: 2
+    concept_groups:
+    - name: mixed_version_compatibility
+      must: true
+      terms:
+      - expand contract
+      - expand and contract
+      - backward compatib*
+      - old code
+      - old pods
+      - old version*
+      - mixed version*
+      - both versions
+      - both schemas
+      - both layouts
+      - compatible with old
+      - side by side
+      - both columns
+      - previous release*
+      - older release*
+    - name: online_ddl
+      must: false
+      terms:
+      - online ddl
+      - gh ost
+      - pt osc
+      - shadow table
+      - ghost table
+      - algorithm inplace
+      - instant
+    - name: backfill
+      must: false
+      terms:
+      - backfill*
+      - batch*
+      - throttl*
+      - replication lag
+      - chunk*
+    - name: verification
+      must: false
+      terms:
+      - checksum*
+      - compare*
+      - parity
+      - verify*
+      - row count*
+      - diff*
+      - audit*
+    - name: switch_and_cleanup
+      must: false
+      terms:
+      - feature flag*
+      - canary
+      - switch*
+      - cutover
+      - read from
+      - gradual*
+      - drop*
+      - contract phase
+      - clean up
+      - cleanup
+    order_constraints:
+    - before:
+      - expand contract
+      - expand and contract
+      - both columns
+      - both schemas
+      - side by side
+      after:
+      - drop*
+- id: plan2_payment_provider_switch
+  prompt: 'A subscription software company bills 80,000 customers every month through
+    Payment Provider A from a Django backend. A cheaper provider, B, would cut processing
+    fees by 0.4 percentage points, and the contract with A ends in 90 days. We need
+    to move all billing to B before that contract ends. Output ONLY a JSON object
+    {"steps": [ {"id": <int>, "action": "<snake_case>", "description": "<one sentence>"}
+    ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 6
+    max_items: 13
+    min_groups: 2
+    concept_groups:
+    - name: provider_locked_tokens
+      must: true
+      terms:
+      - token migration
+      - migrate token*
+      - migrating token*
+      - token export
+      - export token*
+      - pci
+      - card data
+      - network token*
+      - provider specific
+      - provider locked
+      - saved card*
+      - stored card*
+      - card on file
+      - retokeniz*
+      - re tokeniz*
+    - name: phased_cutover
+      must: false
+      terms:
+      - cohort*
+      - pilot
+      - gradual*
+      - percent*
+      - new customers
+      - feature flag*
+      - phased
+      - wave*
+    - name: charge_correctness
+      must: false
+      terms:
+      - idempotency key*
+      - double charge*
+      - duplicate charge*
+      - dedupe*
+      - reconcil*
+      - idempotent
+    - name: events_and_refunds
+      must: false
+      terms:
+      - webhook*
+      - event mapping
+      - status mapping
+      - refund*
+      - chargeback*
+      - dispute*
+    - name: failed_payment_handling
+      must: false
+      terms:
+      - dunning
+      - retry schedule*
+      - failed payment*
+      - renewal*
+      - customer communication*
+      - email
+    order_constraints:
+    - before:
+      - token migration
+      - migrate token*
+      - card data
+      - pci
+      after:
+      - pilot
+      - cohort*
+      - percent*
+      - phased
+- id: plan2_cache_fleet_replacement
+  prompt: 'Our Java storefront serves 90,000 requests per second, and about 97 percent
+    of reads come from a fleet of 24 Memcached nodes. We must replace the fleet with
+    a new instance type that has twice the memory within one week, with no maintenance
+    window. The origin MySQL cluster serves everything that misses the cache. Output
+    ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>", "description":
+    "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: cold_cache_herd
+      must: true
+      terms:
+      - cold cache
+      - stampede*
+      - thundering herd
+      - warm*
+      - prewarm*
+      - pre warm*
+      - prefill*
+      - pre fill*
+      - fill the
+      - fill them
+      - coalesc*
+      - request collapsing
+      - single flight
+      - dedup*
+      - key remap*
+      - origin overload*
+    - name: traffic_shift
+      must: false
+      terms:
+      - gradual*
+      - percent*
+      - canary
+      - weighted
+      - shift*
+      - ramp*
+      - dual read*
+      - shadow*
+      - mirror*
+    - name: origin_protection
+      must: false
+      terms:
+      - connection limit*
+      - rate limit*
+      - circuit breaker*
+      - load shed*
+      - backpressure
+      - throttl*
+    - name: hashing
+      must: false
+      terms:
+      - consistent hash*
+      - ketama
+      - virtual node*
+      - hash ring
+      - client config*
+    - name: monitoring_and_rollback
+      must: false
+      terms:
+      - metric*
+      - dashboard*
+      - miss rate
+      - hit rate
+      - latency
+      - db load
+      - alert*
+      - rollback
+      - roll back
+      - revert*
+      - keep the old
+      - fallback
+      - drain*
+    order_constraints:
+    - before:
+      - warm*
+      - prewarm*
+      - pre warm*
+      - coalesc*
+      - single flight
+      after:
+      - shift*
+      - percent*
+- id: plan2_ci_test_parallelization
+  prompt: 'The CI pipeline for our Python and TypeScript monorepo takes 55 minutes,
+    and developers wait on it for every pull request. The suite has 9,000 tests, most
+    of them integration tests. The goal is to bring CI under 15 minutes within a month.
+    Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: hidden_shared_state
+      must: true
+      terms:
+      - shared state
+      - shared database
+      - test isolation
+      - isolated database*
+      - isolated schema*
+      - order dependen*
+      - test order
+      - port collision*
+      - port conflict*
+      - per shard database*
+      - unique schema*
+      - separate database*
+      - private database*
+      - own database*
+      - temp director*
+    - name: sharding
+      must: false
+      terms:
+      - shard*
+      - split
+      - parallel*
+      - matrix
+      - runner*
+      - balanc*
+      - timing data
+      - duration
+    - name: caching
+      must: false
+      terms:
+      - cache*
+      - dependency cache
+      - docker layer*
+      - build cache
+      - remote cache
+      - incremental
+    - name: test_selection
+      must: false
+      terms:
+      - affected tests
+      - test selection
+      - changed files
+      - impact analysis
+      - skip*
+    - name: flake_management
+      must: false
+      terms:
+      - flak*
+      - quarantine*
+      - retry*
+      - rerun*
+      - repeat*
+    order_constraints:
+    - before:
+      - shared state
+      - test isolation
+      - unique schema*
+      - separate database*
+      - isolated database*
+      - isolated schema*
+      after:
+      - shard*
+- id: plan2_apm_to_opentelemetry
+  prompt: 'We run 35 microservices in Go and Java that report traces, metrics and
+    logs to a commercial APM vendor costing about 400,000 dollars a year, and the
+    contract ends in four months. The platform team plans to move to OpenTelemetry
+    with a self-hosted backend. About 60 engineers use the existing dashboards and
+    alerts. Output ONLY a JSON object {"steps": [ {"id": <int>, "action": "<snake_case>",
+    "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 5
+    max_items: 12
+    min_groups: 2
+    concept_groups:
+    - name: silent_alert_loss
+      must: true
+      terms:
+      - silent*
+      - no data
+      - missing data
+      - alert parity
+      - dashboard parity
+      - metric names
+      - naming convention*
+      - attribute names
+      - semantic convention*
+      - dual ship*
+      - dual export*
+      - export to both
+      - exporting to both
+      - both backends
+      - parallel run
+      - alerts stop*
+      - alert coverage
+    - name: instrumentation
+      must: false
+      terms:
+      - sdk*
+      - collector*
+      - auto instrument*
+      - otlp
+      - agent*
+      - instrument*
+    - name: backend
+      must: false
+      terms:
+      - backend*
+      - tempo
+      - jaeger
+      - prometheus
+      - loki
+      - storage
+      - retention
+      - cardinality
+    - name: rollout
+      must: false
+      terms:
+      - service by service
+      - wave*
+      - pilot*
+      - canary
+      - batch*
+      - gradual*
+      - per service
+    - name: cost_control
+      must: false
+      terms:
+      - cost*
+      - budget*
+      - sampling
+      - volume
+      - tail sampling
+    order_constraints:
+    - before:
+      - dual export*
+      - export to both
+      - exporting to both
+      - both backends
+      - parallel run
+      - alert parity
+      after:
+      - switch* off
+      - turn off
+      - shut* off
+      - cancel*
+      - lapse
+      - decommission*
+- id: plan2_node_runtime_upgrade
+  prompt: 'Thirty Node.js microservices run on Node 16, which has reached end of life,
+    and security has asked us to move them to Node 22 within six weeks. The services
+    are containerised and deployed through a shared CI pipeline. Most of them have
+    good unit test coverage. Output ONLY a JSON object {"steps": [ {"id": <int>, "action":
+    "<snake_case>", "description": "<one sentence>"} ... ]}.'
+  check:
+    type: plan_check_v2
+    min_items: 4
+    max_items: 11
+    min_groups: 2
+    concept_groups:
+    - name: native_and_crypto_breakage
+      must: true
+      terms:
+      - native module*
+      - native addon*
+      - native dependenc*
+      - node gyp
+      - abi
+      - openssl
+      - legacy provider
+      - legacy algorithm*
+      - prebuilt binar*
+      - compiled addon*
+      - rebuild native
+      - recompile native
+    - name: inventory
+      must: false
+      terms:
+      - inventory*
+      - dependency audit
+      - npm audit
+      - engines
+      - package json
+      - lockfile*
+      - outdated
+    - name: testing
+      must: false
+      terms:
+      - integration test*
+      - staging
+      - smoke
+      - canary
+      - e2e
+      - production like
+      - contract test*
+    - name: rollout
+      must: false
+      terms:
+      - service by service
+      - batch*
+      - gradual*
+      - one service
+      - pilot*
+      - wave*
+      - percent*
+    - name: images
+      must: false
+      terms:
+      - base image*
+      - dockerfile*
+      - docker image*
+      - build tools
+      - alpine
+      - glibc
+      - toolchain*

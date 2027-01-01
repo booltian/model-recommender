@@ -1,0 +1,1978 @@
+[
+ {
+  "task_id": "plan2_oauth_refresh_token_rotation",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "map_current_token_flow",
+     "description": "Document how refresh tokens are issued, stored in Redis and validated today, including key layout, TTLs and how sessions map to users and devices."
+    },
+    {
+     "id": 2,
+     "action": "design_token_family_model",
+     "description": "Design a per-session token family record in Redis that holds the hash of the current valid refresh token and the hashes of already-rotated ones until they expire, so reuse can be recognised."
+    },
+    {
+     "id": 3,
+     "action": "implement_atomic_rotation",
+     "description": "Implement the refresh exchange as one Redis Lua script that checks the presented token, marks it used and stores its successor atomically, so two concurrent refreshes cannot both succeed."
+    },
+    {
+     "id": 4,
+     "action": "add_retry_grace_window",
+     "description": "Allow a few seconds in which a just-rotated token returns the same successor again, so a mobile client retrying on a flaky network is not treated as an attacker."
+    },
+    {
+     "id": 5,
+     "action": "implement_reuse_revocation",
+     "description": "When a rotated token is presented outside the grace window, delete every token family for that user and add their live access token IDs to a denylist the API checks until those JWTs expire."
+    },
+    {
+     "id": 6,
+     "action": "shorten_access_token_lifetime",
+     "description": "Cut JWT access token lifetime to a few minutes so the denylist stays small at 2 million sessions and a revoked session loses access almost immediately."
+    },
+    {
+     "id": 7,
+     "action": "fix_mobile_client_handling",
+     "description": "Confirm the iOS and Android apps save the new refresh token on every refresh and never run two refreshes in parallel, and submit any app fix early because of store review time."
+    },
+    {
+     "id": 8,
+     "action": "load_and_replay_test",
+     "description": "Load test refresh traffic at production scale and run replay and concurrent-refresh scenarios to confirm detection fires on real reuse and not on normal client behaviour."
+    },
+    {
+     "id": 9,
+     "action": "staged_enforcement_rollout",
+     "description": "Ship in log-only mode first, compare detected reuse and would-be forced logouts against expectations, then enforce for growing percentages of users before day 10."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_dmarc_reject_rollout",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_sending_sources",
+     "description": "List every system that sends mail as the company domain, including the application servers, any transactional email provider, marketing tools, the support desk and corporate mailboxes."
+    },
+    {
+     "id": 2,
+     "action": "enable_aggregate_reports",
+     "description": "Add a rua reporting address to the current p=none DMARC record in Route 53 and feed the reports into a parser so actual senders and failures are visible."
+    },
+    {
+     "id": 3,
+     "action": "align_spf_and_dkim",
+     "description": "Set up DKIM signing with the company domain and SPF includes for each legitimate sender, keeping the SPF record under the ten-lookup limit."
+    },
+    {
+     "id": 4,
+     "action": "fix_failing_legitimate_mail",
+     "description": "Use two weeks of aggregate reports to find legitimate mail that fails alignment and fix it or move that sender to its own subdomain."
+    },
+    {
+     "id": 5,
+     "action": "ramp_quarantine",
+     "description": "Change the policy to quarantine and raise pct from 10 to 100 over a couple of weeks while watching reports and complaints about missing transactional mail."
+    },
+    {
+     "id": 6,
+     "action": "set_subdomain_policy",
+     "description": "Set an sp policy so unused subdomains cannot be spoofed and publish null SPF records on domains that never send mail."
+    },
+    {
+     "id": 7,
+     "action": "move_to_reject",
+     "description": "Switch to p=reject before day 60 once reports show legitimate mail passing consistently, keeping a short TTL on the record so it can be relaxed quickly."
+    },
+    {
+     "id": 8,
+     "action": "keep_reviewing_reports",
+     "description": "Keep reviewing aggregate reports weekly and require any new sending service to be aligned before it goes live."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_gdpr_erasure_pipeline",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "map_personal_data",
+     "description": "Map every place user data lives, including database tables, S3 progress-photo prefixes, CRM contacts, logs, analytics tools and backups, and decide for each whether it is deleted, anonymised or kept under a legal obligation."
+    },
+    {
+     "id": 2,
+     "action": "build_request_intake",
+     "description": "Add an erasure request flow in the app and for support with identity verification, recording each request with its received date and 30-day deadline."
+    },
+    {
+     "id": 3,
+     "action": "create_erasure_job_tracking",
+     "description": "Create an erasure job record with a status per system so each step can be retried independently and completion can be proven to the regulator."
+    },
+    {
+     "id": 4,
+     "action": "implement_database_erasure",
+     "description": "Delete or anonymise the user's rows in one transaction, handling foreign keys and stripping personal fields from records such as invoices that must be retained."
+    },
+    {
+     "id": 5,
+     "action": "implement_s3_and_crm_erasure",
+     "description": "Delete the user's S3 objects including old versions and remove the contact through the CRM API, with idempotent retries for both."
+    },
+    {
+     "id": 6,
+     "action": "handle_backups",
+     "description": "Document how long backups keep erased data and keep a list of erased user IDs that is reapplied if a backup is ever restored."
+    },
+    {
+     "id": 7,
+     "action": "add_alerting",
+     "description": "Alert the team when any erasure job fails repeatedly or gets close to its 30-day deadline."
+    },
+    {
+     "id": 8,
+     "action": "verify_and_report",
+     "description": "Test the pipeline end to end on staging accounts to confirm nothing remains in any system, then give support a view of request status and completion evidence."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_offset_to_cursor_pagination",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "choose_stable_sort",
+     "description": "Pick a stable sort for the list endpoints, such as posted time plus job ID, and add a composite index so cursor queries stay fast at 12 million rows."
+    },
+    {
+     "id": 2,
+     "action": "design_cursor_format",
+     "description": "Design an opaque signed cursor that encodes the last sort key and active filters, so partners cannot tamper with it and the format can change later."
+    },
+    {
+     "id": 3,
+     "action": "add_cursor_alongside_offset",
+     "description": "Add cursor parameters and a next link to the existing list endpoints while page and per_page keep working unchanged."
+    },
+    {
+     "id": 4,
+     "action": "support_change_polling",
+     "description": "Add an updated_since filter and document that new jobs appear on a fresh walk rather than mid-walk, so polling partners can fetch only changes instead of rereading everything."
+    },
+    {
+     "id": 5,
+     "action": "track_offset_usage",
+     "description": "Log pagination style and page depth per API key to see which of the 150 partners rely on deep offset pages."
+    },
+    {
+     "id": 6,
+     "action": "communicate_with_partners",
+     "description": "Publish migration docs with examples, announce a deprecation date for offset pagination, and contact the heaviest offset users directly."
+    },
+    {
+     "id": 7,
+     "action": "cap_deep_offsets",
+     "description": "Cap the maximum offset depth during the migration period to protect the database while shallow pages keep working for slow movers."
+    },
+    {
+     "id": 8,
+     "action": "remove_offset_paging",
+     "description": "After the deprecation date, reject offset parameters with a clear error that links to the migration docs and confirm partner traffic has moved."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_monolith_invoicing_extraction",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "map_invoicing_boundary",
+     "description": "Map all code, tables, background jobs and reports in the monolith that touch invoicing, including what finance uses at month-end close."
+    },
+    {
+     "id": 2,
+     "action": "define_service_contract",
+     "description": "Define the invoicing service API and events, writing down rounding, currency and tax rules exactly so results match the monolith to the cent."
+    },
+    {
+     "id": 3,
+     "action": "introduce_internal_seam",
+     "description": "Route every monolith invoicing call through one internal interface so the later switch to the service happens in one place and other teams' deploys are not affected."
+    },
+    {
+     "id": 4,
+     "action": "build_service_in_shadow",
+     "description": "Build the new service and run it in shadow mode, computing every invoice alongside the monolith and recording any difference without serving its results."
+    },
+    {
+     "id": 5,
+     "action": "resolve_discrepancies",
+     "description": "Investigate every shadow mismatch until there are none across a full monthly billing cycle."
+    },
+    {
+     "id": 6,
+     "action": "move_data_ownership",
+     "description": "Move invoicing tables into the service's database using change data capture or dual writes, reconciling counts and totals daily."
+    },
+    {
+     "id": 7,
+     "action": "cut_over_by_segment",
+     "description": "Switch traffic through the seam customer segment by segment behind a flag, avoiding the days around month-end close."
+    },
+    {
+     "id": 8,
+     "action": "reconcile_with_finance",
+     "description": "Run reconciliation with finance after the first close on the new service and keep the rollback path until they sign off."
+    },
+    {
+     "id": 9,
+     "action": "remove_monolith_code",
+     "description": "Delete the old invoicing code from the monolith and add a check that blocks new direct access to invoicing tables."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_log_volume_reduction",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "break_down_spend",
+     "description": "Break down log ingest and cost by service, level and message pattern to find the few sources behind most of the 90,000 dollars."
+    },
+    {
+     "id": 2,
+     "action": "agree_logging_standards",
+     "description": "Agree logging standards on levels, required fields and what is never logged at info, and share them with the Go, Java and Python teams."
+    },
+    {
+     "id": 3,
+     "action": "filter_at_agent",
+     "description": "Configure the common agent to drop debug logs, sample repetitive messages and strip bulky fields before shipping, which saves money without code changes."
+    },
+    {
+     "id": 4,
+     "action": "check_dependent_alerts",
+     "description": "Confirm before each change that no alerts, dashboards, security monitoring or audit requirements depend on the logs being dropped or sampled."
+    },
+    {
+     "id": 5,
+     "action": "fix_noisiest_services",
+     "description": "Lower default log levels and remove per-request chatty logging in the worst services, with the owning teams confirming what they need during incidents."
+    },
+    {
+     "id": 6,
+     "action": "tier_retention",
+     "description": "Send low-value logs to cheap object storage with short retention and keep only logs used for search and alerting in the managed service."
+    },
+    {
+     "id": 7,
+     "action": "add_volume_guardrails",
+     "description": "Add per-service volume dashboards and spike alerts so the savings hold after the two months."
+    },
+    {
+     "id": 8,
+     "action": "verify_savings",
+     "description": "Compare monthly ingest and cost against the 70 percent target and tighten sampling where it falls short."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_node_runtime_upgrade",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_services",
+     "description": "Inventory the 30 services with their base images, native modules and dependencies that may not support Node 22."
+    },
+    {
+     "id": 2,
+     "action": "update_shared_pipeline",
+     "description": "Update the shared CI pipeline and base images so Node 16 and Node 22 builds can run side by side and services can move one at a time."
+    },
+    {
+     "id": 3,
+     "action": "upgrade_pilot_service",
+     "description": "Upgrade one low-risk service first, fix issues such as OpenSSL 3 changes, removed APIs and native addon rebuilds, and write down each fix for the other teams."
+    },
+    {
+     "id": 4,
+     "action": "upgrade_dependencies",
+     "description": "Bump dependencies that do not support Node 22 in each service and fix the resulting test failures."
+    },
+    {
+     "id": 5,
+     "action": "test_beyond_unit_tests",
+     "description": "Run integration and smoke tests plus a short load comparison against Node 16, paying extra attention to services with weaker coverage."
+    },
+    {
+     "id": 6,
+     "action": "roll_out_in_waves",
+     "description": "Deploy services in waves with canaries and keep the Node 16 images available for quick rollback."
+    },
+    {
+     "id": 7,
+     "action": "block_old_runtimes",
+     "description": "Remove Node 16 images from the pipeline and add a check that fails builds on end-of-life runtimes once all 30 services are moved."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_leaked_secret_in_git",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "revoke_cloud_key",
+     "description": "Deactivate the leaked cloud access key right away and issue a replacement only to the systems that need it."
+    },
+    {
+     "id": 2,
+     "action": "rotate_database_password",
+     "description": "Change the database password and update the deployment configuration together so the next automatic deploy from main uses the new credential."
+    },
+    {
+     "id": 3,
+     "action": "review_access_logs",
+     "description": "Check cloud audit logs and database connection logs for the last nine days for any use of the leaked credentials from unknown sources."
+    },
+    {
+     "id": 4,
+     "action": "move_secrets_out_of_config",
+     "description": "Move the credentials out of the config file into environment variables or a secret manager and merge that change to main."
+    },
+    {
+     "id": 5,
+     "action": "purge_git_history",
+     "description": "Remove the secrets from history with git filter-repo, force-push, and ask GitHub support to clear cached views and pull request references."
+    },
+    {
+     "id": 6,
+     "action": "reclone_everywhere",
+     "description": "Ask all fourteen people to delete their old clones and reclone so the old history is not pushed back."
+    },
+    {
+     "id": 7,
+     "action": "add_secret_scanning",
+     "description": "Turn on GitHub secret scanning with push protection and add a pre-commit hook so the same mistake is caught before it reaches the repository."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_recurring_appointments_timezones",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "define_recurrence_model",
+     "description": "Store each series as a rule with the clinic's local time of day and IANA time zone rather than a UTC timestamp, so a 9:00 appointment stays at 9:00 across daylight saving changes."
+    },
+    {
+     "id": 2,
+     "action": "materialise_occurrences",
+     "description": "Generate occurrence rows in UTC for a rolling window ahead from each rule, so existing booking, availability and reminder code keeps working."
+    },
+    {
+     "id": 3,
+     "action": "handle_dst_gaps",
+     "description": "Decide what happens when a local time is skipped or repeated at a daylight saving change and test it with zones from all 14 countries."
+    },
+    {
+     "id": 4,
+     "action": "support_series_edits",
+     "description": "Support editing or cancelling a single occurrence versus this and following ones, storing exceptions against the series."
+    },
+    {
+     "id": 5,
+     "action": "check_availability_conflicts",
+     "description": "Check clinician availability for every generated occurrence and show which dates clash before the patient confirms."
+    },
+    {
+     "id": 6,
+     "action": "update_sms_reminders",
+     "description": "Send day-before SMS reminders from each occurrence's local time and regenerate future occurrences when a series changes or time zone rules are updated."
+    },
+    {
+     "id": 7,
+     "action": "build_react_ui",
+     "description": "Build the React booking screens showing times in the clinic's zone, with a clear label when the patient's device is in a different zone."
+    },
+    {
+     "id": 8,
+     "action": "pilot_then_release",
+     "description": "Release behind a flag to a few clinics in different countries, watch reminders and double bookings, then roll out to all before the eight-week deadline."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_mobile_api_v1_sunset",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "measure_v1_traffic",
+     "description": "Break down the 9 percent of v1 traffic by app version, platform, endpoint and any non-app clients such as partners or scripts."
+    },
+    {
+     "id": 2,
+     "action": "ship_forced_upgrade_check",
+     "description": "Ship an app release with a server-controlled forced-upgrade screen if one does not exist, allowing for two to five days of store review."
+    },
+    {
+     "id": 3,
+     "action": "contact_non_app_clients",
+     "description": "Contact any non-app v1 consumers with a deadline and help them move to v2."
+    },
+    {
+     "id": 4,
+     "action": "nudge_old_app_users",
+     "description": "Show in-app upgrade prompts and send notices to users on old versions, tracking how v1 traffic falls each week."
+    },
+    {
+     "id": 5,
+     "action": "run_brownouts",
+     "description": "Run short scheduled brownouts that return an upgrade message from v1, to find hidden dependents before the final cutoff."
+    },
+    {
+     "id": 6,
+     "action": "switch_off_v1",
+     "description": "Turn v1 off with a response that triggers the upgrade screen, keeping the ability to re-enable it quickly for a few days."
+    },
+    {
+     "id": 7,
+     "action": "delete_v1_code",
+     "description": "Remove v1 views, serializers, URLs and tests from the Django codebase once v1 traffic stays at zero."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_unique_email_constraint",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "define_email_equality",
+     "description": "Decide what counts as the same email, such as case-insensitive matching with trimmed whitespace, and agree with product how plus-addressing is treated."
+    },
+    {
+     "id": 2,
+     "action": "find_existing_duplicates",
+     "description": "Query the 3.5 million accounts for duplicates under that rule and measure how many accounts are affected."
+    },
+    {
+     "id": 3,
+     "action": "block_new_duplicates",
+     "description": "Normalise and check emails in signup and email-change code so no new duplicates appear while cleanup is in progress."
+    },
+    {
+     "id": 4,
+     "action": "resolve_duplicates",
+     "description": "Work with product and support to merge, rename or contact owners of duplicate accounts, taking care where both accounts are active."
+    },
+    {
+     "id": 5,
+     "action": "build_index_online",
+     "description": "Create the unique index on the normalised email without locking the table, using a concurrent index build in a non-atomic Django migration or the database's online DDL."
+    },
+    {
+     "id": 6,
+     "action": "handle_constraint_errors",
+     "description": "Catch IntegrityError in signup and profile updates and show a clear message instead of a server error."
+    },
+    {
+     "id": 7,
+     "action": "verify_and_monitor",
+     "description": "Confirm the index is valid and enforced, and watch signup error rates for a few days after release."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_distributed_rate_limiter_lua",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "document_current_behaviour",
+     "description": "Document the current sliding-window algorithm, key layout and limits per client so the Lua version keeps the same behaviour."
+    },
+    {
+     "id": 2,
+     "action": "write_lua_script",
+     "description": "Write a Lua script that trims expired entries from the client's sorted set, counts them, adds the request only if under the limit and sets expiry, all in one atomic call."
+    },
+    {
+     "id": 3,
+     "action": "use_redis_server_time",
+     "description": "Read the current time inside the script from Redis rather than from each FastAPI instance, so clock differences between instances do not skew windows."
+    },
+    {
+     "id": 4,
+     "action": "integrate_with_evalsha",
+     "description": "Load the script with SCRIPT LOAD and call it through EVALSHA from the async Redis client, reloading on NOSCRIPT errors."
+    },
+    {
+     "id": 5,
+     "action": "keep_keys_in_one_slot",
+     "description": "Make sure all keys the script touches for one client share a hash tag so the script works on a Redis cluster."
+    },
+    {
+     "id": 6,
+     "action": "test_concurrency",
+     "description": "Fire many concurrent requests from several workers against a real Redis and confirm the allowed count never exceeds the limit."
+    },
+    {
+     "id": 7,
+     "action": "benchmark_redis_load",
+     "description": "Benchmark Redis CPU and latency above 40,000 requests per minute so the script does not become a bottleneck."
+    },
+    {
+     "id": 8,
+     "action": "decide_failure_mode",
+     "description": "Decide whether the gateway fails open or closed when Redis is slow or down and enforce a short timeout either way."
+    },
+    {
+     "id": 9,
+     "action": "shadow_then_switch",
+     "description": "Run the Lua limiter in shadow beside the old one, compare decisions, then switch over behind a flag."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_multi_region_failover_writer",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "agree_targets_and_authority",
+     "description": "Agree on the 15-minute recovery target, the acceptable data loss given about two seconds of replication lag, and who has authority to declare a failover."
+    },
+    {
+     "id": 2,
+     "action": "audit_standby_readiness",
+     "description": "Check that eu-west-1 has matching application configuration, secrets and dependencies and can scale to peak ticket sales."
+    },
+    {
+     "id": 3,
+     "action": "write_runbook",
+     "description": "Write a step-by-step runbook covering fencing the old primary, promoting the replica, repointing the application and DNS, and health checks."
+    },
+    {
+     "id": 4,
+     "action": "prevent_split_brain",
+     "description": "Add fencing so the old us-east-1 primary cannot accept writes if it comes back, which would otherwise sell the same tickets twice."
+    },
+    {
+     "id": 5,
+     "action": "plan_lost_write_reconciliation",
+     "description": "Plan how to reconcile tickets sold in the last seconds before failure by comparing payment provider records with the promoted database."
+    },
+    {
+     "id": 6,
+     "action": "automate_switch_steps",
+     "description": "Script promotion and traffic switching, and lower DNS TTLs ahead of time, so the procedure runs in minutes."
+    },
+    {
+     "id": 7,
+     "action": "run_timed_drills",
+     "description": "Run a timed drill in a staging copy, then a production drill in a low-traffic window, recording the time each step takes."
+    },
+    {
+     "id": 8,
+     "action": "plan_failback",
+     "description": "Write and test the failback to us-east-1, including rebuilding replication, since eu-west-1 becomes primary after a failover."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_on_the_fly_image_resizing",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "choose_resizing_engine",
+     "description": "Choose a resizing engine such as libvips and where it runs, with originals in object storage and the service behind the CDN."
+    },
+    {
+     "id": 2,
+     "action": "define_url_scheme",
+     "description": "Define image URLs with width and format parameters and round widths to a fixed set of steps to avoid cache fragmentation and abuse."
+    },
+    {
+     "id": 3,
+     "action": "negotiate_formats",
+     "description": "Pick AVIF, WebP or JPEG from the Accept header and include the format in the CDN cache key so browsers get a format they support."
+    },
+    {
+     "id": 4,
+     "action": "cache_generated_variants",
+     "description": "Cache variants at the CDN with long TTLs and in a storage bucket so CDN evictions do not cause regeneration."
+    },
+    {
+     "id": 5,
+     "action": "protect_resizer",
+     "description": "Add concurrency limits, timeouts and request collapsing so a cold cache at launch or a crawler does not overload the service."
+    },
+    {
+     "id": 6,
+     "action": "review_quality_with_design",
+     "description": "Compare quality and file size against today's pre-generated images with the design team and tune encoder settings."
+    },
+    {
+     "id": 7,
+     "action": "migrate_site_templates",
+     "description": "Switch templates to srcset with the new URLs one page type at a time while the old images remain available."
+    },
+    {
+     "id": 8,
+     "action": "retire_nightly_job",
+     "description": "Stop the nightly six-hour job once traffic has moved and error rates and costs are stable, then delete old variants."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_mfa_enforcement_rollout",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "choose_mfa_methods",
+     "description": "Decide which methods the identity provider will accept, preferring authenticator apps or security keys over SMS."
+    },
+    {
+     "id": 2,
+     "action": "find_bypass_paths",
+     "description": "Find SaaS apps that allow login outside SSO, shared and service accounts, and legacy protocols that could skip MFA."
+    },
+    {
+     "id": 3,
+     "action": "prepare_support_material",
+     "description": "Write short enrolment guides and a recovery process with identity checks for staff who lose their device."
+    },
+    {
+     "id": 4,
+     "action": "announce_deadline",
+     "description": "Announce the deadline to all 450 staff with leadership backing and explain that the insurer requires it."
+    },
+    {
+     "id": 5,
+     "action": "enrol_in_waves",
+     "description": "Require enrolment department by department, starting with IT and admins, so the two administrators and the helpdesk are not flooded."
+    },
+    {
+     "id": 6,
+     "action": "handle_exceptions",
+     "description": "Give hardware keys to staff without suitable phones and decide how service accounts are secured."
+    },
+    {
+     "id": 7,
+     "action": "enforce_policy",
+     "description": "Turn on mandatory MFA for all accounts in the identity provider and disable non-SSO logins before day 45."
+    },
+    {
+     "id": 8,
+     "action": "produce_compliance_evidence",
+     "description": "Export enrolment reports and the policy settings as proof for the insurer."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_k8s_drain_connection_pooling",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "reproduce_in_staging",
+     "description": "Reproduce the 5xx spike in staging by draining nodes under load and record which requests fail and why."
+    },
+    {
+     "id": 2,
+     "action": "handle_sigterm",
+     "description": "Change the Node.js shutdown so SIGTERM fails readiness, stops accepting new connections, lets in-flight requests and PostgreSQL transactions finish, then closes the pool and exits."
+    },
+    {
+     "id": 3,
+     "action": "add_prestop_delay",
+     "description": "Add a preStop sleep long enough for endpoints and load balancers to stop routing to the pod before shutdown starts."
+    },
+    {
+     "id": 4,
+     "action": "close_keepalive_connections",
+     "description": "Send Connection: close during shutdown and set server keep-alive timeouts above the load balancer idle timeout so connections are not reset mid-request."
+    },
+    {
+     "id": 5,
+     "action": "set_grace_period",
+     "description": "Set terminationGracePeriodSeconds above the preStop delay plus the longest expected checkout transaction."
+    },
+    {
+     "id": 6,
+     "action": "add_disruption_budget",
+     "description": "Add a PodDisruptionBudget so a node replacement never removes too many checkout pods at once."
+    },
+    {
+     "id": 7,
+     "action": "verify_under_load",
+     "description": "Repeat the drain test under peak-like load and confirm zero 5xx responses."
+    },
+    {
+     "id": 8,
+     "action": "roll_out_gradually",
+     "description": "Apply the changes across the 120 pods in stages and watch error rates during real node rotations well before Black Friday."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_money_column_expand_contract",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "choose_new_representation",
+     "description": "Choose the new storage, such as DECIMAL(19,4) or integer micro-units, and agree rounding rules with finance."
+    },
+    {
+     "id": 2,
+     "action": "add_new_column_online",
+     "description": "Add a nullable new column with an online schema change tool such as gh-ost, throttled on replica lag."
+    },
+    {
+     "id": 3,
+     "action": "deploy_dual_writes",
+     "description": "Deploy code that writes both columns on every insert and update, remembering old pods still run during rolling deploys."
+    },
+    {
+     "id": 4,
+     "action": "backfill_in_batches",
+     "description": "Backfill the 1.8 billion rows in small primary-key batches throttled by replica lag and database load."
+    },
+    {
+     "id": 5,
+     "action": "verify_consistency",
+     "description": "Compare old and new columns across all rows and fix any drift before relying on the new column."
+    },
+    {
+     "id": 6,
+     "action": "switch_reads",
+     "description": "Switch reads to the new column behind a flag, and only enable sub-cent values after every reader uses it."
+    },
+    {
+     "id": 7,
+     "action": "stop_old_writes",
+     "description": "Stop writing the old column once no code reads it and every pod runs the new version."
+    },
+    {
+     "id": 8,
+     "action": "drop_old_column",
+     "description": "Drop the old column with an online schema change after a safe waiting period."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_email_platform_migration",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_legacy_platform",
+     "description": "Inventory lists, segments, suppression and unsubscribe lists, templates, automations and integrations on the legacy platform."
+    },
+    {
+     "id": 2,
+     "action": "set_up_sender_authentication",
+     "description": "Set up SPF, DKIM and DMARC for the new provider and choose between shared and dedicated sending IPs."
+    },
+    {
+     "id": 3,
+     "action": "import_contacts_and_suppressions",
+     "description": "Import the 900,000 contacts with consent status, and import all unsubscribes, bounces and complaints as suppressions."
+    },
+    {
+     "id": 4,
+     "action": "rebuild_templates_and_flows",
+     "description": "Rebuild templates, signup forms and automated flows in the new platform and point signup integrations at it."
+    },
+    {
+     "id": 5,
+     "action": "warm_up_sending",
+     "description": "Warm up the new domain or IPs by sending first to the most engaged segment and growing volume across several weekly sends."
+    },
+    {
+     "id": 6,
+     "action": "split_sends_during_warmup",
+     "description": "Split weekly sends between platforms during warm-up so the schedule never pauses, keeping unsubscribes synced both ways."
+    },
+    {
+     "id": 7,
+     "action": "complete_cutover",
+     "description": "Move all sends to the new platform, do a final export of legacy unsubscribes, and archive legacy data before the contract ends."
+    },
+    {
+     "id": 8,
+     "action": "monitor_deliverability",
+     "description": "Track inbox placement, bounces and complaints for several weeks after cutover."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_user_uploads_to_object_storage",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "design_bucket",
+     "description": "Create a private, encrypted S3 bucket and decide the key naming and how objects map to existing upload records."
+    },
+    {
+     "id": 2,
+     "action": "implement_presigned_uploads",
+     "description": "Add a Django endpoint that issues presigned or multipart upload URLs for large files and records metadata when the upload completes."
+    },
+    {
+     "id": 3,
+     "action": "validate_uploads",
+     "description": "Enforce size and content-type limits in the presigned policy and check files after upload before making them available."
+    },
+    {
+     "id": 4,
+     "action": "serve_presigned_downloads",
+     "description": "Serve downloads through short-lived presigned URLs with the original filename while keeping existing permission checks."
+    },
+    {
+     "id": 5,
+     "action": "read_from_both_stores",
+     "description": "Make the app read from S3 when an object is there and fall back to the disk server, so new uploads go to S3 while old files migrate."
+    },
+    {
+     "id": 6,
+     "action": "copy_existing_files",
+     "description": "Copy the 3 TB to S3 with a resumable job that verifies checksums and updates each record."
+    },
+    {
+     "id": 7,
+     "action": "final_sync_and_cutover",
+     "description": "Run a final sync for stragglers, make the disk read-only and confirm no requests reach it."
+    },
+    {
+     "id": 8,
+     "action": "retire_disk_server",
+     "description": "Keep a snapshot of the disk for a while, then decommission the server before the two-month deadline."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_terraform_s3_state_migration",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "back_up_state",
+     "description": "Back up the monolithic state file, enable versioning on the bucket and pause all other applies."
+    },
+    {
+     "id": 2,
+     "action": "design_workspace_layout",
+     "description": "Decide the target workspaces by account and component and assign each of the 320 resources, noting dependencies between them."
+    },
+    {
+     "id": 3,
+     "action": "rehearse_on_state_copy",
+     "description": "Rehearse the full split against a copy of the state without applying, checking that the commands work and plans come out clean."
+    },
+    {
+     "id": 4,
+     "action": "create_new_backends",
+     "description": "Create backend configuration with state locking for each new workspace."
+    },
+    {
+     "id": 5,
+     "action": "move_resources",
+     "description": "Move resources into each workspace with terraform state mv or import blocks, removing them from the old state with removed blocks or state rm."
+    },
+    {
+     "id": 6,
+     "action": "replace_cross_references",
+     "description": "Replace direct references between split modules with remote state data sources or published outputs."
+    },
+    {
+     "id": 7,
+     "action": "verify_zero_change_plans",
+     "description": "Run plan in every new workspace and the old one and require no changes before closing the maintenance window."
+    },
+    {
+     "id": 8,
+     "action": "update_pipelines",
+     "description": "Point CI pipelines and access policies at the new workspaces and archive the old state."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_active_user_metric_redefinition",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "define_new_metric",
+     "description": "Write an exact definition of meaningful actions, the week boundary and time zone, and exclusions such as internal users, and get sign-off from product, finance and leadership."
+    },
+    {
+     "id": 2,
+     "action": "check_event_data",
+     "description": "Confirm the warehouse records those actions reliably and backfill history so trends are comparable."
+    },
+    {
+     "id": 3,
+     "action": "build_parallel_metric",
+     "description": "Build the new metric as a separately named model next to the login-based one rather than overwriting it."
+    },
+    {
+     "id": 4,
+     "action": "compare_and_explain",
+     "description": "Compare old and new numbers over past quarters and explain the drop to stakeholders before it appears in any deck."
+    },
+    {
+     "id": 5,
+     "action": "decide_bonus_plan_basis",
+     "description": "Have finance and HR decide whether this period's bonus plan uses the old or new definition."
+    },
+    {
+     "id": 6,
+     "action": "notify_customers",
+     "description": "Tell customers before the three customer-facing reports change and label the definition in each report."
+    },
+    {
+     "id": 7,
+     "action": "switch_reports_and_dashboards",
+     "description": "Switch the board deck, sales dashboards and reports to the new metric with a definition note, keeping the old metric for history."
+    },
+    {
+     "id": 8,
+     "action": "retire_old_metric",
+     "description": "Deprecate the old metric name after quarter end so nobody uses it by mistake."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_spot_instance_batch_jobs",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "profile_jobs",
+     "description": "Classify the 200 jobs by duration, deadline, instance type and whether they can resume after an interruption."
+    },
+    {
+     "id": 2,
+     "action": "add_checkpointing",
+     "description": "Add checkpoints to long transcoding jobs so an interrupted job resumes instead of starting over."
+    },
+    {
+     "id": 3,
+     "action": "set_up_spot_capacity",
+     "description": "Set up spot capacity across several instance types and availability zones with a capacity-optimised allocation strategy."
+    },
+    {
+     "id": 4,
+     "action": "handle_interruption_notices",
+     "description": "Have Jenkins agents watch for the two-minute interruption notice and requeue affected jobs automatically."
+    },
+    {
+     "id": 5,
+     "action": "keep_on_demand_fallback",
+     "description": "Send jobs to on-demand when they are close to their deadline or have already been interrupted twice."
+    },
+    {
+     "id": 6,
+     "action": "migrate_in_batches",
+     "description": "Move short jobs first and longer jobs later, watching completion times and failure rates."
+    },
+    {
+     "id": 7,
+     "action": "track_savings",
+     "description": "Compare monthly cost with the target of about 19,000 dollars and consider a savings plan for the remaining on-demand baseline."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_payment_provider_switch",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "compare_capabilities",
+     "description": "Compare Provider B against everything billing uses at A, including recurring billing, proration, retries, refunds, 3D Secure and webhooks."
+    },
+    {
+     "id": 2,
+     "action": "arrange_card_data_migration",
+     "description": "Arrange a PCI-compliant transfer of stored cards from A to B through both providers so customers do not have to re-enter cards."
+    },
+    {
+     "id": 3,
+     "action": "build_provider_abstraction",
+     "description": "Put Django billing code behind a provider interface so A and B can run side by side during the transition."
+    },
+    {
+     "id": 4,
+     "action": "integrate_provider_b",
+     "description": "Implement charges, refunds, dunning and webhook handling for B with idempotency keys."
+    },
+    {
+     "id": 5,
+     "action": "test_full_cycles",
+     "description": "Test complete billing cycles in B's sandbox, including failed payments, retries and disputes."
+    },
+    {
+     "id": 6,
+     "action": "migrate_in_cohorts",
+     "description": "Move customers in cohorts timed between their billing dates and reconcile charges across both providers."
+    },
+    {
+     "id": 7,
+     "action": "fix_failed_transfers",
+     "description": "Watch payment failure rates for migrated cards and contact customers whose cards did not transfer."
+    },
+    {
+     "id": 8,
+     "action": "wind_down_provider_a",
+     "description": "Keep A available for refunds and disputes on old charges and export its records before the contract ends."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_ci_test_parallelization",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "profile_pipeline",
+     "description": "Measure where the 55 minutes go across install, build and test stages and list the slowest tests."
+    },
+    {
+     "id": 2,
+     "action": "cache_dependencies",
+     "description": "Cache Python and Node dependencies and build outputs between runs."
+    },
+    {
+     "id": 3,
+     "action": "isolate_test_state",
+     "description": "Give each parallel runner its own database and service containers and fix tests that share state."
+    },
+    {
+     "id": 4,
+     "action": "shard_tests",
+     "description": "Split the suite across parallel runners, balancing shards by historical test durations."
+    },
+    {
+     "id": 5,
+     "action": "run_affected_tests",
+     "description": "Run only tests affected by changed packages on pull requests and the full suite on main."
+    },
+    {
+     "id": 6,
+     "action": "speed_up_slow_tests",
+     "description": "Fix the slowest integration tests, for example by removing sleeps and reusing expensive fixtures."
+    },
+    {
+     "id": 7,
+     "action": "quarantine_flaky_tests",
+     "description": "Track tests that become flaky under parallel runs and quarantine them with an owner."
+    },
+    {
+     "id": 8,
+     "action": "monitor_duration_and_cost",
+     "description": "Track CI duration and runner cost to keep runs under 15 minutes."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_kafka_consumer_rebalance_storm",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "measure_rebalances",
+     "description": "Measure rebalance duration and causes during a deploy to see which settings produce the 90-second pauses."
+    },
+    {
+     "id": 2,
+     "action": "ensure_idempotent_processing",
+     "description": "Confirm ledger event handling is idempotent, since rebalances can redeliver messages."
+    },
+    {
+     "id": 3,
+     "action": "switch_to_cooperative_assignor",
+     "description": "Move consumers to the cooperative sticky assignor so only moved partitions pause, following the two-step rollout needed to change assignors safely."
+    },
+    {
+     "id": 4,
+     "action": "enable_static_membership",
+     "description": "Use static group membership with stable instance IDs so a restarted pod rejoins without triggering a rebalance."
+    },
+    {
+     "id": 5,
+     "action": "tune_timeouts",
+     "description": "Set session timeout and max poll interval to cover pod restart time and the slowest message processing."
+    },
+    {
+     "id": 6,
+     "action": "shut_down_gracefully",
+     "description": "On shutdown, finish in-flight messages, commit their offsets and close the consumer cleanly."
+    },
+    {
+     "id": 7,
+     "action": "adjust_deployment_rollout",
+     "description": "Roll consumer deployments one pod at a time with readiness checks."
+    },
+    {
+     "id": 8,
+     "action": "test_and_monitor",
+     "description": "Test the changes under ledger-like load in staging, then monitor consumer lag and rebalance duration in production deploys."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_cron_to_scheduler_migration",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_jobs",
+     "description": "List all 40 jobs with schedule, time zone, runtime and dependencies, and what happens if each one runs twice or not at all."
+    },
+    {
+     "id": 2,
+     "action": "make_jobs_idempotent",
+     "description": "Make invoice generation, label purchases and notification emails safe to retry, since Kubernetes can run a job more than once."
+    },
+    {
+     "id": 3,
+     "action": "containerise_jobs",
+     "description": "Package each job as a container that gets configuration and secrets from Kubernetes."
+    },
+    {
+     "id": 4,
+     "action": "configure_cronjobs",
+     "description": "Create CronJobs with concurrencyPolicy Forbid, an explicit time zone, a starting deadline and backoff limits."
+    },
+    {
+     "id": 5,
+     "action": "add_monitoring",
+     "description": "Alert on missed and failed runs and ship job logs to central logging."
+    },
+    {
+     "id": 6,
+     "action": "migrate_in_batches",
+     "description": "Move jobs in batches starting with low-risk ones, disabling each on the VM at the same moment it is enabled in Kubernetes."
+    },
+    {
+     "id": 7,
+     "action": "verify_outputs",
+     "description": "Compare outputs such as invoice counts, labels bought and emails sent against previous VM runs."
+    },
+    {
+     "id": 8,
+     "action": "retire_vm",
+     "description": "Shut down the VM after every job has run cleanly for a week or two, keeping an image for reference."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_dns_zone_cdn_cutover",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "configure_new_cdn",
+     "description": "Configure the new edge provider with the same origins, cache keys, TLS certificate, headers and token authentication as the legacy CDN."
+    },
+    {
+     "id": 2,
+     "action": "test_with_alternate_host",
+     "description": "Test playback through a temporary hostname from several regions before any real traffic moves."
+    },
+    {
+     "id": 3,
+     "action": "prewarm_and_shield",
+     "description": "Prewarm the cache with the most popular content and turn on origin shielding so the cutover does not flood the origin."
+    },
+    {
+     "id": 4,
+     "action": "lower_dns_ttl",
+     "description": "Lower the TTL on media.example.com days in advance so resolvers pick up the change quickly and rollback is fast."
+    },
+    {
+     "id": 5,
+     "action": "shift_traffic_gradually",
+     "description": "Use weighted DNS to send a small share of viewers to the new CDN first and raise it while watching errors and origin load."
+    },
+    {
+     "id": 6,
+     "action": "complete_cutover",
+     "description": "Point the CNAME fully at the new CDN and keep the old CDN serving until cached DNS answers have expired."
+    },
+    {
+     "id": 7,
+     "action": "monitor_and_hold_rollback",
+     "description": "Watch playback errors, origin traffic and regional latency, with a written rollback ready."
+    },
+    {
+     "id": 8,
+     "action": "decommission_old_cdn",
+     "description": "Restore a normal TTL and shut down the old CDN once its traffic has drained."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_pricing_tier_migration",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "map_old_to_new_plans",
+     "description": "Map each of the four old plans to a new tier and calculate the price change for every one of the 20,000 accounts."
+    },
+    {
+     "id": 2,
+     "action": "set_migration_policy",
+     "description": "Decide with product and finance how price increases are handled, such as grandfathering, discounts or notice periods."
+    },
+    {
+     "id": 3,
+     "action": "update_billing_systems",
+     "description": "Add the new tiers to the usage billing service and Stripe, including proration and mid-cycle changes."
+    },
+    {
+     "id": 4,
+     "action": "test_on_sample_accounts",
+     "description": "Migrate sample accounts in a test environment and compare their invoices before and after."
+    },
+    {
+     "id": 5,
+     "action": "notify_customers",
+     "description": "Notify customers ahead of their renewal with the notice their contracts require."
+    },
+    {
+     "id": 6,
+     "action": "migrate_at_renewal",
+     "description": "Move accounts in batches at their renewal dates and check for billing errors after each batch."
+    },
+    {
+     "id": 7,
+     "action": "handle_special_contracts",
+     "description": "Route accounts with custom contracts or no good fit to sales for individual handling."
+    },
+    {
+     "id": 8,
+     "action": "retire_old_plans",
+     "description": "Remove old plans from signup at launch and archive them once all accounts have moved."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_read_replica_rollout",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "confirm_topology",
+     "description": "Confirm whether the primary already runs on Aurora MySQL, and if not plan the move to Aurora first, since Aurora replicas need an Aurora primary."
+    },
+    {
+     "id": 2,
+     "action": "classify_reads",
+     "description": "Identify which reads can tolerate replica lag and which must stay on the primary, such as reads right after a booking is made."
+    },
+    {
+     "id": 3,
+     "action": "create_replicas",
+     "description": "Create three Aurora replicas and use the reader endpoint to spread load across them."
+    },
+    {
+     "id": 4,
+     "action": "configure_rails_routing",
+     "description": "Set up Rails multiple databases with role switching and route safe reads to the replica role."
+    },
+    {
+     "id": 5,
+     "action": "handle_replication_lag",
+     "description": "Keep a user's reads on the primary for a few seconds after they write and alert on replica lag."
+    },
+    {
+     "id": 6,
+     "action": "load_test",
+     "description": "Load test with production-like read and write traffic and check primary CPU and query latency."
+    },
+    {
+     "id": 7,
+     "action": "roll_out_gradually",
+     "description": "Move read traffic to replicas in stages behind a flag before the holiday season."
+    },
+    {
+     "id": 8,
+     "action": "monitor",
+     "description": "Monitor lag, replica CPU and errors from stale reads after rollout."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_feature_flag_cleanup_debt",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_flags",
+     "description": "List the 45 flags with their current values per environment, targeting rules and last evaluation times."
+    },
+    {
+     "id": 2,
+     "action": "confirm_final_states",
+     "description": "Confirm with owners and evaluation logs which path each flag should keep permanently."
+    },
+    {
+     "id": 3,
+     "action": "remove_flag_checks",
+     "description": "Replace each flag check in the Go code with the permanent path and delete the dead branch, in small pull requests."
+    },
+    {
+     "id": 4,
+     "action": "run_tests",
+     "description": "Run unit and integration tests and update tests that toggled the removed flags."
+    },
+    {
+     "id": 5,
+     "action": "deploy_code_first",
+     "description": "Deploy the code changes before deleting flags from the configuration server, since a missing flag may fall back to a different default."
+    },
+    {
+     "id": 6,
+     "action": "delete_flags_from_config",
+     "description": "Delete the flags from the configuration server after the code is live everywhere and watch error rates."
+    },
+    {
+     "id": 7,
+     "action": "add_flag_expiry",
+     "description": "Require an owner and an expiry date for new flags so they do not pile up again."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_prelaunch_load_test_side_effects",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "stub_external_providers",
+     "description": "Point payment, SMS and email calls at sandboxes or stubs with realistic latency so the test sends no real charges or messages."
+    },
+    {
+     "id": 2,
+     "action": "match_staging_to_production",
+     "description": "Make staging match production instance sizes and configuration, or note the differences so results can be scaled."
+    },
+    {
+     "id": 3,
+     "action": "model_launch_traffic",
+     "description": "Model the expected 40-times traffic curve, including peaks when promotion emails go out."
+    },
+    {
+     "id": 4,
+     "action": "seed_test_data",
+     "description": "Seed staging with realistic customers, products and inventory and tag the data for cleanup."
+    },
+    {
+     "id": 5,
+     "action": "run_tests_in_steps",
+     "description": "Increase load in steps up to and beyond 40 times normal and record latency and errors at each step."
+    },
+    {
+     "id": 6,
+     "action": "find_bottlenecks",
+     "description": "Find the first parts to fail, such as the inventory service, the database or connection pools, and fix them."
+    },
+    {
+     "id": 7,
+     "action": "check_provider_limits",
+     "description": "Check the payment, SMS and email providers' production rate limits, since the stubs hide them."
+    },
+    {
+     "id": 8,
+     "action": "decide_scaling",
+     "description": "Decide how much to scale each component before launch with headroom above the tested peak."
+    },
+    {
+     "id": 9,
+     "action": "clean_up",
+     "description": "Remove test data and restore staging settings."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_websocket_chat_cluster_migration",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "prepare_new_cluster",
+     "description": "Build the new Kubernetes cluster with load balancer, kernel and file-descriptor settings for many long-lived connections."
+    },
+    {
+     "id": 2,
+     "action": "share_backend_services",
+     "description": "Make sure servers in both clusters use the same pub/sub layer and document store so users on either side get each other's messages."
+    },
+    {
+     "id": 3,
+     "action": "check_client_reconnect",
+     "description": "Confirm clients reconnect with jitter and fetch missed messages, so a dropped connection is not visible to users."
+    },
+    {
+     "id": 4,
+     "action": "load_test_new_cluster",
+     "description": "Load test the new instance types to set safe connection counts per pod."
+    },
+    {
+     "id": 5,
+     "action": "shift_new_connections",
+     "description": "Send a growing share of new connections to the new cluster through weighted DNS or the load balancer."
+    },
+    {
+     "id": 6,
+     "action": "drain_old_servers",
+     "description": "Drain old servers a few at a time by closing connections gradually so reconnects are spread out."
+    },
+    {
+     "id": 7,
+     "action": "monitor",
+     "description": "Watch connection counts, message delivery latency and error rates throughout."
+    },
+    {
+     "id": 8,
+     "action": "decommission_old_fleet",
+     "description": "Shut down the old fleet once it has no connections and keep it available for rollback for a short period first."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_elasticsearch_zero_downtime_mapping",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "define_new_mapping",
+     "description": "Define the new mapping with a multi-field for multilingual sorting, such as ICU collation keyword fields per language."
+    },
+    {
+     "id": 2,
+     "action": "route_through_alias",
+     "description": "Make sure the application reads and writes through an alias rather than the index name."
+    },
+    {
+     "id": 3,
+     "action": "create_new_index",
+     "description": "Create the new index with replicas set to zero and refresh disabled to speed up the reindex."
+    },
+    {
+     "id": 4,
+     "action": "capture_ongoing_writes",
+     "description": "Dual-write catalog updates to both indexes or record changes made since the reindex started."
+    },
+    {
+     "id": 5,
+     "action": "reindex_with_throttling",
+     "description": "Run the reindex with slices and a requests-per-second limit so live search stays fast."
+    },
+    {
+     "id": 6,
+     "action": "catch_up_and_validate",
+     "description": "Apply changes made during reindex, restore replicas and refresh, then compare document counts and sample search and sort results."
+    },
+    {
+     "id": 7,
+     "action": "swap_alias",
+     "description": "Swap the alias to the new index in one atomic request."
+    },
+    {
+     "id": 8,
+     "action": "keep_old_index",
+     "description": "Keep the old index for a while for rollback and delete it later."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_stripe_webhook_idempotency_expiry",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "create_events_table",
+     "description": "Create a PostgreSQL table for webhook events with a unique key on the Stripe event ID, the payload, status and timestamps."
+    },
+    {
+     "id": 2,
+     "action": "verify_signatures",
+     "description": "Verify the Stripe signature on every webhook before storing it."
+    },
+    {
+     "id": 3,
+     "action": "record_on_receipt",
+     "description": "Insert each event with ON CONFLICT DO NOTHING and return 200 quickly, so retries never create a second record."
+    },
+    {
+     "id": 4,
+     "action": "process_in_transaction",
+     "description": "Process an event in the same transaction that marks it processed, locking the row so two workers cannot handle it."
+    },
+    {
+     "id": 5,
+     "action": "make_credits_unique",
+     "description": "Add a unique constraint on credits per invoice so a balance can never be credited twice for the same invoice."
+    },
+    {
+     "id": 6,
+     "action": "reconcile_past_duplicates",
+     "description": "Find past double credits and correct them with finance."
+    },
+    {
+     "id": 7,
+     "action": "monitor_and_audit",
+     "description": "Keep the event records permanently for audit and alert on failed or stuck events."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_sso_saml_provider_migration",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_current_setup",
+     "description": "Document current SAML configuration per customer, including attributes, NameID format and how attributes map to roles."
+    },
+    {
+     "id": 2,
+     "action": "map_identities",
+     "description": "Match users by a stable identifier rather than email so existing accounts and roles carry over."
+    },
+    {
+     "id": 3,
+     "action": "configure_new_provider",
+     "description": "Configure the new provider to send the same attributes so existing role mappings work unchanged."
+    },
+    {
+     "id": 4,
+     "action": "support_both_providers",
+     "description": "Let the application accept logins from either provider, switchable per customer."
+    },
+    {
+     "id": 5,
+     "action": "pilot_with_one_customer",
+     "description": "Move one customer first and confirm logins and roles work."
+    },
+    {
+     "id": 6,
+     "action": "migrate_customers",
+     "description": "Move the remaining customers in batches with their IT admins, letting existing sessions run until they expire."
+    },
+    {
+     "id": 7,
+     "action": "decommission_old_provider",
+     "description": "Remove the old provider's configuration once all users log in through the new one."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_tls_certificate_rotator_alb",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "check_key_type_support",
+     "description": "Check whether ACM can issue an RSA 4096 certificate or whether it must be imported, and measure the extra handshake cost on the load balancer."
+    },
+    {
+     "id": 2,
+     "action": "obtain_certificate",
+     "description": "Issue or import the certificate in ACM in the primary region with DNS validation."
+    },
+    {
+     "id": 3,
+     "action": "verify_certificate",
+     "description": "Check the full chain and that the names cover every hostname the wildcard covered."
+    },
+    {
+     "id": 4,
+     "action": "attach_to_listener",
+     "description": "Add the certificate to the HTTPS listener and make it the default, which leaves existing connections untouched."
+    },
+    {
+     "id": 5,
+     "action": "test_clients",
+     "description": "Test with browsers, mobile apps and older clients to confirm handshakes work without warnings."
+    },
+    {
+     "id": 6,
+     "action": "remove_old_certificate",
+     "description": "Remove the old certificate from the listener after the switch has been stable."
+    },
+    {
+     "id": 7,
+     "action": "set_expiry_alerts",
+     "description": "Set expiry alerts for the certificate, especially if it was imported and will not renew automatically."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_cache_fleet_replacement",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "check_client_hashing",
+     "description": "Confirm the Java clients use consistent hashing so replacing one node moves only a small share of keys."
+    },
+    {
+     "id": 2,
+     "action": "measure_origin_headroom",
+     "description": "Measure how many extra misses the MySQL cluster can handle before latency suffers."
+    },
+    {
+     "id": 3,
+     "action": "provision_new_nodes",
+     "description": "Provision the new instances with matching Memcached settings."
+    },
+    {
+     "id": 4,
+     "action": "replace_nodes_one_at_a_time",
+     "description": "Swap one node at a time, waiting for the hit rate to recover before the next."
+    },
+    {
+     "id": 5,
+     "action": "protect_mysql",
+     "description": "Add request coalescing or a short-lived local cache so misses for the same key do not all hit MySQL."
+    },
+    {
+     "id": 6,
+     "action": "monitor",
+     "description": "Monitor hit rate, MySQL load and latency during each swap."
+    },
+    {
+     "id": 7,
+     "action": "decommission_old_nodes",
+     "description": "Shut down old nodes once traffic is fully on the new fleet."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_cold_data_archival",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "define_archive_rules",
+     "description": "Define what older than 18 months means for invoices and audit events, excluding unpaid or disputed invoices and confirming legal retention periods with finance and legal."
+    },
+    {
+     "id": 2,
+     "action": "choose_archive_store",
+     "description": "Choose a cheap archive store such as Parquet files in S3 with Object Lock, partitioned by customer and month so single records can be found later."
+    },
+    {
+     "id": 3,
+     "action": "build_export_job",
+     "description": "Build a Spring batch job that exports old rows month by month, verifies row counts and checksums against the database, and records each finished batch."
+    },
+    {
+     "id": 4,
+     "action": "add_archive_lookup",
+     "description": "Add an archive lookup to the React admin console and the API so support and customers can still retrieve old invoices and audit history."
+    },
+    {
+     "id": 5,
+     "action": "test_restore_from_archive",
+     "description": "Test restoring a sample of archived invoices and audit events back into a database before deleting anything from production."
+    },
+    {
+     "id": 6,
+     "action": "delete_in_small_batches",
+     "description": "Delete archived rows from the primary database in small batches during low traffic, watching replication lag and lock waits."
+    },
+    {
+     "id": 7,
+     "action": "reclaim_space",
+     "description": "Reclaim the freed disk space with online table rebuilds or partition drops and confirm the database and nightly backups shrink."
+    },
+    {
+     "id": 8,
+     "action": "schedule_ongoing_archival",
+     "description": "Run the archive job monthly so the database stays at about 18 months of data, with alerts if a run fails."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_disaster_recovery_backup_drill",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "define_success_criteria",
+     "description": "Agree the recovery time and recovery point targets, the point-in-time recovery requirement, and what counts as a passed drill."
+    },
+    {
+     "id": 2,
+     "action": "prepare_isolated_environment",
+     "description": "Build an isolated staging account with no network path to production and grant it only the access needed to read the S3 vault and its encryption keys."
+    },
+    {
+     "id": 3,
+     "action": "check_backup_inventory",
+     "description": "Confirm the nightly backups and transaction logs needed for point-in-time recovery are present, complete and decryptable for the chosen dates."
+    },
+    {
+     "id": 4,
+     "action": "restore_latest_backup",
+     "description": "Restore the most recent nightly backup into staging and record how long each stage takes."
+    },
+    {
+     "id": 5,
+     "action": "simulate_corruption_and_recover",
+     "description": "Simulate a corruption event, such as a bad bulk update at a known time, and recover to a point just before it using the backup plus logs."
+    },
+    {
+     "id": 6,
+     "action": "verify_data_integrity",
+     "description": "Compare row counts, checksums and key business totals against production snapshots and run application smoke tests against the restored database."
+    },
+    {
+     "id": 7,
+     "action": "destroy_restored_data",
+     "description": "Securely delete the restored customer data and the staging resources once verification is done."
+    },
+    {
+     "id": 8,
+     "action": "update_runbook_and_schedule",
+     "description": "Write up timings and gaps found, update the recovery runbook, and schedule the drill to repeat regularly."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_apm_to_opentelemetry",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "inventory_dashboards_and_alerts",
+     "description": "Inventory the vendor's dashboards, alerts and saved queries and find which ones the 60 engineers actually use, so only those are rebuilt."
+    },
+    {
+     "id": 2,
+     "action": "choose_and_size_backend",
+     "description": "Choose the self-hosted stack for traces, metrics and logs and size storage and retention for 35 services."
+    },
+    {
+     "id": 3,
+     "action": "deploy_collectors",
+     "description": "Deploy OpenTelemetry collectors that can export to both the vendor and the new backend, so data flows to both during the transition."
+    },
+    {
+     "id": 4,
+     "action": "instrument_services",
+     "description": "Add OpenTelemetry SDKs to the Go services and the Java agent to the Java services, keeping service names and attributes consistent."
+    },
+    {
+     "id": 5,
+     "action": "rebuild_dashboards_and_alerts",
+     "description": "Rebuild the most used dashboards and alerts on the new backend, starting with on-call alerts."
+    },
+    {
+     "id": 6,
+     "action": "compare_in_parallel",
+     "description": "Run both systems for several weeks and compare trace coverage, metric values and alert firing to catch gaps."
+    },
+    {
+     "id": 7,
+     "action": "train_engineers",
+     "description": "Run short sessions and write guides so engineers can find traces and build dashboards in the new tools."
+    },
+    {
+     "id": 8,
+     "action": "cut_over_and_remove_vendor",
+     "description": "Move on-call alerting to the new backend at least a month before the contract ends, then remove vendor agents and exports."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_db_credential_rotation",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "choose_rotation_pattern",
+     "description": "Use two alternating database users or vault-generated dynamic credentials so the old password keeps working while the new one rolls out."
+    },
+    {
+     "id": 2,
+     "action": "make_services_reload_credentials",
+     "description": "Change the Java services to watch the vault secret and replace pool connections gradually with the new credential, without a restart."
+    },
+    {
+     "id": 3,
+     "action": "cap_connection_lifetime",
+     "description": "Set a maximum connection lifetime in each pool shorter than the overlap period so no connection still uses the old password when it is revoked."
+    },
+    {
+     "id": 4,
+     "action": "automate_rotation_in_vault",
+     "description": "Configure the vault to create the new credential, wait for services to pick it up, and revoke the old one after the overlap period."
+    },
+    {
+     "id": 5,
+     "action": "test_in_staging",
+     "description": "Run a full rotation in staging under load and confirm there are no authentication failures or dropped requests."
+    },
+    {
+     "id": 6,
+     "action": "roll_out_by_service",
+     "description": "Enable automated rotation service by service, starting with less critical ones, until all 60 are covered."
+    },
+    {
+     "id": 7,
+     "action": "alert_on_failures",
+     "description": "Alert on database authentication failures and on services still connected with the old user before it is revoked."
+    }
+   ]
+  }
+ },
+ {
+  "task_id": "plan2_recommendation_model_swap",
+  "variant": "careful",
+  "plan": {
+   "steps": [
+    {
+     "id": 1,
+     "action": "check_offline_gain",
+     "description": "Check the 6 percent offline gain for data leakage and confirm it holds across segments, web and mobile."
+    },
+    {
+     "id": 2,
+     "action": "prepare_serving",
+     "description": "Build serving for the neural model and confirm it meets the latency limits of web and mobile recommendation calls."
+    },
+    {
+     "id": 3,
+     "action": "run_in_shadow",
+     "description": "Run the new model in shadow on live traffic and compare its outputs and latency with the current model."
+    },
+    {
+     "id": 4,
+     "action": "run_ab_test",
+     "description": "Run an A/B test on a small share of traffic with revenue and conversion as guardrails, since recommendations drive about 18 percent of revenue."
+    },
+    {
+     "id": 5,
+     "action": "ramp_traffic",
+     "description": "Raise the new model's traffic share in steps while revenue and engagement hold."
+    },
+    {
+     "id": 6,
+     "action": "keep_fallback",
+     "description": "Keep the gradient-boosted model running so traffic can switch back at once if metrics drop or the new model fails."
+    },
+    {
+     "id": 7,
+     "action": "set_up_retraining_and_monitoring",
+     "description": "Set up weekly retraining and monitoring for drift and prediction quality for the new model."
+    }
+   ]
+  }
+ }
+]

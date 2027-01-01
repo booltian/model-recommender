@@ -1,0 +1,13 @@
+# llmfit_names.yaml -- Ollama tag -> the Hugging Face repo llmfit knows the model by.
+#
+# llmfit (external command, optional; NOTES_PIPELINE_HARNESS.md section 51) names models by Hugging Face repo, not by
+# Ollama tag, and its own ollama_name field was null in every row seen. Add a line only after
+# `llmfit search` shows the repo; a tag without a line gets no estimate.
+# Checked with llmfit 1.1.22 on 2026-12-04.
+names:
+  "gemma4:e4b": "google/gemma-4-E4B-it"
+  "qwen3.5:9b": "Qwen/Qwen3.5-9B"
+  "qwen3-embedding:0.6b": "Qwen/Qwen3-Embedding-0.6B"
+  "qwen3-embedding:4b": "Qwen/Qwen3-Embedding-4B"
+  "qwen3-vl:4b-instruct": "Qwen/Qwen3-VL-4B-Instruct"
+  "qwen3-vl:8b-instruct": "Qwen/Qwen3-VL-8B-Instruct"

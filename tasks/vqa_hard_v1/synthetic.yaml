@@ -1,0 +1,233 @@
+items:
+- id: h01
+  file: tasks/vqa_hard_v1/synthetic/h01.png
+  sha256: 463c60f462554615
+  kind: bar_chart
+  question: How many bars have a value from 40 to 60, including 40 and 60?
+  accepted:
+  - '8'
+  - eight
+- id: h02
+  file: tasks/vqa_hard_v1/synthetic/h02.png
+  sha256: 36c93595bf865492
+  kind: bar_chart
+  question: In how many months is the Web bar the tallest of the three?
+  accepted:
+  - '4'
+  - four
+- id: h03
+  file: tasks/vqa_hard_v1/synthetic/h03.png
+  sha256: 27b32b84217e45d0
+  kind: line_chart
+  question: At how many of the time points is the cpu line above the gpu line?
+  accepted:
+  - '5'
+  - five
+- id: h04
+  file: tasks/vqa_hard_v1/synthetic/h04.png
+  sha256: a1d1ae53af6ca8d4
+  kind: line_chart
+  question: How many times does the value go down from one point to the next?
+  accepted:
+  - '4'
+  - four
+- id: h05
+  file: tasks/vqa_hard_v1/synthetic/h05.png
+  sha256: 4c7d4c48c75f4b5d
+  kind: bar_chart
+  question: What is the sum of the three largest values in this chart?
+  accepted:
+  - '194'
+- id: h06
+  file: tasks/vqa_hard_v1/synthetic/h06.png
+  sha256: 38e06c600f10c32e
+  kind: stacked_bar
+  question: Which build has the largest errors segment?
+  accepted:
+  - b4
+- id: h07
+  file: tasks/vqa_hard_v1/synthetic/h07.png
+  sha256: db844db1d5590731
+  kind: scatter
+  question: How many points are above the dashed line?
+  accepted:
+  - '6'
+  - six
+- id: h08
+  file: tasks/vqa_hard_v1/synthetic/h08.png
+  sha256: f25b6b00dc7b39fe
+  kind: pie_chart
+  question: How many slices are larger than 15%?
+  accepted:
+  - '3'
+  - three
+- id: h09
+  file: tasks/vqa_hard_v1/synthetic/h09.png
+  sha256: 6998fd86bf28caa1
+  kind: two_charts
+  question: In which month is sales minus cost the largest?
+  accepted:
+  - Mar
+  - March
+- id: h10
+  file: tasks/vqa_hard_v1/synthetic/h10.png
+  sha256: 7df82b81779b4116
+  kind: heatmap
+  question: Which row has the highest total?
+  accepted:
+  - delta
+- id: h11
+  file: tasks/vqa_hard_v1/synthetic/h11.png
+  sha256: 2a09e97d88843cda
+  kind: flowchart
+  question: If the answer to 'Cache hit?' is no and the answer to 'Valid?' is yes,
+    which step runs right before 'Return'?
+  accepted:
+  - Write cache
+- id: h12
+  file: tasks/vqa_hard_v1/synthetic/h12.png
+  sha256: 3d7f11407681fe4a
+  kind: graph
+  question: How many arrows point into 'Merge'?
+  accepted:
+  - '3'
+  - three
+- id: h13
+  file: tasks/vqa_hard_v1/synthetic/h13.png
+  sha256: 158f4bec472a4468
+  kind: graph
+  question: Following the arrows, what is the fewest number of arrows needed to get
+    from A to H?
+  accepted:
+  - '4'
+  - four
+- id: h14
+  file: tasks/vqa_hard_v1/synthetic/h14.png
+  sha256: 9be5741be8a87b8b
+  kind: architecture
+  question: How many components does 'API' send arrows to?
+  accepted:
+  - '5'
+  - five
+- id: h15
+  file: tasks/vqa_hard_v1/synthetic/h15.png
+  sha256: 6e690596a6f855ee
+  kind: file_tree
+  question: How many files (not folders) are inside the src folder, counting its subfolders?
+  accepted:
+  - '6'
+  - six
+- id: h16
+  file: tasks/vqa_hard_v1/synthetic/h16.png
+  sha256: fada321ec1613cab
+  kind: state_machine
+  question: Which event moves the machine from Paused to Running?
+  accepted:
+  - resume
+- id: h17
+  file: tasks/vqa_hard_v1/synthetic/h17.png
+  sha256: b68a733b929ac246
+  kind: er_diagram
+  question: Which table do the most foreign-key arrows point to?
+  accepted:
+  - order
+- id: h18
+  file: tasks/vqa_hard_v1/synthetic/h18.png
+  sha256: 14c0a65bfe5a0107
+  kind: sequence_diagram
+  question: Which participant sends the fourth message from the top?
+  accepted:
+  - DB
+- id: h19
+  file: tasks/vqa_hard_v1/synthetic/h19.png
+  sha256: e2c1aee91f04aab9
+  kind: graph
+  question: Which box has no arrows pointing into it?
+  accepted:
+  - core
+- id: h20
+  file: tasks/vqa_hard_v1/synthetic/h20.png
+  sha256: 2aa0394567ac0005
+  kind: org_chart
+  question: How many people report directly to the CTO?
+  accepted:
+  - '4'
+  - four
+- id: h21
+  file: tasks/vqa_hard_v1/synthetic/h21.png
+  sha256: 372862ba80761682
+  kind: ui_table
+  question: How many FAILED tests took longer than 2.0 seconds?
+  accepted:
+  - '4'
+  - four
+- id: h22
+  file: tasks/vqa_hard_v1/synthetic/h22.png
+  sha256: 034f498a99e0ae9b
+  kind: ui_table
+  question: What is the total quantity of the items in the Hardware category?
+  accepted:
+  - '51'
+- id: h23
+  file: tasks/vqa_hard_v1/synthetic/h23.png
+  sha256: e82da2c0d6f00ee7
+  kind: ui
+  question: How many permissions does the Editor role have?
+  accepted:
+  - '3'
+  - three
+- id: h24
+  file: tasks/vqa_hard_v1/synthetic/h24.png
+  sha256: 99600679a67e9e92
+  kind: ui
+  question: How many of the toggles are switched on?
+  accepted:
+  - '6'
+  - six
+- id: h25
+  file: tasks/vqa_hard_v1/synthetic/h25.png
+  sha256: 6104ef96106fc6bf
+  kind: ui
+  question: What is the largest file in the assets folder?
+  accepted:
+  - hero.jpg
+  - hero
+- id: h26
+  file: tasks/vqa_hard_v1/synthetic/h26.png
+  sha256: 5c7a5a0105ebd8c7
+  kind: calendar
+  question: How many events are on Wednesdays in this calendar?
+  accepted:
+  - '6'
+  - six
+- id: h27
+  file: tasks/vqa_hard_v1/synthetic/h27.png
+  sha256: e87ebae4122ddf09
+  kind: kanban
+  question: How many cards in the In Progress column are assigned to @sam?
+  accepted:
+  - '2'
+  - two
+- id: h28
+  file: tasks/vqa_hard_v1/synthetic/h28.png
+  sha256: bd09840f41480424
+  kind: ui
+  question: How many fields show an error?
+  accepted:
+  - '3'
+  - three
+- id: h29
+  file: tasks/vqa_hard_v1/synthetic/h29.png
+  sha256: d63c870ce53599a9
+  kind: ui
+  question: How many unread items are there in total across all the tabs?
+  accepted:
+  - '27'
+- id: h30
+  file: tasks/vqa_hard_v1/synthetic/h30.png
+  sha256: 2f31ec60426ebaac
+  kind: log
+  question: How many ERROR lines come after the first WARN line?
+  accepted:
+  - '3'
+  - three

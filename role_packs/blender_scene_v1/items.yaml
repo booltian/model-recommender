@@ -1,0 +1,2609 @@
+# 48 scenes to describe, 8 skills with 6 steps each; the later steps have more objects or more arithmetic.
+# accepted.checks are the functions in check.py. good is a worked answer, bad are two near misses.
+items:
+- id: g01
+  skill: direct
+  note: 'step 1 of 6, 1 object'
+  question: "One red box named crate, 1 wide, 0.6 deep and 0.4 high. It stands on the floor with its centre at x 0, y 0."
+  accepted:
+    names: [crate]
+    checks:
+    - [shape, box, crate]
+    - [color, red, crate]
+    - [size, 1, 0.6, 0.4, crate]
+    - [at, 0, 0, 0.2, crate]
+  good:
+  - |-
+    {"objects": [
+    {"name": "crate", "shape": "box", "size": [1, 0.6, 0.4], "location": [0, 0, 0.2], "color": "red"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "crate", "shape": "box", "size": [1, 0.6, 0.4], "location": [0, 0, 0], "color": "red"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "crate", "shape": "box", "size": [0.6, 1, 0.4], "location": [0, 0, 0.2], "color": "red"}
+    ]}
+- id: g02
+  skill: direct
+  note: 'step 2 of 6, 2 objects'
+  question: "A blue sphere named ball, 0.3 in diameter, on the floor at x 1, y 0. An orange cone named marker, 0.4 in diameter and 0.7 high, on the floor at x -1, y 0.5."
+  accepted:
+    names: [ball, marker]
+    checks:
+    - [shape, sphere, ball]
+    - [shape, cone, marker]
+    - [color, blue, ball]
+    - [color, orange, marker]
+    - [size, 0.3, 0.3, 0.3, ball]
+    - [size, 0.4, 0.4, 0.7, marker]
+    - [at, 1, 0, 0.15, ball]
+    - [at, -1, 0.5, 0.35, marker]
+  good:
+  - |-
+    {"objects": [
+    {"name": "ball", "shape": "sphere", "size": [0.3, 0.3, 0.3], "location": [1, 0, 0.15], "color": "blue"},
+    {"name": "marker", "shape": "cone", "size": [0.4, 0.4, 0.7], "location": [-1, 0.5, 0.35], "color": "orange"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "ball", "shape": "sphere", "size": [0.3, 0.3, 0.3], "location": [1, 0, 0.3], "color": "blue"},
+    {"name": "marker", "shape": "cone", "size": [0.4, 0.4, 0.7], "location": [-1, 0.5, 0.35], "color": "orange"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "ball", "shape": "sphere", "size": [0.3, 0.3, 0.3], "location": [1, 0, 0.15], "color": "blue"},
+    {"name": "marker", "shape": "cone", "size": [0.4, 0.4, 0.7], "location": [1, -0.5, 0.35], "color": "orange"}
+    ]}
+- id: g03
+  skill: direct
+  note: 'step 3 of 6, 3 objects'
+  question: "A white sphere named moon, 0.5 in diameter, whose centre is 3 above the floor at x 0, y 2. A grey box named sign, 1.2 wide, 0.1 deep and 0.6 high, whose underside is 2 above the floor, centred on x 0, y 0. A black cylinder named post, 0.1 in diameter, that stands on the floor at x 0, y 0 and just reaches the underside of the sign."
+  accepted:
+    names: [moon, sign, post]
+    checks:
+    - [shape, sphere, moon]
+    - [shape, box, sign]
+    - [shape, cylinder, post]
+    - [color, white, moon]
+    - [color, grey, sign]
+    - [color, black, post]
+    - [size, 0.5, 0.5, 0.5, moon]
+    - [at, 0, 2, 3, moon]
+    - [size, 1.2, 0.1, 0.6, sign]
+    - [at, 0, 0, 2.3, sign]
+    - [size, 0.1, 0.1, 2, post]
+    - [at, 0, 0, 1, post]
+  good:
+  - |-
+    {"objects": [
+    {"name": "moon", "shape": "sphere", "size": [0.5, 0.5, 0.5], "location": [0, 2, 3], "color": "white"},
+    {"name": "sign", "shape": "box", "size": [1.2, 0.1, 0.6], "location": [0, 0, 2.3], "color": "grey"},
+    {"name": "post", "shape": "cylinder", "size": [0.1, 0.1, 2], "location": [0, 0, 1], "color": "black"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "moon", "shape": "sphere", "size": [0.5, 0.5, 0.5], "location": [0, 2, 3], "color": "white"},
+    {"name": "sign", "shape": "box", "size": [1.2, 0.1, 0.6], "location": [0, 0, 2], "color": "grey"},
+    {"name": "post", "shape": "cylinder", "size": [0.1, 0.1, 2], "location": [0, 0, 1], "color": "black"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "moon", "shape": "sphere", "size": [0.5, 0.5, 0.5], "location": [0, 2, 3.25], "color": "white"},
+    {"name": "sign", "shape": "box", "size": [1.2, 0.1, 0.6], "location": [0, 0, 2.3], "color": "grey"},
+    {"name": "post", "shape": "cylinder", "size": [0.1, 0.1, 2], "location": [0, 0, 1], "color": "black"}
+    ]}
+- id: g04
+  skill: direct
+  note: 'step 4 of 6, 5 objects'
+  question: "Five boxes named a, b, c, d and e stand on the floor, each 0.5 wide and 0.3 deep. The position of each is given by its front left corner. a: corner at x 0, y 0, height 0.2. b: corner at x 1, y 0.5, height 0.4. c: corner at x 2, y -1, height 0.6. d: corner at x -2, y 1.2, height 0.8. e: corner at x -1, y -0.4, height 1."
+  accepted:
+    names: ['a', 'b', 'c', 'd', 'e']
+    checks:
+    - [shape, box, 'a', 'b', 'c', 'd', 'e']
+    - [size, 0.5, 0.3, null, 'a', 'b', 'c', 'd', 'e']
+    - [size, null, null, 0.2, 'a']
+    - [size, null, null, 0.4, 'b']
+    - [size, null, null, 0.6, 'c']
+    - [size, null, null, 0.8, 'd']
+    - [size, null, null, 1, 'e']
+    - [low, 'z', 0, 'a', 'b', 'c', 'd', 'e']
+    - [low, 'x', 0, 'a']
+    - [low, 'x', 1, 'b']
+    - [low, 'x', 2, 'c']
+    - [low, 'x', -2, 'd']
+    - [low, 'x', -1, 'e']
+    - [low, 'y', 0, 'a']
+    - [low, 'y', 0.5, 'b']
+    - [low, 'y', -1, 'c']
+    - [low, 'y', 1.2, 'd']
+    - [low, 'y', -0.4, 'e']
+  good:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [0.5, 0.3, 0.2], "location": [0.25, 0.15, 0.1]},
+    {"name": "b", "shape": "box", "size": [0.5, 0.3, 0.4], "location": [1.25, 0.65, 0.2]},
+    {"name": "c", "shape": "box", "size": [0.5, 0.3, 0.6], "location": [2.25, -0.85, 0.3]},
+    {"name": "d", "shape": "box", "size": [0.5, 0.3, 0.8], "location": [-1.75, 1.35, 0.4]},
+    {"name": "e", "shape": "box", "size": [0.5, 0.3, 1], "location": [-0.75, -0.25, 0.5]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [0.5, 0.3, 0.2], "location": [0, 0, 0.1]},
+    {"name": "b", "shape": "box", "size": [0.5, 0.3, 0.4], "location": [1, 0.5, 0.2]},
+    {"name": "c", "shape": "box", "size": [0.5, 0.3, 0.6], "location": [2, -1, 0.3]},
+    {"name": "d", "shape": "box", "size": [0.5, 0.3, 0.8], "location": [-2, 1.2, 0.4]},
+    {"name": "e", "shape": "box", "size": [0.5, 0.3, 1], "location": [-1, -0.4, 0.5]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [0.5, 0.3, 0.2], "location": [0.25, 0.15, 0.1]},
+    {"name": "b", "shape": "box", "size": [0.5, 0.3, 0.4], "location": [1.25, 0.65, 0.2]},
+    {"name": "c", "shape": "box", "size": [0.5, 0.3, 0.6], "location": [2.25, -0.85, 0.3]},
+    {"name": "d", "shape": "box", "size": [0.5, 0.3, 0.8], "location": [-1.75, 1.35, 0.8]},
+    {"name": "e", "shape": "box", "size": [0.5, 0.3, 1], "location": [-0.75, -0.25, 0.5]}
+    ]}
+- id: g05
+  skill: direct
+  note: 'step 5 of 6, 8 objects'
+  question: "Eight boxes named a to h. Each is given by where it starts and ends along the three axes. a: x 0 to 1, y 0 to 0.5, z 0 to 0.3. b: x 1.2 to 1.6, y 0 to 0.8, z 0 to 1. c: x -1 to -0.2, y 0.4 to 1, z 0 to 0.5. d: x -1 to -0.2, y 0.4 to 1, z 0.5 to 0.7. e: x 0 to 1, y 0.7 to 0.9, z 0 to 1.5. f: x 2 to 2.5, y -1 to 1, z 0 to 0.1. g: x -2 to -1.4, y -1 to -0.6, z 0 to 0.9. h: x 0.2 to 0.8, y 0.1 to 0.4, z 0.3 to 0.44."
+  accepted:
+    names: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+    checks:
+    - [shape, box, 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+    - [low, 'x', 0, 'a']
+    - [high, 'x', 1, 'a']
+    - [low, 'y', 0, 'a']
+    - [high, 'y', 0.5, 'a']
+    - [low, 'z', 0, 'a']
+    - [high, 'z', 0.3, 'a']
+    - [low, 'x', 1.2, 'b']
+    - [high, 'x', 1.6, 'b']
+    - [low, 'y', 0, 'b']
+    - [high, 'y', 0.8, 'b']
+    - [low, 'z', 0, 'b']
+    - [high, 'z', 1, 'b']
+    - [low, 'x', -1, 'c']
+    - [high, 'x', -0.2, 'c']
+    - [low, 'y', 0.4, 'c']
+    - [high, 'y', 1, 'c']
+    - [low, 'z', 0, 'c']
+    - [high, 'z', 0.5, 'c']
+    - [low, 'x', -1, 'd']
+    - [high, 'x', -0.2, 'd']
+    - [low, 'y', 0.4, 'd']
+    - [high, 'y', 1, 'd']
+    - [low, 'z', 0.5, 'd']
+    - [high, 'z', 0.7, 'd']
+    - [low, 'x', 0, 'e']
+    - [high, 'x', 1, 'e']
+    - [low, 'y', 0.7, 'e']
+    - [high, 'y', 0.9, 'e']
+    - [low, 'z', 0, 'e']
+    - [high, 'z', 1.5, 'e']
+    - [low, 'x', 2, 'f']
+    - [high, 'x', 2.5, 'f']
+    - [low, 'y', -1, 'f']
+    - [high, 'y', 1, 'f']
+    - [low, 'z', 0, 'f']
+    - [high, 'z', 0.1, 'f']
+    - [low, 'x', -2, 'g']
+    - [high, 'x', -1.4, 'g']
+    - [low, 'y', -1, 'g']
+    - [high, 'y', -0.6, 'g']
+    - [low, 'z', 0, 'g']
+    - [high, 'z', 0.9, 'g']
+    - [low, 'x', 0.2, 'h']
+    - [high, 'x', 0.8, 'h']
+    - [low, 'y', 0.1, 'h']
+    - [high, 'y', 0.4, 'h']
+    - [low, 'z', 0.3, 'h']
+    - [high, 'z', 0.44, 'h']
+  good:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [1, 0.5, 0.3], "location": [0.5, 0.25, 0.15]},
+    {"name": "b", "shape": "box", "size": [0.4, 0.8, 1], "location": [1.4, 0.4, 0.5]},
+    {"name": "c", "shape": "box", "size": [0.8, 0.6, 0.5], "location": [-0.6, 0.7, 0.25]},
+    {"name": "d", "shape": "box", "size": [0.8, 0.6, 0.2], "location": [-0.6, 0.7, 0.6]},
+    {"name": "e", "shape": "box", "size": [1, 0.2, 1.5], "location": [0.5, 0.8, 0.75]},
+    {"name": "f", "shape": "box", "size": [0.5, 2, 0.1], "location": [2.25, 0, 0.05]},
+    {"name": "g", "shape": "box", "size": [0.6, 0.4, 0.9], "location": [-1.7, -0.8, 0.45]},
+    {"name": "h", "shape": "box", "size": [0.6, 0.3, 0.14], "location": [0.5, 0.25, 0.37]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [1, 0.5, 0.3], "location": [0.5, 0.25, 0.15]},
+    {"name": "b", "shape": "box", "size": [0.4, 0.8, 1], "location": [1.4, 0.4, 0.5]},
+    {"name": "c", "shape": "box", "size": [0.8, 0.6, 0.5], "location": [-0.6, 0.7, 0.25]},
+    {"name": "d", "shape": "box", "size": [0.8, 0.6, 0.2], "location": [-0.6, 0.7, 0.6]},
+    {"name": "e", "shape": "box", "size": [1, 0.2, 1.5], "location": [0.5, 0.8, 0.75]},
+    {"name": "f", "shape": "box", "size": [0.5, 2, 0.1], "location": [2.25, 0, 0.05]},
+    {"name": "g", "shape": "box", "size": [0.6, 0.4, 0.9], "location": [-1.7, -0.8, 0.45]},
+    {"name": "h", "shape": "box", "size": [0.6, 0.3, 0.14], "location": [0.5, 0.25, 0.44]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [1, 0.5, 0.3], "location": [0.5, 0.25, 0.15]},
+    {"name": "b", "shape": "box", "size": [0.4, 0.8, 1], "location": [1.2, 0.4, 0.5]},
+    {"name": "c", "shape": "box", "size": [0.8, 0.6, 0.5], "location": [-0.6, 0.7, 0.25]},
+    {"name": "d", "shape": "box", "size": [0.8, 0.6, 0.2], "location": [-0.6, 0.7, 0.6]},
+    {"name": "e", "shape": "box", "size": [1, 0.2, 1.5], "location": [0.5, 0.8, 0.75]},
+    {"name": "f", "shape": "box", "size": [0.5, 2, 0.1], "location": [2.25, 0, 0.05]},
+    {"name": "g", "shape": "box", "size": [0.6, 0.4, 0.9], "location": [-1.7, -0.8, 0.45]},
+    {"name": "h", "shape": "box", "size": [0.6, 0.3, 0.14], "location": [0.5, 0.25, 0.37]}
+    ]}
+- id: g06
+  skill: direct
+  note: 'step 6 of 6, 12 objects'
+  question: "Twelve boxes named a to l, given in centimetres by where each starts and ends along the three axes. Answer in metres. a: x 0 to 120, y 0 to 60, z 0 to 4. b: x 0 to 4, y 0 to 60, z 4 to 76. c: x 116 to 120, y 0 to 60, z 4 to 76. d: x 0 to 120, y 0 to 60, z 76 to 80. e: x 130 to 175, y 10 to 55, z 0 to 45. f: x -50 to -10, y 0 to 40, z 0 to 62. g: x -45 to -15, y 5 to 35, z 62 to 70. h: x 20 to 50, y 15 to 45, z 80 to 83. i: x 22 to 48, y 17 to 43, z 83 to 88. j: x 70 to 78, y 20 to 28, z 80 to 110. k: x 0 to 200, y 90 to 94, z 0 to 250. l: x 140 to 165, y 20 to 45, z 45 to 75."
+  accepted:
+    names: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']
+    checks:
+    - [shape, box, 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']
+    - [low, 'x', 0, 'a']
+    - [high, 'x', 1.2, 'a']
+    - [low, 'y', 0, 'a']
+    - [high, 'y', 0.6, 'a']
+    - [low, 'z', 0, 'a']
+    - [high, 'z', 0.04, 'a']
+    - [low, 'x', 0, 'b']
+    - [high, 'x', 0.04, 'b']
+    - [low, 'y', 0, 'b']
+    - [high, 'y', 0.6, 'b']
+    - [low, 'z', 0.04, 'b']
+    - [high, 'z', 0.76, 'b']
+    - [low, 'x', 1.16, 'c']
+    - [high, 'x', 1.2, 'c']
+    - [low, 'y', 0, 'c']
+    - [high, 'y', 0.6, 'c']
+    - [low, 'z', 0.04, 'c']
+    - [high, 'z', 0.76, 'c']
+    - [low, 'x', 0, 'd']
+    - [high, 'x', 1.2, 'd']
+    - [low, 'y', 0, 'd']
+    - [high, 'y', 0.6, 'd']
+    - [low, 'z', 0.76, 'd']
+    - [high, 'z', 0.8, 'd']
+    - [low, 'x', 1.3, 'e']
+    - [high, 'x', 1.75, 'e']
+    - [low, 'y', 0.1, 'e']
+    - [high, 'y', 0.55, 'e']
+    - [low, 'z', 0, 'e']
+    - [high, 'z', 0.45, 'e']
+    - [low, 'x', -0.5, 'f']
+    - [high, 'x', -0.1, 'f']
+    - [low, 'y', 0, 'f']
+    - [high, 'y', 0.4, 'f']
+    - [low, 'z', 0, 'f']
+    - [high, 'z', 0.62, 'f']
+    - [low, 'x', -0.45, 'g']
+    - [high, 'x', -0.15, 'g']
+    - [low, 'y', 0.05, 'g']
+    - [high, 'y', 0.35, 'g']
+    - [low, 'z', 0.62, 'g']
+    - [high, 'z', 0.7, 'g']
+    - [low, 'x', 0.2, 'h']
+    - [high, 'x', 0.5, 'h']
+    - [low, 'y', 0.15, 'h']
+    - [high, 'y', 0.45, 'h']
+    - [low, 'z', 0.8, 'h']
+    - [high, 'z', 0.83, 'h']
+    - [low, 'x', 0.22, 'i']
+    - [high, 'x', 0.48, 'i']
+    - [low, 'y', 0.17, 'i']
+    - [high, 'y', 0.43, 'i']
+    - [low, 'z', 0.83, 'i']
+    - [high, 'z', 0.88, 'i']
+    - [low, 'x', 0.7, 'j']
+    - [high, 'x', 0.78, 'j']
+    - [low, 'y', 0.2, 'j']
+    - [high, 'y', 0.28, 'j']
+    - [low, 'z', 0.8, 'j']
+    - [high, 'z', 1.1, 'j']
+    - [low, 'x', 0, 'k']
+    - [high, 'x', 2, 'k']
+    - [low, 'y', 0.9, 'k']
+    - [high, 'y', 0.94, 'k']
+    - [low, 'z', 0, 'k']
+    - [high, 'z', 2.5, 'k']
+    - [low, 'x', 1.4, 'l']
+    - [high, 'x', 1.65, 'l']
+    - [low, 'y', 0.2, 'l']
+    - [high, 'y', 0.45, 'l']
+    - [low, 'z', 0.45, 'l']
+    - [high, 'z', 0.75, 'l']
+  good:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [1.2, 0.6, 0.04], "location": [0.6, 0.3, 0.02]},
+    {"name": "b", "shape": "box", "size": [0.04, 0.6, 0.72], "location": [0.02, 0.3, 0.4]},
+    {"name": "c", "shape": "box", "size": [0.04, 0.6, 0.72], "location": [1.18, 0.3, 0.4]},
+    {"name": "d", "shape": "box", "size": [1.2, 0.6, 0.04], "location": [0.6, 0.3, 0.78]},
+    {"name": "e", "shape": "box", "size": [0.45, 0.45, 0.45], "location": [1.525, 0.325, 0.225]},
+    {"name": "f", "shape": "box", "size": [0.4, 0.4, 0.62], "location": [-0.3, 0.2, 0.31]},
+    {"name": "g", "shape": "box", "size": [0.3, 0.3, 0.08], "location": [-0.3, 0.2, 0.66]},
+    {"name": "h", "shape": "box", "size": [0.3, 0.3, 0.03], "location": [0.35, 0.3, 0.815]},
+    {"name": "i", "shape": "box", "size": [0.26, 0.26, 0.05], "location": [0.35, 0.3, 0.855]},
+    {"name": "j", "shape": "box", "size": [0.08, 0.08, 0.3], "location": [0.74, 0.24, 0.95]},
+    {"name": "k", "shape": "box", "size": [2, 0.04, 2.5], "location": [1, 0.92, 1.25]},
+    {"name": "l", "shape": "box", "size": [0.25, 0.25, 0.3], "location": [1.525, 0.325, 0.6]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [1.2, 0.6, 0.04], "location": [0.6, 0.3, 0.02]},
+    {"name": "b", "shape": "box", "size": [0.04, 0.6, 0.72], "location": [0.02, 0.3, 0.4]},
+    {"name": "c", "shape": "box", "size": [0.04, 0.6, 0.72], "location": [1.18, 0.3, 0.4]},
+    {"name": "d", "shape": "box", "size": [1.2, 0.6, 0.04], "location": [0.6, 0.3, 0.78]},
+    {"name": "e", "shape": "box", "size": [0.45, 0.45, 0.45], "location": [1.525, 0.325, 0.225]},
+    {"name": "f", "shape": "box", "size": [0.4, 0.4, 0.62], "location": [-0.3, 0.2, 0.31]},
+    {"name": "g", "shape": "box", "size": [0.3, 0.3, 0.08], "location": [-0.3, 0.2, 0.66]},
+    {"name": "h", "shape": "box", "size": [0.3, 0.3, 0.03], "location": [0.35, 0.3, 0.815]},
+    {"name": "i", "shape": "box", "size": [0.26, 0.26, 0.05], "location": [0.35, 0.3, 0.88]},
+    {"name": "j", "shape": "box", "size": [0.08, 0.08, 0.3], "location": [0.74, 0.24, 0.95]},
+    {"name": "k", "shape": "box", "size": [2, 0.04, 2.5], "location": [1, 0.92, 1.25]},
+    {"name": "l", "shape": "box", "size": [0.25, 0.25, 0.3], "location": [1.525, 0.325, 0.6]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [1.2, 0.6, 0.04], "location": [0.6, 0.3, 0.02]},
+    {"name": "b", "shape": "box", "size": [0.04, 0.6, 0.72], "location": [0.02, 0.3, 0.4]},
+    {"name": "c", "shape": "box", "size": [0.04, 0.6, 0.72], "location": [1.18, 0.3, 0.4]},
+    {"name": "d", "shape": "box", "size": [1.2, 0.6, 0.04], "location": [0.6, 0.3, 0.78]},
+    {"name": "e", "shape": "box", "size": [0.45, 0.45, 0.45], "location": [1.525, 0.325, 0.225]},
+    {"name": "f", "shape": "box", "size": [0.4, 0.4, 0.62], "location": [-0.3, 0.2, 0.31]},
+    {"name": "g", "shape": "box", "size": [0.3, 0.3, 0.08], "location": [-0.3, 0.2, 0.66]},
+    {"name": "h", "shape": "box", "size": [0.3, 0.3, 0.03], "location": [0.35, 0.3, 0.815]},
+    {"name": "i", "shape": "box", "size": [0.26, 0.26, 0.05], "location": [0.35, 0.3, 0.855]},
+    {"name": "j", "shape": "box", "size": [0.08, 0.08, 0.3], "location": [0.74, 0.24, 0.95]},
+    {"name": "k", "shape": "box", "size": [2, 0.04, 2.5], "location": [1, 0.9, 1.25]},
+    {"name": "l", "shape": "box", "size": [0.25, 0.25, 0.3], "location": [1.525, 0.325, 0.6]}
+    ]}
+- id: g07
+  skill: stacking
+  note: 'step 1 of 6, 2 objects'
+  question: "A brown box named table, 1.2 wide, 0.8 deep and 0.75 high, on the floor with its centre at x 0, y 0. A white cylinder named vase, 0.12 in diameter and 0.3 high, standing in the middle of the table top."
+  accepted:
+    names: [table, vase]
+    checks:
+    - [shape, box, table]
+    - [shape, cylinder, vase]
+    - [color, brown, table]
+    - [color, white, vase]
+    - [size, 1.2, 0.8, 0.75, table]
+    - [at, 0, 0, 0.375, table]
+    - [size, 0.12, 0.12, 0.3, vase]
+    - [at, 0, 0, null, vase]
+    - ['on', table, vase]
+  good:
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "box", "size": [1.2, 0.8, 0.75], "location": [0, 0, 0.375], "color": "brown"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [0, 0, 0.9], "color": "white"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "box", "size": [1.2, 0.8, 0.75], "location": [0, 0, 0.375], "color": "brown"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [0, 0, 0.75], "color": "white"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "box", "size": [1.2, 0.8, 0.75], "location": [0, 0, 0.375], "color": "brown"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [0, 0, 1.05], "color": "white"}
+    ]}
+- id: g08
+  skill: stacking
+  note: 'step 2 of 6, 3 objects'
+  question: "A snowman of three white spheres named bottom, middle and top, with diameters 0.8, 0.6 and 0.4. All are centred on x 0, y 0. bottom touches the floor and each next sphere rests exactly on the one below."
+  accepted:
+    names: [bottom, middle, top]
+    checks:
+    - [shape, sphere, bottom, middle, top]
+    - [color, white, bottom, middle, top]
+    - [size, 0.8, 0.8, 0.8, bottom]
+    - [size, 0.6, 0.6, 0.6, middle]
+    - [size, 0.4, 0.4, 0.4, top]
+    - [at, 0, 0, null, bottom, middle, top]
+    - [low, 'z', 0, bottom]
+    - ['on', bottom, middle]
+    - ['on', middle, top]
+  good:
+  - |-
+    {"objects": [
+    {"name": "bottom", "shape": "sphere", "size": [0.8, 0.8, 0.8], "location": [0, 0, 0.4], "color": "white"},
+    {"name": "middle", "shape": "sphere", "size": [0.6, 0.6, 0.6], "location": [0, 0, 1.1], "color": "white"},
+    {"name": "top", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [0, 0, 1.6], "color": "white"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "bottom", "shape": "sphere", "size": [0.8, 0.8, 0.8], "location": [0, 0, 0.4], "color": "white"},
+    {"name": "middle", "shape": "sphere", "size": [0.6, 0.6, 0.6], "location": [0, 0, 1], "color": "white"},
+    {"name": "top", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [0, 0, 1.6], "color": "white"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "bottom", "shape": "sphere", "size": [0.8, 0.8, 0.8], "location": [0, 0, 0.4], "color": "white"},
+    {"name": "middle", "shape": "sphere", "size": [0.6, 0.6, 0.6], "location": [0, 0, 1.1], "color": "white"},
+    {"name": "top", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [0, 0, 1.8], "color": "white"}
+    ]}
+- id: g09
+  skill: stacking
+  note: 'step 3 of 6, 5 objects'
+  question: "A tower of five boxes named step_1 to step_5 from bottom to top, all centred on x 2, y -1, step_1 on the floor. Each is 0.3 high. step_1 is 1 wide and 1 deep, and each next box is 0.2 less wide and 0.2 less deep."
+  accepted:
+    names: [step_1, step_2, step_3, step_4, step_5]
+    checks:
+    - [shape, box, step_1, step_2, step_3, step_4, step_5]
+    - [at, 2, -1, null, step_1, step_2, step_3, step_4, step_5]
+    - [low, 'z', 0, step_1]
+    - [size, 1, 1, 0.3, step_1]
+    - [size, 0.8, 0.8, 0.3, step_2]
+    - [size, 0.6, 0.6, 0.3, step_3]
+    - [size, 0.4, 0.4, 0.3, step_4]
+    - [size, 0.2, 0.2, 0.3, step_5]
+    - ['on', step_1, step_2]
+    - ['on', step_2, step_3]
+    - ['on', step_3, step_4]
+    - ['on', step_4, step_5]
+    - [high, 'z', 1.5, step_5]
+  good:
+  - |-
+    {"objects": [
+    {"name": "step_1", "shape": "box", "size": [1, 1, 0.3], "location": [2, -1, 0.15]},
+    {"name": "step_2", "shape": "box", "size": [0.8, 0.8, 0.3], "location": [2, -1, 0.45]},
+    {"name": "step_3", "shape": "box", "size": [0.6, 0.6, 0.3], "location": [2, -1, 0.75]},
+    {"name": "step_4", "shape": "box", "size": [0.4, 0.4, 0.3], "location": [2, -1, 1.05]},
+    {"name": "step_5", "shape": "box", "size": [0.2, 0.2, 0.3], "location": [2, -1, 1.35]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "step_1", "shape": "box", "size": [1, 1, 0.3], "location": [2, -1, 0.15]},
+    {"name": "step_2", "shape": "box", "size": [0.8, 0.8, 0.3], "location": [2, -1, 0.45]},
+    {"name": "step_3", "shape": "box", "size": [0.6, 0.6, 0.3], "location": [2, -1, 0.75]},
+    {"name": "step_4", "shape": "box", "size": [0.4, 0.4, 0.3], "location": [2, -1, 1.05]},
+    {"name": "step_5", "shape": "box", "size": [0.2, 0.2, 0.3], "location": [2, -1, 1.5]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "step_1", "shape": "box", "size": [1, 1, 0.3], "location": [2, -1, 0.15]},
+    {"name": "step_2", "shape": "box", "size": [0.8, 0.8, 0.3], "location": [2, -1, 0.45]},
+    {"name": "step_3", "shape": "box", "size": [0.6, 0.6, 0.3], "location": [2, -1, 0.75]},
+    {"name": "step_4", "shape": "box", "size": [0.6, 0.6, 0.3], "location": [2, -1, 1.05]},
+    {"name": "step_5", "shape": "box", "size": [0.4, 0.4, 0.3], "location": [2, -1, 1.35]}
+    ]}
+- id: g10
+  skill: stacking
+  note: 'step 4 of 6, 8 objects'
+  question: "A box named desk, 1.4 wide, 0.7 deep and 0.72 high, on the floor with its centre at x 0, y 0. Seven books lie flat on it in one stack, centred on x 0, y 0: boxes named book_1 to book_7 from bottom to top, each 0.2 wide and 0.28 deep. Their thicknesses from book_1 to book_7 are 3, 5, 2, 4, 6, 2.5 and 3.5 centimetres."
+  accepted:
+    names: [desk, book_1, book_2, book_3, book_4, book_5, book_6, book_7]
+    checks:
+    - [shape, box, desk, book_1, book_2, book_3, book_4, book_5, book_6, book_7]
+    - [size, 1.4, 0.7, 0.72, desk]
+    - [at, 0, 0, 0.36, desk]
+    - [at, 0, 0, null, book_1, book_2, book_3, book_4, book_5, book_6, book_7]
+    - [size, 0.2, 0.28, 0.03, book_1]
+    - [size, 0.2, 0.28, 0.05, book_2]
+    - [size, 0.2, 0.28, 0.02, book_3]
+    - [size, 0.2, 0.28, 0.04, book_4]
+    - [size, 0.2, 0.28, 0.06, book_5]
+    - [size, 0.2, 0.28, 0.025, book_6]
+    - [size, 0.2, 0.28, 0.035, book_7]
+    - ['on', desk, book_1]
+    - ['on', book_1, book_2]
+    - ['on', book_2, book_3]
+    - ['on', book_3, book_4]
+    - ['on', book_4, book_5]
+    - ['on', book_5, book_6]
+    - ['on', book_6, book_7]
+    - [high, 'z', 0.98, book_7]
+  good:
+  - |-
+    {"objects": [
+    {"name": "desk", "shape": "box", "size": [1.4, 0.7, 0.72], "location": [0, 0, 0.36]},
+    {"name": "book_1", "shape": "box", "size": [0.2, 0.28, 0.03], "location": [0, 0, 0.735]},
+    {"name": "book_2", "shape": "box", "size": [0.2, 0.28, 0.05], "location": [0, 0, 0.775]},
+    {"name": "book_3", "shape": "box", "size": [0.2, 0.28, 0.02], "location": [0, 0, 0.81]},
+    {"name": "book_4", "shape": "box", "size": [0.2, 0.28, 0.04], "location": [0, 0, 0.84]},
+    {"name": "book_5", "shape": "box", "size": [0.2, 0.28, 0.06], "location": [0, 0, 0.89]},
+    {"name": "book_6", "shape": "box", "size": [0.2, 0.28, 0.025], "location": [0, 0, 0.9325]},
+    {"name": "book_7", "shape": "box", "size": [0.2, 0.28, 0.035], "location": [0, 0, 0.9625]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "desk", "shape": "box", "size": [1.4, 0.7, 0.72], "location": [0, 0, 0.36]},
+    {"name": "book_1", "shape": "box", "size": [0.2, 0.28, 0.03], "location": [0, 0, 0.735]},
+    {"name": "book_2", "shape": "box", "size": [0.2, 0.28, 0.05], "location": [0, 0, 0.775]},
+    {"name": "book_3", "shape": "box", "size": [0.2, 0.28, 0.02], "location": [0, 0, 0.81]},
+    {"name": "book_4", "shape": "box", "size": [0.2, 0.28, 0.04], "location": [0, 0, 0.84]},
+    {"name": "book_5", "shape": "box", "size": [0.2, 0.28, 0.06], "location": [0, 0, 0.89]},
+    {"name": "book_6", "shape": "box", "size": [0.2, 0.28, 0.025], "location": [0, 0, 0.9325]},
+    {"name": "book_7", "shape": "box", "size": [0.2, 0.28, 0.035], "location": [0, 0, 0.98]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "desk", "shape": "box", "size": [1.4, 0.7, 0.72], "location": [0, 0, 0.36]},
+    {"name": "book_1", "shape": "box", "size": [0.2, 0.28, 0.03], "location": [0, 0, 0.76]},
+    {"name": "book_2", "shape": "box", "size": [0.2, 0.28, 0.05], "location": [0, 0, 0.8]},
+    {"name": "book_3", "shape": "box", "size": [0.2, 0.28, 0.02], "location": [0, 0, 0.84]},
+    {"name": "book_4", "shape": "box", "size": [0.2, 0.28, 0.04], "location": [0, 0, 0.88]},
+    {"name": "book_5", "shape": "box", "size": [0.2, 0.28, 0.06], "location": [0, 0, 0.92]},
+    {"name": "book_6", "shape": "box", "size": [0.2, 0.28, 0.025], "location": [0, 0, 0.96]},
+    {"name": "book_7", "shape": "box", "size": [0.2, 0.28, 0.035], "location": [0, 0, 1]}
+    ]}
+- id: g11
+  skill: stacking
+  note: 'step 5 of 6, 10 objects'
+  question: "Two stacks of boxes on the floor at y 0. The left stack is centred on x -0.6: four boxes left_1 to left_4 from bottom to top, each 0.4 wide, 0.4 deep and 0.25 high. The right stack is centred on x 0.6: five boxes right_1 to right_5 from bottom to top, each 0.4 wide and 0.4 deep, all the same height, so that both stacks end at the same height. A box named beam, 1.6 wide, 0.4 deep and 0.1 high, lies across both stacks, centred on x 0, y 0."
+  accepted:
+    names: [left_1, left_2, left_3, left_4, right_1, right_2, right_3, right_4, right_5, beam]
+    checks:
+    - [shape, box, left_1, left_2, left_3, left_4, right_1, right_2, right_3, right_4, right_5, beam]
+    - [size, 0.4, 0.4, 0.25, left_1, left_2, left_3, left_4]
+    - [size, 0.4, 0.4, 0.2, right_1, right_2, right_3, right_4, right_5]
+    - [at, -0.6, 0, null, left_1, left_2, left_3, left_4]
+    - [at, 0.6, 0, null, right_1, right_2, right_3, right_4, right_5]
+    - [low, 'z', 0, left_1, right_1]
+    - ['on', left_1, left_2]
+    - ['on', left_2, left_3]
+    - ['on', left_3, left_4]
+    - ['on', right_1, right_2]
+    - ['on', right_2, right_3]
+    - ['on', right_3, right_4]
+    - ['on', right_4, right_5]
+    - [size, 1.6, 0.4, 0.1, beam]
+    - [at, 0, 0, 1.05, beam]
+    - ['on', left_4, beam]
+    - ['on', right_5, beam]
+  good:
+  - |-
+    {"objects": [
+    {"name": "left_1", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.125]},
+    {"name": "left_2", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.375]},
+    {"name": "left_3", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.625]},
+    {"name": "left_4", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.875]},
+    {"name": "right_1", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.1]},
+    {"name": "right_2", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.3]},
+    {"name": "right_3", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.5]},
+    {"name": "right_4", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.7]},
+    {"name": "right_5", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.9]},
+    {"name": "beam", "shape": "box", "size": [1.6, 0.4, 0.1], "location": [0, 0, 1.05]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "left_1", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.125]},
+    {"name": "left_2", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.375]},
+    {"name": "left_3", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.625]},
+    {"name": "left_4", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.875]},
+    {"name": "right_1", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.1]},
+    {"name": "right_2", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.3]},
+    {"name": "right_3", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.5]},
+    {"name": "right_4", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.7]},
+    {"name": "right_5", "shape": "box", "size": [0.4, 0.4, 0.2], "location": [0.6, 0, 0.9]},
+    {"name": "beam", "shape": "box", "size": [1.6, 0.4, 0.1], "location": [0, 0, 1.1]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "left_1", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.125]},
+    {"name": "left_2", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.375]},
+    {"name": "left_3", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.625]},
+    {"name": "left_4", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [-0.6, 0, 0.875]},
+    {"name": "right_1", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [0.6, 0, 0.125]},
+    {"name": "right_2", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [0.6, 0, 0.375]},
+    {"name": "right_3", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [0.6, 0, 0.625]},
+    {"name": "right_4", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [0.6, 0, 0.875]},
+    {"name": "right_5", "shape": "box", "size": [0.4, 0.4, 0.25], "location": [0.6, 0, 1.125]},
+    {"name": "beam", "shape": "box", "size": [1.6, 0.4, 0.1], "location": [0, 0, 1.05]}
+    ]}
+- id: g12
+  skill: stacking
+  note: 'step 6 of 6, 12 objects'
+  question: "A tower with six floors, centred on x 0, y 0. Every floor is a slab with a block on top of it. From the ground up: slab_1, block_1, slab_2, block_2 and so on to slab_6, block_6, each resting on the one before. Every slab is a box 8 wide, 8 deep and 0.3 high; every block is a box 7 wide, 7 deep and 2.7 high."
+  accepted:
+    names: [slab_1, block_1, slab_2, block_2, slab_3, block_3, slab_4, block_4, slab_5, block_5, slab_6, block_6]
+    checks:
+    - [shape, box, slab_1, block_1, slab_2, block_2, slab_3, block_3, slab_4, block_4, slab_5, block_5, slab_6, block_6]
+    - [size, 8, 8, 0.3, slab_1, slab_2, slab_3, slab_4, slab_5, slab_6]
+    - [size, 7, 7, 2.7, block_1, block_2, block_3, block_4, block_5, block_6]
+    - [at, 0, 0, null, slab_1, block_1, slab_2, block_2, slab_3, block_3, slab_4, block_4, slab_5, block_5, slab_6, block_6]
+    - [low, 'z', 0, slab_1]
+    - ['on', slab_1, block_1]
+    - ['on', block_1, slab_2]
+    - ['on', slab_2, block_2]
+    - ['on', block_2, slab_3]
+    - ['on', slab_3, block_3]
+    - ['on', block_3, slab_4]
+    - ['on', slab_4, block_4]
+    - ['on', block_4, slab_5]
+    - ['on', slab_5, block_5]
+    - ['on', block_5, slab_6]
+    - ['on', slab_6, block_6]
+    - [high, 'z', 18, block_6]
+  good:
+  - |-
+    {"objects": [
+    {"name": "slab_1", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 0.15]},
+    {"name": "block_1", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 1.65]},
+    {"name": "slab_2", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 3.15]},
+    {"name": "block_2", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 4.65]},
+    {"name": "slab_3", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 6.15]},
+    {"name": "block_3", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 7.65]},
+    {"name": "slab_4", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 9.15]},
+    {"name": "block_4", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 10.65]},
+    {"name": "slab_5", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 12.15]},
+    {"name": "block_5", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 13.65]},
+    {"name": "slab_6", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 15.15]},
+    {"name": "block_6", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 16.65]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "slab_1", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 0.15]},
+    {"name": "block_1", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 1.65]},
+    {"name": "slab_2", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 3.15]},
+    {"name": "block_2", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 4.65]},
+    {"name": "slab_3", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 6.15]},
+    {"name": "block_3", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 7.65]},
+    {"name": "slab_4", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 9.15]},
+    {"name": "block_4", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 10.65]},
+    {"name": "slab_5", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 12.15]},
+    {"name": "block_5", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 13.65]},
+    {"name": "slab_6", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 15.15]},
+    {"name": "block_6", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 16.35]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "slab_1", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 0.15]},
+    {"name": "block_1", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 1.65]},
+    {"name": "slab_2", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 3.15]},
+    {"name": "block_2", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 4.65]},
+    {"name": "slab_3", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 6.15]},
+    {"name": "block_3", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 7.65]},
+    {"name": "slab_4", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 9.15]},
+    {"name": "block_4", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 10.65]},
+    {"name": "slab_5", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 11.85]},
+    {"name": "block_5", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 13.35]},
+    {"name": "slab_6", "shape": "box", "size": [8, 8, 0.3], "location": [0, 0, 14.85]},
+    {"name": "block_6", "shape": "box", "size": [7, 7, 2.7], "location": [0, 0, 16.35]}
+    ]}
+- id: g13
+  skill: spacing
+  note: 'step 1 of 6, 3 objects'
+  question: "Three green spheres named tree_1, tree_2 and tree_3 from left to right, each 0.4 in diameter, on the floor at y 0. Their centres are 1 apart and tree_2 is at x 0."
+  accepted:
+    names: [tree_1, tree_2, tree_3]
+    checks:
+    - [shape, sphere, tree_1, tree_2, tree_3]
+    - [color, green, tree_1, tree_2, tree_3]
+    - [size, 0.4, 0.4, 0.4, tree_1, tree_2, tree_3]
+    - [at, -1, 0, 0.2, tree_1]
+    - [at, 0, 0, 0.2, tree_2]
+    - [at, 1, 0, 0.2, tree_3]
+  good:
+  - |-
+    {"objects": [
+    {"name": "tree_1", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [-1, 0, 0.2], "color": "green"},
+    {"name": "tree_2", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [0, 0, 0.2], "color": "green"},
+    {"name": "tree_3", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [1, 0, 0.2], "color": "green"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "tree_1", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [0, 0, 0.2], "color": "green"},
+    {"name": "tree_2", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [1, 0, 0.2], "color": "green"},
+    {"name": "tree_3", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [2, 0, 0.2], "color": "green"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "tree_1", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [1, 0, 0.2], "color": "green"},
+    {"name": "tree_2", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [0, 0, 0.2], "color": "green"},
+    {"name": "tree_3", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [-1, 0, 0.2], "color": "green"}
+    ]}
+- id: g14
+  skill: spacing
+  note: 'step 2 of 6, 4 objects'
+  question: "Four cylinders named post_1 to post_4 from left to right, each 0.1 in diameter and 1 high, on the floor at y 0. The centre of post_1 is at x 0, the centre of post_4 is at x 4.5, and the posts are evenly spaced."
+  accepted:
+    names: [post_1, post_2, post_3, post_4]
+    checks:
+    - [shape, cylinder, post_1, post_2, post_3, post_4]
+    - [size, 0.1, 0.1, 1, post_1, post_2, post_3, post_4]
+    - [at, 0, 0, 0.5, post_1]
+    - [at, 1.5, 0, 0.5, post_2]
+    - [at, 3, 0, 0.5, post_3]
+    - [at, 4.5, 0, 0.5, post_4]
+  good:
+  - |-
+    {"objects": [
+    {"name": "post_1", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [0, 0, 0.5]},
+    {"name": "post_2", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [1.5, 0, 0.5]},
+    {"name": "post_3", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [3, 0, 0.5]},
+    {"name": "post_4", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [4.5, 0, 0.5]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "post_1", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [0, 0, 0.5]},
+    {"name": "post_2", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [1.125, 0, 0.5]},
+    {"name": "post_3", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [2.25, 0, 0.5]},
+    {"name": "post_4", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [4.5, 0, 0.5]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "post_1", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [0, 0, 0.5]},
+    {"name": "post_2", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [1.5, 0, 0.5]},
+    {"name": "post_3", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [3.1, 0, 0.5]},
+    {"name": "post_4", "shape": "cylinder", "size": [0.1, 0.1, 1], "location": [4.5, 0, 0.5]}
+    ]}
+- id: g15
+  skill: spacing
+  note: 'step 3 of 6, 6 objects'
+  question: "Six boxes named box_1 to box_6 from left to right, each 0.4 wide, 0.4 deep and 0.4 high, in a row on the floor at y 0. The free gap between neighbours is 0.15 and the whole row is centred on x 0."
+  accepted:
+    names: [box_1, box_2, box_3, box_4, box_5, box_6]
+    checks:
+    - [shape, box, box_1, box_2, box_3, box_4, box_5, box_6]
+    - [size, 0.4, 0.4, 0.4, box_1, box_2, box_3, box_4, box_5, box_6]
+    - [at, -1.375, 0, 0.2, box_1]
+    - [at, -0.825, 0, 0.2, box_2]
+    - [at, -0.275, 0, 0.2, box_3]
+    - [at, 0.275, 0, 0.2, box_4]
+    - [at, 0.825, 0, 0.2, box_5]
+    - [at, 1.375, 0, 0.2, box_6]
+  good:
+  - |-
+    {"objects": [
+    {"name": "box_1", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [-1.375, 0, 0.2]},
+    {"name": "box_2", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [-0.825, 0, 0.2]},
+    {"name": "box_3", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [-0.275, 0, 0.2]},
+    {"name": "box_4", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [0.275, 0, 0.2]},
+    {"name": "box_5", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [0.825, 0, 0.2]},
+    {"name": "box_6", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [1.375, 0, 0.2]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "box_1", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [-1.65, 0, 0.2]},
+    {"name": "box_2", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [-1.1, 0, 0.2]},
+    {"name": "box_3", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [-0.55, 0, 0.2]},
+    {"name": "box_4", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [0, 0, 0.2]},
+    {"name": "box_5", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [0.55, 0, 0.2]},
+    {"name": "box_6", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [1.1, 0, 0.2]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "box_1", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [0, 0, 0.2]},
+    {"name": "box_2", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [0.55, 0, 0.2]},
+    {"name": "box_3", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [1.1, 0, 0.2]},
+    {"name": "box_4", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [1.65, 0, 0.2]},
+    {"name": "box_5", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [2.2, 0, 0.2]},
+    {"name": "box_6", "shape": "box", "size": [0.4, 0.4, 0.4], "location": [2.75, 0, 0.2]}
+    ]}
+- id: g16
+  skill: spacing
+  note: 'step 4 of 6, 9 objects'
+  question: "A box named shelf, 1 wide, 0.25 deep and 0.03 high, centred on x 0, y 0, with its top 0.9 above the floor. Eight books stand upright on it side by side without gaps, starting flush with the left end of the shelf: boxes named book_1 to book_8 from left to right, each 0.2 deep and 0.24 high, centred on y 0. Their widths from book_1 to book_8 are 3, 4, 2.5, 5, 3.5, 2, 4.5 and 3 centimetres."
+  accepted:
+    names: [shelf, book_1, book_2, book_3, book_4, book_5, book_6, book_7, book_8]
+    checks:
+    - [shape, box, shelf, book_1, book_2, book_3, book_4, book_5, book_6, book_7, book_8]
+    - [size, 1, 0.25, 0.03, shelf]
+    - [at, 0, 0, 0.885, shelf]
+    - ['on', shelf, book_1, book_2, book_3, book_4, book_5, book_6, book_7, book_8]
+    - [at, null, 0, null, book_1, book_2, book_3, book_4, book_5, book_6, book_7, book_8]
+    - [size, 0.03, 0.2, 0.24, book_1]
+    - [size, 0.04, 0.2, 0.24, book_2]
+    - [size, 0.025, 0.2, 0.24, book_3]
+    - [size, 0.05, 0.2, 0.24, book_4]
+    - [size, 0.035, 0.2, 0.24, book_5]
+    - [size, 0.02, 0.2, 0.24, book_6]
+    - [size, 0.045, 0.2, 0.24, book_7]
+    - [size, 0.03, 0.2, 0.24, book_8]
+    - [low, 'x', -0.5, book_1]
+    - [low, 'x', -0.47, book_2]
+    - [low, 'x', -0.43, book_3]
+    - [low, 'x', -0.405, book_4]
+    - [low, 'x', -0.355, book_5]
+    - [low, 'x', -0.32, book_6]
+    - [low, 'x', -0.3, book_7]
+    - [low, 'x', -0.255, book_8]
+  good:
+  - |-
+    {"objects": [
+    {"name": "shelf", "shape": "box", "size": [1, 0.25, 0.03], "location": [0, 0, 0.885]},
+    {"name": "book_1", "shape": "box", "size": [0.03, 0.2, 0.24], "location": [-0.485, 0, 1.02]},
+    {"name": "book_2", "shape": "box", "size": [0.04, 0.2, 0.24], "location": [-0.45, 0, 1.02]},
+    {"name": "book_3", "shape": "box", "size": [0.025, 0.2, 0.24], "location": [-0.4175, 0, 1.02]},
+    {"name": "book_4", "shape": "box", "size": [0.05, 0.2, 0.24], "location": [-0.38, 0, 1.02]},
+    {"name": "book_5", "shape": "box", "size": [0.035, 0.2, 0.24], "location": [-0.3375, 0, 1.02]},
+    {"name": "book_6", "shape": "box", "size": [0.02, 0.2, 0.24], "location": [-0.31, 0, 1.02]},
+    {"name": "book_7", "shape": "box", "size": [0.045, 0.2, 0.24], "location": [-0.2775, 0, 1.02]},
+    {"name": "book_8", "shape": "box", "size": [0.03, 0.2, 0.24], "location": [-0.24, 0, 1.02]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "shelf", "shape": "box", "size": [1, 0.25, 0.03], "location": [0, 0, 0.885]},
+    {"name": "book_1", "shape": "box", "size": [0.03, 0.2, 0.24], "location": [-0.5, 0, 1.02]},
+    {"name": "book_2", "shape": "box", "size": [0.04, 0.2, 0.24], "location": [-0.47, 0, 1.02]},
+    {"name": "book_3", "shape": "box", "size": [0.025, 0.2, 0.24], "location": [-0.43, 0, 1.02]},
+    {"name": "book_4", "shape": "box", "size": [0.05, 0.2, 0.24], "location": [-0.405, 0, 1.02]},
+    {"name": "book_5", "shape": "box", "size": [0.035, 0.2, 0.24], "location": [-0.355, 0, 1.02]},
+    {"name": "book_6", "shape": "box", "size": [0.02, 0.2, 0.24], "location": [-0.32, 0, 1.02]},
+    {"name": "book_7", "shape": "box", "size": [0.045, 0.2, 0.24], "location": [-0.3, 0, 1.02]},
+    {"name": "book_8", "shape": "box", "size": [0.03, 0.2, 0.24], "location": [-0.255, 0, 1.02]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "shelf", "shape": "box", "size": [1, 0.25, 0.03], "location": [0, 0, 0.885]},
+    {"name": "book_1", "shape": "box", "size": [0.03, 0.2, 0.24], "location": [-0.485, 0, 1.005]},
+    {"name": "book_2", "shape": "box", "size": [0.04, 0.2, 0.24], "location": [-0.45, 0, 1.005]},
+    {"name": "book_3", "shape": "box", "size": [0.025, 0.2, 0.24], "location": [-0.4175, 0, 1.005]},
+    {"name": "book_4", "shape": "box", "size": [0.05, 0.2, 0.24], "location": [-0.38, 0, 1.005]},
+    {"name": "book_5", "shape": "box", "size": [0.035, 0.2, 0.24], "location": [-0.3375, 0, 1.005]},
+    {"name": "book_6", "shape": "box", "size": [0.02, 0.2, 0.24], "location": [-0.31, 0, 1.005]},
+    {"name": "book_7", "shape": "box", "size": [0.045, 0.2, 0.24], "location": [-0.2775, 0, 1.005]},
+    {"name": "book_8", "shape": "box", "size": [0.03, 0.2, 0.24], "location": [-0.24, 0, 1.005]}
+    ]}
+- id: g17
+  skill: spacing
+  note: 'step 5 of 6, 9 objects'
+  question: "A fence along the x axis that runs from x -3 to x 3, measured over the outer faces of its first and last post. It has seven evenly spaced boxes named post_1 to post_7 from left to right, each 0.1 wide, 0.1 deep and 1.2 high, on the floor and centred on y 0. Two boxes named rail_low and rail_high, each 6 wide, 0.04 deep and 0.1 high, run along the whole fence and touch the back faces of the posts. The underside of rail_low is 0.3 above the floor and the underside of rail_high is 0.8 above the floor."
+  accepted:
+    names: [post_1, post_2, post_3, post_4, post_5, post_6, post_7, rail_low, rail_high]
+    checks:
+    - [shape, box, post_1, post_2, post_3, post_4, post_5, post_6, post_7, rail_low, rail_high]
+    - [size, 0.1, 0.1, 1.2, post_1, post_2, post_3, post_4, post_5, post_6, post_7]
+    - [at, -2.95, 0, 0.6, post_1]
+    - [at, -1.9667, 0, 0.6, post_2]
+    - [at, -0.9833, 0, 0.6, post_3]
+    - [at, 0, 0, 0.6, post_4]
+    - [at, 0.9833, 0, 0.6, post_5]
+    - [at, 1.9667, 0, 0.6, post_6]
+    - [at, 2.95, 0, 0.6, post_7]
+    - [size, 6, 0.04, 0.1, rail_low, rail_high]
+    - [at, 0, null, null, rail_low, rail_high]
+    - [low, 'y', 0.05, rail_low, rail_high]
+    - [low, 'z', 0.3, rail_low]
+    - [low, 'z', 0.8, rail_high]
+  good:
+  - |-
+    {"objects": [
+    {"name": "post_1", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-2.95, 0, 0.6]},
+    {"name": "post_2", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-1.9667, 0, 0.6]},
+    {"name": "post_3", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-0.9833, 0, 0.6]},
+    {"name": "post_4", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [0, 0, 0.6]},
+    {"name": "post_5", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [0.9833, 0, 0.6]},
+    {"name": "post_6", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [1.9667, 0, 0.6]},
+    {"name": "post_7", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [2.95, 0, 0.6]},
+    {"name": "rail_low", "shape": "box", "size": [6, 0.04, 0.1], "location": [0, 0.07, 0.35]},
+    {"name": "rail_high", "shape": "box", "size": [6, 0.04, 0.1], "location": [0, 0.07, 0.85]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "post_1", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-3, 0, 0.6]},
+    {"name": "post_2", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-2, 0, 0.6]},
+    {"name": "post_3", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-1, 0, 0.6]},
+    {"name": "post_4", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [0, 0, 0.6]},
+    {"name": "post_5", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [1, 0, 0.6]},
+    {"name": "post_6", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [2, 0, 0.6]},
+    {"name": "post_7", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [3, 0, 0.6]},
+    {"name": "rail_low", "shape": "box", "size": [6, 0.04, 0.1], "location": [0, 0.07, 0.35]},
+    {"name": "rail_high", "shape": "box", "size": [6, 0.04, 0.1], "location": [0, 0.07, 0.85]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "post_1", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-2.95, 0, 0.6]},
+    {"name": "post_2", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-1.9667, 0, 0.6]},
+    {"name": "post_3", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [-0.9833, 0, 0.6]},
+    {"name": "post_4", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [0, 0, 0.6]},
+    {"name": "post_5", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [0.9833, 0, 0.6]},
+    {"name": "post_6", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [1.9667, 0, 0.6]},
+    {"name": "post_7", "shape": "box", "size": [0.1, 0.1, 1.2], "location": [2.95, 0, 0.6]},
+    {"name": "rail_low", "shape": "box", "size": [6, 0.04, 0.1], "location": [0, 0.05, 0.35]},
+    {"name": "rail_high", "shape": "box", "size": [6, 0.04, 0.1], "location": [0, 0.05, 0.85]}
+    ]}
+- id: g18
+  skill: spacing
+  note: 'step 6 of 6, 13 objects'
+  question: "Twelve cylinders named col_1 to col_12, each 0.4 in diameter and 3 high, stand in a grid of four from left to right by three from front to back. The free gap between neighbours is 1.2 in both directions. They are numbered row by row, each row from left to right, starting with the front row: col_1 to col_4 are the front row. They stand on a box named slab, 0.2 high, that lies on the floor and sticks out 0.5 beyond the outer faces of the outer columns on all four sides. The grid and the slab are both centred on x 0, y 0."
+  accepted:
+    names: [slab, col_1, col_2, col_3, col_4, col_5, col_6, col_7, col_8, col_9, col_10, col_11, col_12]
+    checks:
+    - [shape, box, slab]
+    - [shape, cylinder, col_1, col_2, col_3, col_4, col_5, col_6, col_7, col_8, col_9, col_10, col_11, col_12]
+    - [size, 6.2, 4.6, 0.2, slab]
+    - [at, 0, 0, 0.1, slab]
+    - [size, 0.4, 0.4, 3, col_1, col_2, col_3, col_4, col_5, col_6, col_7, col_8, col_9, col_10, col_11, col_12]
+    - [at, -2.4, -1.6, 1.7, col_1]
+    - [at, -0.8, -1.6, 1.7, col_2]
+    - [at, 0.8, -1.6, 1.7, col_3]
+    - [at, 2.4, -1.6, 1.7, col_4]
+    - [at, -2.4, 0, 1.7, col_5]
+    - [at, -0.8, 0, 1.7, col_6]
+    - [at, 0.8, 0, 1.7, col_7]
+    - [at, 2.4, 0, 1.7, col_8]
+    - [at, -2.4, 1.6, 1.7, col_9]
+    - [at, -0.8, 1.6, 1.7, col_10]
+    - [at, 0.8, 1.6, 1.7, col_11]
+    - [at, 2.4, 1.6, 1.7, col_12]
+  good:
+  - |-
+    {"objects": [
+    {"name": "slab", "shape": "box", "size": [6.2, 4.6, 0.2], "location": [0, 0, 0.1]},
+    {"name": "col_1", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.4, -1.6, 1.7]},
+    {"name": "col_2", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.8, -1.6, 1.7]},
+    {"name": "col_3", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.8, -1.6, 1.7]},
+    {"name": "col_4", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.4, -1.6, 1.7]},
+    {"name": "col_5", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.4, 0, 1.7]},
+    {"name": "col_6", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.8, 0, 1.7]},
+    {"name": "col_7", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.8, 0, 1.7]},
+    {"name": "col_8", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.4, 0, 1.7]},
+    {"name": "col_9", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.4, 1.6, 1.7]},
+    {"name": "col_10", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.8, 1.6, 1.7]},
+    {"name": "col_11", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.8, 1.6, 1.7]},
+    {"name": "col_12", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.4, 1.6, 1.7]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "slab", "shape": "box", "size": [6.2, 4.6, 0.2], "location": [0, 0, 0.1]},
+    {"name": "col_1", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-1.8, -1.2, 1.7]},
+    {"name": "col_2", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.6, -1.2, 1.7]},
+    {"name": "col_3", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.6, -1.2, 1.7]},
+    {"name": "col_4", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [1.8, -1.2, 1.7]},
+    {"name": "col_5", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-1.8, 0, 1.7]},
+    {"name": "col_6", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.6, 0, 1.7]},
+    {"name": "col_7", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.6, 0, 1.7]},
+    {"name": "col_8", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [1.8, 0, 1.7]},
+    {"name": "col_9", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-1.8, 1.2, 1.7]},
+    {"name": "col_10", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.6, 1.2, 1.7]},
+    {"name": "col_11", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.6, 1.2, 1.7]},
+    {"name": "col_12", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [1.8, 1.2, 1.7]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "slab", "shape": "box", "size": [5.8, 4.2, 0.2], "location": [0, 0, 0.1]},
+    {"name": "col_1", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.4, -1.6, 1.7]},
+    {"name": "col_2", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.8, -1.6, 1.7]},
+    {"name": "col_3", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.8, -1.6, 1.7]},
+    {"name": "col_4", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.4, -1.6, 1.7]},
+    {"name": "col_5", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.4, 0, 1.7]},
+    {"name": "col_6", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.8, 0, 1.7]},
+    {"name": "col_7", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.8, 0, 1.7]},
+    {"name": "col_8", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.4, 0, 1.7]},
+    {"name": "col_9", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.4, 1.6, 1.7]},
+    {"name": "col_10", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-0.8, 1.6, 1.7]},
+    {"name": "col_11", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0.8, 1.6, 1.7]},
+    {"name": "col_12", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.4, 1.6, 1.7]}
+    ]}
+- id: g19
+  skill: furniture
+  note: 'step 1 of 6, 3 objects'
+  question: "A stool of three cylinders, all centred on x 0, y 0. base is 0.3 in diameter and 0.03 high and lies on the floor. seat is 0.35 in diameter and 0.04 high. post is 0.06 in diameter and fills the height between base and seat exactly. The top of the seat is 0.65 above the floor."
+  accepted:
+    names: [base, post, seat]
+    checks:
+    - [shape, cylinder, base, post, seat]
+    - [at, 0, 0, null, base, post, seat]
+    - [size, 0.3, 0.3, 0.03, base]
+    - [low, 'z', 0, base]
+    - [size, 0.35, 0.35, 0.04, seat]
+    - [high, 'z', 0.65, seat]
+    - [size, 0.06, 0.06, null, post]
+    - ['on', base, post]
+    - ['on', post, seat]
+  good:
+  - |-
+    {"objects": [
+    {"name": "base", "shape": "cylinder", "size": [0.3, 0.3, 0.03], "location": [0, 0, 0.015]},
+    {"name": "post", "shape": "cylinder", "size": [0.06, 0.06, 0.58], "location": [0, 0, 0.32]},
+    {"name": "seat", "shape": "cylinder", "size": [0.35, 0.35, 0.04], "location": [0, 0, 0.63]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "base", "shape": "cylinder", "size": [0.3, 0.3, 0.03], "location": [0, 0, 0.015]},
+    {"name": "post", "shape": "cylinder", "size": [0.06, 0.06, 0.65], "location": [0, 0, 0.325]},
+    {"name": "seat", "shape": "cylinder", "size": [0.35, 0.35, 0.04], "location": [0, 0, 0.63]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "base", "shape": "cylinder", "size": [0.3, 0.3, 0.03], "location": [0, 0, 0.015]},
+    {"name": "post", "shape": "cylinder", "size": [0.06, 0.06, 0.58], "location": [0, 0, 0.32]},
+    {"name": "seat", "shape": "cylinder", "size": [0.35, 0.35, 0.04], "location": [0, 0, 0.67]}
+    ]}
+- id: g20
+  skill: furniture
+  note: 'step 2 of 6, 5 objects'
+  question: "A table of five boxes, centred on x 0, y 0. top is 1.6 wide, 0.9 deep and 0.04 high, and its upper surface is 0.75 above the floor. Four legs named leg_front_left, leg_front_right, leg_back_left and leg_back_right, each 0.06 wide and 0.06 deep, stand on the floor and reach the underside of the top. Each leg is at its corner with its outer faces flush with the edges of the top."
+  accepted:
+    names: [top, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    checks:
+    - [shape, box, top, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - [size, 1.6, 0.9, 0.04, top]
+    - [at, 0, 0, null, top]
+    - [high, 'z', 0.75, top]
+    - [size, 0.06, 0.06, null, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - [low, 'z', 0, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - ['on', leg_front_left, top]
+    - ['on', leg_front_right, top]
+    - ['on', leg_back_left, top]
+    - ['on', leg_back_right, top]
+    - [low, 'x', -0.8, leg_front_left]
+    - [high, 'x', 0.8, leg_front_right]
+    - [low, 'x', -0.8, leg_back_left]
+    - [high, 'x', 0.8, leg_back_right]
+    - [low, 'y', -0.45, leg_front_left]
+    - [low, 'y', -0.45, leg_front_right]
+    - [high, 'y', 0.45, leg_back_left]
+    - [high, 'y', 0.45, leg_back_right]
+  good:
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.9, 0.04], "location": [0, 0, 0.73]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [-0.77, -0.42, 0.355]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [0.77, -0.42, 0.355]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [-0.77, 0.42, 0.355]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [0.77, 0.42, 0.355]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.9, 0.04], "location": [0, 0, 0.73]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [-0.8, -0.45, 0.355]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [0.8, -0.45, 0.355]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [-0.8, 0.45, 0.355]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.06, 0.06, 0.71], "location": [0.8, 0.45, 0.355]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.9, 0.04], "location": [0, 0, 0.73]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.06, 0.06, 0.75], "location": [-0.77, -0.42, 0.375]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.06, 0.06, 0.75], "location": [0.77, -0.42, 0.375]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.06, 0.06, 0.75], "location": [-0.77, 0.42, 0.375]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.06, 0.06, 0.75], "location": [0.77, 0.42, 0.375]}
+    ]}
+- id: g21
+  skill: furniture
+  note: 'step 3 of 6, 6 objects'
+  question: "A chair of six boxes, centred on x 0, y 0 and facing the front. seat is 0.45 wide, 0.45 deep and 0.05 high, and its upper surface is 0.46 above the floor. Four legs named leg_front_left, leg_front_right, leg_back_left and leg_back_right, each 0.04 wide and 0.04 deep, stand on the floor and reach the underside of the seat, their outer faces flush with the edges of the seat. back is 0.45 wide, 0.04 deep and 0.5 high and stands on the seat, flush with its back edge."
+  accepted:
+    names: [seat, leg_front_left, leg_front_right, leg_back_left, leg_back_right, back]
+    checks:
+    - [shape, box, seat, leg_front_left, leg_front_right, leg_back_left, leg_back_right, back]
+    - [size, 0.45, 0.45, 0.05, seat]
+    - [at, 0, 0, null, seat]
+    - [high, 'z', 0.46, seat]
+    - [size, 0.04, 0.04, null, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - [low, 'z', 0, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - ['on', leg_front_left, seat]
+    - ['on', leg_front_right, seat]
+    - ['on', leg_back_left, seat]
+    - ['on', leg_back_right, seat]
+    - [low, 'x', -0.225, leg_front_left]
+    - [high, 'x', 0.225, leg_front_right]
+    - [low, 'x', -0.225, leg_back_left]
+    - [high, 'x', 0.225, leg_back_right]
+    - [low, 'y', -0.225, leg_front_left]
+    - [low, 'y', -0.225, leg_front_right]
+    - [high, 'y', 0.225, leg_back_left]
+    - [high, 'y', 0.225, leg_back_right]
+    - [size, 0.45, 0.04, 0.5, back]
+    - ['on', seat, back]
+    - [at, 0, null, null, back]
+    - [high, 'y', 0.225, back]
+  good:
+  - |-
+    {"objects": [
+    {"name": "seat", "shape": "box", "size": [0.45, 0.45, 0.05], "location": [0, 0, 0.435]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [-0.205, -0.205, 0.205]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [0.205, -0.205, 0.205]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [-0.205, 0.205, 0.205]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [0.205, 0.205, 0.205]},
+    {"name": "back", "shape": "box", "size": [0.45, 0.04, 0.5], "location": [0, 0.205, 0.71]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "seat", "shape": "box", "size": [0.45, 0.45, 0.05], "location": [0, 0, 0.435]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [-0.205, -0.205, 0.205]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [0.205, -0.205, 0.205]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [-0.205, 0.205, 0.205]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [0.205, 0.205, 0.205]},
+    {"name": "back", "shape": "box", "size": [0.45, 0.04, 0.5], "location": [0, -0.205, 0.71]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "seat", "shape": "box", "size": [0.45, 0.45, 0.05], "location": [0, 0, 0.435]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [-0.205, -0.205, 0.205]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [0.205, -0.205, 0.205]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [-0.205, 0.205, 0.205]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.04, 0.04, 0.41], "location": [0.205, 0.205, 0.205]},
+    {"name": "back", "shape": "box", "size": [0.45, 0.04, 0.5], "location": [0, 0.225, 0.71]}
+    ]}
+- id: g22
+  skill: furniture
+  note: 'step 4 of 6, 7 objects'
+  question: "A bookcase of seven boxes, centred on x 0, y 0 and standing on the floor. Outside it is 0.9 wide, 0.3 deep and 1.8 high, and all boards are 0.03 thick and 0.3 deep. side_left and side_right run the full height. bottom and top fit between the sides, level with the lower and the upper end of the sides. shelf_1, shelf_2 and shelf_3 from low to high also fit between the sides and divide the inside into four compartments of equal height."
+  accepted:
+    names: [side_left, side_right, bottom, top, shelf_1, shelf_2, shelf_3]
+    checks:
+    - [shape, box, side_left, side_right, bottom, top, shelf_1, shelf_2, shelf_3]
+    - [size, 0.03, 0.3, 1.8, side_left, side_right]
+    - [low, 'x', -0.45, side_left]
+    - [high, 'x', 0.45, side_right]
+    - [at, null, 0, null, side_left, side_right, bottom, top, shelf_1, shelf_2, shelf_3]
+    - [low, 'z', 0, side_left, side_right, bottom]
+    - [high, 'z', 1.8, top]
+    - [size, 0.84, 0.3, 0.03, bottom, top, shelf_1, shelf_2, shelf_3]
+    - [at, 0, null, null, bottom, top, shelf_1, shelf_2, shelf_3]
+    - [at, null, null, 0.4575, shelf_1]
+    - [at, null, null, 0.9, shelf_2]
+    - [at, null, null, 1.3425, shelf_3]
+  good:
+  - |-
+    {"objects": [
+    {"name": "side_left", "shape": "box", "size": [0.03, 0.3, 1.8], "location": [-0.435, 0, 0.9]},
+    {"name": "side_right", "shape": "box", "size": [0.03, 0.3, 1.8], "location": [0.435, 0, 0.9]},
+    {"name": "bottom", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 0.015]},
+    {"name": "top", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 1.785]},
+    {"name": "shelf_1", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 0.4575]},
+    {"name": "shelf_2", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 0.9]},
+    {"name": "shelf_3", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 1.3425]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "side_left", "shape": "box", "size": [0.03, 0.3, 1.8], "location": [-0.435, 0, 0.9]},
+    {"name": "side_right", "shape": "box", "size": [0.03, 0.3, 1.8], "location": [0.435, 0, 0.9]},
+    {"name": "bottom", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 0.015]},
+    {"name": "top", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 1.785]},
+    {"name": "shelf_1", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 0.48]},
+    {"name": "shelf_2", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 0.93]},
+    {"name": "shelf_3", "shape": "box", "size": [0.84, 0.3, 0.03], "location": [0, 0, 1.38]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "side_left", "shape": "box", "size": [0.03, 0.3, 1.8], "location": [-0.435, 0, 0.9]},
+    {"name": "side_right", "shape": "box", "size": [0.03, 0.3, 1.8], "location": [0.435, 0, 0.9]},
+    {"name": "bottom", "shape": "box", "size": [0.9, 0.3, 0.03], "location": [0, 0, 0.015]},
+    {"name": "top", "shape": "box", "size": [0.9, 0.3, 0.03], "location": [0, 0, 1.785]},
+    {"name": "shelf_1", "shape": "box", "size": [0.9, 0.3, 0.03], "location": [0, 0, 0.4575]},
+    {"name": "shelf_2", "shape": "box", "size": [0.9, 0.3, 0.03], "location": [0, 0, 0.9]},
+    {"name": "shelf_3", "shape": "box", "size": [0.9, 0.3, 0.03], "location": [0, 0, 1.3425]}
+    ]}
+- id: g23
+  skill: furniture
+  note: 'step 5 of 6, 9 objects'
+  question: "A bed with its head at the back. frame is a box 1.6 wide, 2 deep and 0.3 high on the floor, centred on x 0, y 0. mattress is a box of the same width and depth, 0.2 high, on the frame. headboard is a box 1.6 wide, 0.08 deep and 1.1 high that stands on the floor and touches the back face of the frame, centred on x 0. pillow_left and pillow_right are boxes 0.6 wide, 0.4 deep and 0.12 high that lie on the mattress, flush with its back edge, centred on x -0.4 and x 0.4. nightstand_left and nightstand_right are boxes 0.45 wide, 0.4 deep and 0.5 high on the floor, one on each side of the frame with a free gap of 0.1, their back faces level with the back face of the frame. lamp_left and lamp_right are cylinders 0.2 in diameter and 0.4 high, each standing in the middle of its nightstand."
+  accepted:
+    names: [frame, mattress, headboard, pillow_left, pillow_right, nightstand_left, nightstand_right, lamp_left, lamp_right]
+    checks:
+    - [shape, cylinder, lamp_left, lamp_right]
+    - [shape, box, frame, mattress, headboard, pillow_left, pillow_right, nightstand_left, nightstand_right]
+    - [size, 1.6, 2, 0.3, frame]
+    - [at, 0, 0, 0.15, frame]
+    - [size, 1.6, 2, 0.2, mattress]
+    - [at, 0, 0, 0.4, mattress]
+    - [size, 1.6, 0.08, 1.1, headboard]
+    - [at, 0, null, null, headboard]
+    - [low, 'y', 1, headboard]
+    - [low, 'z', 0, headboard, nightstand_left, nightstand_right]
+    - [size, 0.6, 0.4, 0.12, pillow_left, pillow_right]
+    - ['on', mattress, pillow_left, pillow_right]
+    - [high, 'y', 1, pillow_left, pillow_right, nightstand_left, nightstand_right]
+    - [at, -0.4, null, null, pillow_left]
+    - [at, 0.4, null, null, pillow_right]
+    - [size, 0.45, 0.4, 0.5, nightstand_left, nightstand_right]
+    - [high, 'x', -0.9, nightstand_left]
+    - [low, 'x', 0.9, nightstand_right]
+    - [size, 0.2, 0.2, 0.4, lamp_left, lamp_right]
+    - [at, -1.125, 0.8, 0.7, lamp_left]
+    - [at, 1.125, 0.8, 0.7, lamp_right]
+  good:
+  - |-
+    {"objects": [
+    {"name": "frame", "shape": "box", "size": [1.6, 2, 0.3], "location": [0, 0, 0.15]},
+    {"name": "mattress", "shape": "box", "size": [1.6, 2, 0.2], "location": [0, 0, 0.4]},
+    {"name": "headboard", "shape": "box", "size": [1.6, 0.08, 1.1], "location": [0, 1.04, 0.55]},
+    {"name": "pillow_left", "shape": "box", "size": [0.6, 0.4, 0.12], "location": [-0.4, 0.8, 0.56]},
+    {"name": "pillow_right", "shape": "box", "size": [0.6, 0.4, 0.12], "location": [0.4, 0.8, 0.56]},
+    {"name": "nightstand_left", "shape": "box", "size": [0.45, 0.4, 0.5], "location": [-1.125, 0.8, 0.25]},
+    {"name": "nightstand_right", "shape": "box", "size": [0.45, 0.4, 0.5], "location": [1.125, 0.8, 0.25]},
+    {"name": "lamp_left", "shape": "cylinder", "size": [0.2, 0.2, 0.4], "location": [-1.125, 0.8, 0.7]},
+    {"name": "lamp_right", "shape": "cylinder", "size": [0.2, 0.2, 0.4], "location": [1.125, 0.8, 0.7]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "frame", "shape": "box", "size": [1.6, 2, 0.3], "location": [0, 0, 0.15]},
+    {"name": "mattress", "shape": "box", "size": [1.6, 2, 0.2], "location": [0, 0, 0.4]},
+    {"name": "headboard", "shape": "box", "size": [1.6, 0.08, 1.1], "location": [0, 0.96, 0.55]},
+    {"name": "pillow_left", "shape": "box", "size": [0.6, 0.4, 0.12], "location": [-0.4, 0.8, 0.56]},
+    {"name": "pillow_right", "shape": "box", "size": [0.6, 0.4, 0.12], "location": [0.4, 0.8, 0.56]},
+    {"name": "nightstand_left", "shape": "box", "size": [0.45, 0.4, 0.5], "location": [-1.125, 0.8, 0.25]},
+    {"name": "nightstand_right", "shape": "box", "size": [0.45, 0.4, 0.5], "location": [1.125, 0.8, 0.25]},
+    {"name": "lamp_left", "shape": "cylinder", "size": [0.2, 0.2, 0.4], "location": [-1.125, 0.8, 0.7]},
+    {"name": "lamp_right", "shape": "cylinder", "size": [0.2, 0.2, 0.4], "location": [1.125, 0.8, 0.7]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "frame", "shape": "box", "size": [1.6, 2, 0.3], "location": [0, 0, 0.15]},
+    {"name": "mattress", "shape": "box", "size": [1.6, 2, 0.2], "location": [0, 0, 0.4]},
+    {"name": "headboard", "shape": "box", "size": [1.6, 0.08, 1.1], "location": [0, 1.04, 0.55]},
+    {"name": "pillow_left", "shape": "box", "size": [0.6, 0.4, 0.12], "location": [-0.4, 0.8, 0.56]},
+    {"name": "pillow_right", "shape": "box", "size": [0.6, 0.4, 0.12], "location": [0.4, 0.8, 0.56]},
+    {"name": "nightstand_left", "shape": "box", "size": [0.45, 0.4, 0.5], "location": [-1.025, 0.8, 0.25]},
+    {"name": "nightstand_right", "shape": "box", "size": [0.45, 0.4, 0.5], "location": [1.025, 0.8, 0.25]},
+    {"name": "lamp_left", "shape": "cylinder", "size": [0.2, 0.2, 0.4], "location": [-1.025, 0.8, 0.7]},
+    {"name": "lamp_right", "shape": "cylinder", "size": [0.2, 0.2, 0.4], "location": [1.025, 0.8, 0.7]}
+    ]}
+- id: g24
+  skill: furniture
+  note: 'step 6 of 6, 11 objects'
+  question: "A desk with a computer, centred on x 0, y 0. top is a box 1.6 wide, 0.8 deep and 0.04 high, its upper surface 0.74 above the floor. Four boxes named leg_front_left, leg_front_right, leg_back_left and leg_back_right, each 0.05 wide and 0.05 deep, stand on the floor and reach the underside of the top, their outer faces flush with its edges. On the top stand: monitor_base, a box 0.3 wide, 0.2 deep and 0.02 high, centred on x 0, its back face 0.1 in front of the back edge of the top; keyboard, a box 0.45 wide, 0.15 deep and 0.02 high, centred on x 0, its front face 0.1 behind the front edge of the top; mouse, a box 0.06 wide, 0.1 deep and 0.04 high, with a free gap of 0.05 to the right of the keyboard and the same y centre as the keyboard; mug, a cylinder 0.08 in diameter and 0.1 high, at x -0.6, y 0. monitor_neck, a box 0.04 wide, 0.04 deep and 0.15 high, stands in the middle of monitor_base. screen, a box 0.7 wide, 0.04 deep and 0.4 high, rests on monitor_neck, centred above it."
+  accepted:
+    names: [top, leg_front_left, leg_front_right, leg_back_left, leg_back_right, monitor_base, monitor_neck, screen, keyboard, mouse, mug]
+    checks:
+    - [shape, cylinder, mug]
+    - [shape, box, top, leg_front_left, leg_front_right, leg_back_left, leg_back_right, monitor_base, monitor_neck, screen, keyboard, mouse]
+    - [size, 1.6, 0.8, 0.04, top]
+    - [at, 0, 0, 0.72, top]
+    - [size, 0.05, 0.05, null, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - [low, 'z', 0, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - ['on', leg_front_left, top]
+    - ['on', leg_front_right, top]
+    - ['on', leg_back_left, top]
+    - ['on', leg_back_right, top]
+    - [low, 'x', -0.8, leg_front_left]
+    - [high, 'x', 0.8, leg_front_right]
+    - [low, 'x', -0.8, leg_back_left]
+    - [high, 'x', 0.8, leg_back_right]
+    - [low, 'y', -0.4, leg_front_left]
+    - [low, 'y', -0.4, leg_front_right]
+    - [high, 'y', 0.4, leg_back_left]
+    - [high, 'y', 0.4, leg_back_right]
+    - [size, 0.3, 0.2, 0.02, monitor_base]
+    - [size, 0.45, 0.15, 0.02, keyboard]
+    - [size, 0.06, 0.1, 0.04, mouse]
+    - [size, 0.08, 0.08, 0.1, mug]
+    - [size, 0.04, 0.04, 0.15, monitor_neck]
+    - [size, 0.7, 0.04, 0.4, screen]
+    - ['on', top, monitor_base, keyboard, mouse, mug]
+    - ['on', monitor_base, monitor_neck]
+    - ['on', monitor_neck, screen]
+    - [at, 0, 0.2, null, monitor_base, monitor_neck, screen]
+    - [at, 0, -0.225, null, keyboard]
+    - [at, 0.305, -0.225, null, mouse]
+    - [at, -0.6, 0, null, mug]
+  good:
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.8, 0.04], "location": [0, 0, 0.72]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [-0.775, -0.375, 0.35]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [0.775, -0.375, 0.35]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [-0.775, 0.375, 0.35]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [0.775, 0.375, 0.35]},
+    {"name": "monitor_base", "shape": "box", "size": [0.3, 0.2, 0.02], "location": [0, 0.2, 0.75]},
+    {"name": "monitor_neck", "shape": "box", "size": [0.04, 0.04, 0.15], "location": [0, 0.2, 0.835]},
+    {"name": "screen", "shape": "box", "size": [0.7, 0.04, 0.4], "location": [0, 0.2, 1.11]},
+    {"name": "keyboard", "shape": "box", "size": [0.45, 0.15, 0.02], "location": [0, -0.225, 0.75]},
+    {"name": "mouse", "shape": "box", "size": [0.06, 0.1, 0.04], "location": [0.305, -0.225, 0.76]},
+    {"name": "mug", "shape": "cylinder", "size": [0.08, 0.08, 0.1], "location": [-0.6, 0, 0.79]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.8, 0.04], "location": [0, 0, 0.72]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [-0.775, -0.375, 0.35]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [0.775, -0.375, 0.35]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [-0.775, 0.375, 0.35]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [0.775, 0.375, 0.35]},
+    {"name": "monitor_base", "shape": "box", "size": [0.3, 0.2, 0.02], "location": [0, 0.2, 0.75]},
+    {"name": "monitor_neck", "shape": "box", "size": [0.04, 0.04, 0.15], "location": [0, 0.2, 0.835]},
+    {"name": "screen", "shape": "box", "size": [0.7, 0.04, 0.4], "location": [0, 0.2, 0.985]},
+    {"name": "keyboard", "shape": "box", "size": [0.45, 0.15, 0.02], "location": [0, -0.225, 0.75]},
+    {"name": "mouse", "shape": "box", "size": [0.06, 0.1, 0.04], "location": [0.305, -0.225, 0.76]},
+    {"name": "mug", "shape": "cylinder", "size": [0.08, 0.08, 0.1], "location": [-0.6, 0, 0.79]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.8, 0.04], "location": [0, 0, 0.72]},
+    {"name": "leg_front_left", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [-0.775, -0.375, 0.35]},
+    {"name": "leg_front_right", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [0.775, -0.375, 0.35]},
+    {"name": "leg_back_left", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [-0.775, 0.375, 0.35]},
+    {"name": "leg_back_right", "shape": "box", "size": [0.05, 0.05, 0.7], "location": [0.775, 0.375, 0.35]},
+    {"name": "monitor_base", "shape": "box", "size": [0.3, 0.2, 0.02], "location": [0, 0.2, 0.75]},
+    {"name": "monitor_neck", "shape": "box", "size": [0.04, 0.04, 0.15], "location": [0, 0.2, 0.835]},
+    {"name": "screen", "shape": "box", "size": [0.7, 0.04, 0.4], "location": [0, 0.2, 1.11]},
+    {"name": "keyboard", "shape": "box", "size": [0.45, 0.15, 0.02], "location": [0, -0.225, 0.75]},
+    {"name": "mouse", "shape": "box", "size": [0.06, 0.1, 0.04], "location": [0.275, -0.225, 0.76]},
+    {"name": "mug", "shape": "cylinder", "size": [0.08, 0.08, 0.1], "location": [-0.6, 0, 0.79]}
+    ]}
+- id: g25
+  skill: mirror
+  note: 'step 1 of 6, 2 objects'
+  question: "Two boxes named speaker_left and speaker_right, each 0.3 wide, 0.35 deep and 0.9 high, on the floor at y 0. Their centres are 2.4 apart, at the same distance on either side of x 0."
+  accepted:
+    names: [speaker_left, speaker_right]
+    checks:
+    - [size, 0.3, 0.35, 0.9, speaker_left]
+    - [at, -1.2, 0, 0.45, speaker_left]
+    - [size, 0.3, 0.35, 0.9, speaker_right]
+    - [at, 1.2, 0, 0.45, speaker_right]
+    - [shape, box, speaker_left, speaker_right]
+  good:
+  - |-
+    {"objects": [
+    {"name": "speaker_left", "shape": "box", "size": [0.3, 0.35, 0.9], "location": [-1.2, 0, 0.45]},
+    {"name": "speaker_right", "shape": "box", "size": [0.3, 0.35, 0.9], "location": [1.2, 0, 0.45]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "speaker_left", "shape": "box", "size": [0.3, 0.35, 0.9], "location": [0, 0, 0.45]},
+    {"name": "speaker_right", "shape": "box", "size": [0.3, 0.35, 0.9], "location": [2.4, 0, 0.45]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "speaker_left", "shape": "box", "size": [0.3, 0.35, 0.9], "location": [-2.4, 0, 0.45]},
+    {"name": "speaker_right", "shape": "box", "size": [0.3, 0.35, 0.9], "location": [2.4, 0, 0.45]}
+    ]}
+- id: g26
+  skill: mirror
+  note: 'step 2 of 6, 4 objects'
+  question: "A gate on the floor at y 0, symmetric about x 0. Two boxes named pillar_left and pillar_right, each 0.5 wide, 0.5 deep and 2.2 high, leave an opening of exactly 3 between them. A sphere 0.4 in diameter rests on the middle of each pillar: ball_left and ball_right."
+  accepted:
+    names: [pillar_left, ball_left, pillar_right, ball_right]
+    checks:
+    - [size, 0.5, 0.5, 2.2, pillar_left]
+    - [at, -1.75, 0, 1.1, pillar_left]
+    - [size, 0.4, 0.4, 0.4, ball_left]
+    - [at, -1.75, 0, 2.4, ball_left]
+    - [size, 0.5, 0.5, 2.2, pillar_right]
+    - [at, 1.75, 0, 1.1, pillar_right]
+    - [size, 0.4, 0.4, 0.4, ball_right]
+    - [at, 1.75, 0, 2.4, ball_right]
+    - [shape, box, pillar_left, pillar_right]
+    - [shape, sphere, ball_left, ball_right]
+  good:
+  - |-
+    {"objects": [
+    {"name": "pillar_left", "shape": "box", "size": [0.5, 0.5, 2.2], "location": [-1.75, 0, 1.1]},
+    {"name": "ball_left", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [-1.75, 0, 2.4]},
+    {"name": "pillar_right", "shape": "box", "size": [0.5, 0.5, 2.2], "location": [1.75, 0, 1.1]},
+    {"name": "ball_right", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [1.75, 0, 2.4]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "pillar_left", "shape": "box", "size": [0.5, 0.5, 2.2], "location": [-1.5, 0, 1.1]},
+    {"name": "ball_left", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [-1.5, 0, 2.4]},
+    {"name": "pillar_right", "shape": "box", "size": [0.5, 0.5, 2.2], "location": [1.5, 0, 1.1]},
+    {"name": "ball_right", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [1.5, 0, 2.4]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "pillar_left", "shape": "box", "size": [0.5, 0.5, 2.2], "location": [-1.75, 0, 1.1]},
+    {"name": "ball_left", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [-1.75, 0, 2.4]},
+    {"name": "pillar_right", "shape": "box", "size": [0.5, 0.5, 2.2], "location": [1.75, 0, 1.1]},
+    {"name": "ball_right", "shape": "sphere", "size": [0.4, 0.4, 0.4], "location": [1.75, 0, 2.2]}
+    ]}
+- id: g27
+  skill: mirror
+  note: 'step 3 of 6, 6 objects'
+  question: "A toy car on four ball wheels. body is a box 1.2 wide, 0.6 deep and 0.3 high, centred on x 0, y 0. It rests on four spheres 0.2 in diameter that stand on the floor: wheel_front_left, wheel_front_right, wheel_back_left and wheel_back_right. The centre of each wheel is 0.15 in from the two nearest edges of the body, seen from above. cabin is a box 0.5 wide, 0.5 deep and 0.25 high on top of the body, at y 0, with its centre 0.1 to the left of the centre of the body."
+  accepted:
+    names: [body, cabin, wheel_front_left, wheel_front_right, wheel_back_left, wheel_back_right]
+    checks:
+    - [size, 1.2, 0.6, 0.3, body]
+    - [at, 0, 0, 0.35, body]
+    - [size, 0.5, 0.5, 0.25, cabin]
+    - [at, -0.1, 0, 0.625, cabin]
+    - [size, 0.2, 0.2, 0.2, wheel_front_left]
+    - [at, -0.45, -0.15, 0.1, wheel_front_left]
+    - [size, 0.2, 0.2, 0.2, wheel_front_right]
+    - [at, 0.45, -0.15, 0.1, wheel_front_right]
+    - [size, 0.2, 0.2, 0.2, wheel_back_left]
+    - [at, -0.45, 0.15, 0.1, wheel_back_left]
+    - [size, 0.2, 0.2, 0.2, wheel_back_right]
+    - [at, 0.45, 0.15, 0.1, wheel_back_right]
+    - [shape, box, body, cabin]
+    - [shape, sphere, wheel_front_left, wheel_front_right, wheel_back_left, wheel_back_right]
+  good:
+  - |-
+    {"objects": [
+    {"name": "body", "shape": "box", "size": [1.2, 0.6, 0.3], "location": [0, 0, 0.35]},
+    {"name": "cabin", "shape": "box", "size": [0.5, 0.5, 0.25], "location": [-0.1, 0, 0.625]},
+    {"name": "wheel_front_left", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [-0.45, -0.15, 0.1]},
+    {"name": "wheel_front_right", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [0.45, -0.15, 0.1]},
+    {"name": "wheel_back_left", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [-0.45, 0.15, 0.1]},
+    {"name": "wheel_back_right", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [0.45, 0.15, 0.1]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "body", "shape": "box", "size": [1.2, 0.6, 0.3], "location": [0, 0, 0.35]},
+    {"name": "cabin", "shape": "box", "size": [0.5, 0.5, 0.25], "location": [-0.1, 0, 0.625]},
+    {"name": "wheel_front_left", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [-0.15, -0.15, 0.1]},
+    {"name": "wheel_front_right", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [0.15, -0.15, 0.1]},
+    {"name": "wheel_back_left", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [-0.15, 0.15, 0.1]},
+    {"name": "wheel_back_right", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [0.15, 0.15, 0.1]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "body", "shape": "box", "size": [1.2, 0.6, 0.3], "location": [0, 0, 0.35]},
+    {"name": "cabin", "shape": "box", "size": [0.5, 0.5, 0.25], "location": [0.1, 0, 0.625]},
+    {"name": "wheel_front_left", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [-0.45, -0.15, 0.1]},
+    {"name": "wheel_front_right", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [0.45, -0.15, 0.1]},
+    {"name": "wheel_back_left", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [-0.45, 0.15, 0.1]},
+    {"name": "wheel_back_right", "shape": "sphere", "size": [0.2, 0.2, 0.2], "location": [0.45, 0.15, 0.1]}
+    ]}
+- id: g28
+  skill: mirror
+  note: 'step 4 of 6, 8 objects'
+  question: "A temple front, symmetric about x 0. base is a box 5 wide, 3 deep and 0.4 high on the floor, centred on x 0, y 0. Four cylinders named column_1 to column_4 from left to right, each 0.4 in diameter and 2.5 high, stand on the base with their centres 0.4 behind its front edge. column_1 is at x -2 and column_2 at x -0.7; column_3 mirrors column_2 and column_4 mirrors column_1. roof is a box 5 wide, 3 deep and 0.3 high that lies on the columns, exactly above the base. Two boxes named statue_left and statue_right, each 0.5 wide, 0.5 deep and 1.2 high, stand on the floor in front of the base with a free gap of 0.3 to its front face, their centres 1.5 to the left and right of x 0."
+  accepted:
+    names: [base, column_1, column_2, column_3, column_4, roof, statue_left, statue_right]
+    checks:
+    - [size, 5, 3, 0.4, base]
+    - [at, 0, 0, 0.2, base]
+    - [size, 0.4, 0.4, 2.5, column_1]
+    - [at, -2, -1.1, 1.65, column_1]
+    - [size, 0.4, 0.4, 2.5, column_2]
+    - [at, -0.7, -1.1, 1.65, column_2]
+    - [size, 0.4, 0.4, 2.5, column_3]
+    - [at, 0.7, -1.1, 1.65, column_3]
+    - [size, 0.4, 0.4, 2.5, column_4]
+    - [at, 2, -1.1, 1.65, column_4]
+    - [size, 5, 3, 0.3, roof]
+    - [at, 0, 0, 3.05, roof]
+    - [size, 0.5, 0.5, 1.2, statue_left]
+    - [at, -1.5, -2.05, 0.6, statue_left]
+    - [size, 0.5, 0.5, 1.2, statue_right]
+    - [at, 1.5, -2.05, 0.6, statue_right]
+    - [shape, box, base, roof, statue_left, statue_right]
+    - [shape, cylinder, column_1, column_2, column_3, column_4]
+  good:
+  - |-
+    {"objects": [
+    {"name": "base", "shape": "box", "size": [5, 3, 0.4], "location": [0, 0, 0.2]},
+    {"name": "column_1", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [-2, -1.1, 1.65]},
+    {"name": "column_2", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [-0.7, -1.1, 1.65]},
+    {"name": "column_3", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [0.7, -1.1, 1.65]},
+    {"name": "column_4", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [2, -1.1, 1.65]},
+    {"name": "roof", "shape": "box", "size": [5, 3, 0.3], "location": [0, 0, 3.05]},
+    {"name": "statue_left", "shape": "box", "size": [0.5, 0.5, 1.2], "location": [-1.5, -2.05, 0.6]},
+    {"name": "statue_right", "shape": "box", "size": [0.5, 0.5, 1.2], "location": [1.5, -2.05, 0.6]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "base", "shape": "box", "size": [5, 3, 0.4], "location": [0, 0, 0.2]},
+    {"name": "column_1", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [-2, -1.1, 1.65]},
+    {"name": "column_2", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [-0.7, -1.1, 1.65]},
+    {"name": "column_3", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [0.7, -1.1, 1.65]},
+    {"name": "column_4", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [2, -1.1, 1.65]},
+    {"name": "roof", "shape": "box", "size": [5, 3, 0.3], "location": [0, 0, 3.05]},
+    {"name": "statue_left", "shape": "box", "size": [0.5, 0.5, 1.2], "location": [-1.5, 2.05, 0.6]},
+    {"name": "statue_right", "shape": "box", "size": [0.5, 0.5, 1.2], "location": [1.5, 2.05, 0.6]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "base", "shape": "box", "size": [5, 3, 0.4], "location": [0, 0, 0.2]},
+    {"name": "column_1", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [-2, -1.1, 1.65]},
+    {"name": "column_2", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [-0.7, -1.1, 1.65]},
+    {"name": "column_3", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [0.6, -1.1, 1.65]},
+    {"name": "column_4", "shape": "cylinder", "size": [0.4, 0.4, 2.5], "location": [1.9, -1.1, 1.65]},
+    {"name": "roof", "shape": "box", "size": [5, 3, 0.3], "location": [0, 0, 3.05]},
+    {"name": "statue_left", "shape": "box", "size": [0.5, 0.5, 1.2], "location": [-1.5, -2.05, 0.6]},
+    {"name": "statue_right", "shape": "box", "size": [0.5, 0.5, 1.2], "location": [1.5, -2.05, 0.6]}
+    ]}
+- id: g29
+  skill: mirror
+  note: 'step 5 of 6, 10 objects'
+  question: "Street lamps along a road that runs from front to back. The road is 6 wide and centred on x 0; do not add the road itself. On each side stand five cylinders, each 0.15 in diameter and 4 high, on the floor with their centres 0.5 outside the edge of the road. Along the road their centres are evenly spaced from y -10 to y 10. The left ones are named lamp_left_1 to lamp_left_5 from front to back, the right ones lamp_right_1 to lamp_right_5 from front to back."
+  accepted:
+    names: [lamp_left_1, lamp_left_2, lamp_left_3, lamp_left_4, lamp_left_5, lamp_right_1, lamp_right_2, lamp_right_3, lamp_right_4, lamp_right_5]
+    checks:
+    - [size, 0.15, 0.15, 4, lamp_left_1]
+    - [at, -3.5, -10, 2, lamp_left_1]
+    - [size, 0.15, 0.15, 4, lamp_left_2]
+    - [at, -3.5, -5, 2, lamp_left_2]
+    - [size, 0.15, 0.15, 4, lamp_left_3]
+    - [at, -3.5, 0, 2, lamp_left_3]
+    - [size, 0.15, 0.15, 4, lamp_left_4]
+    - [at, -3.5, 5, 2, lamp_left_4]
+    - [size, 0.15, 0.15, 4, lamp_left_5]
+    - [at, -3.5, 10, 2, lamp_left_5]
+    - [size, 0.15, 0.15, 4, lamp_right_1]
+    - [at, 3.5, -10, 2, lamp_right_1]
+    - [size, 0.15, 0.15, 4, lamp_right_2]
+    - [at, 3.5, -5, 2, lamp_right_2]
+    - [size, 0.15, 0.15, 4, lamp_right_3]
+    - [at, 3.5, 0, 2, lamp_right_3]
+    - [size, 0.15, 0.15, 4, lamp_right_4]
+    - [at, 3.5, 5, 2, lamp_right_4]
+    - [size, 0.15, 0.15, 4, lamp_right_5]
+    - [at, 3.5, 10, 2, lamp_right_5]
+    - [shape, cylinder, lamp_left_1, lamp_left_2, lamp_left_3, lamp_left_4, lamp_left_5, lamp_right_1, lamp_right_2, lamp_right_3, lamp_right_4, lamp_right_5]
+  good:
+  - |-
+    {"objects": [
+    {"name": "lamp_left_1", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, -10, 2]},
+    {"name": "lamp_left_2", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, -5, 2]},
+    {"name": "lamp_left_3", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, 0, 2]},
+    {"name": "lamp_left_4", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, 5, 2]},
+    {"name": "lamp_left_5", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, 10, 2]},
+    {"name": "lamp_right_1", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, -10, 2]},
+    {"name": "lamp_right_2", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, -5, 2]},
+    {"name": "lamp_right_3", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, 0, 2]},
+    {"name": "lamp_right_4", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, 5, 2]},
+    {"name": "lamp_right_5", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, 10, 2]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "lamp_left_1", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3, -10, 2]},
+    {"name": "lamp_left_2", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3, -5, 2]},
+    {"name": "lamp_left_3", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3, 0, 2]},
+    {"name": "lamp_left_4", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3, 5, 2]},
+    {"name": "lamp_left_5", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3, 10, 2]},
+    {"name": "lamp_right_1", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3, -10, 2]},
+    {"name": "lamp_right_2", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3, -5, 2]},
+    {"name": "lamp_right_3", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3, 0, 2]},
+    {"name": "lamp_right_4", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3, 5, 2]},
+    {"name": "lamp_right_5", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3, 10, 2]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "lamp_left_1", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, -10, 2]},
+    {"name": "lamp_left_2", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, -5, 2]},
+    {"name": "lamp_left_3", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, 0, 2]},
+    {"name": "lamp_left_4", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, 5, 2]},
+    {"name": "lamp_left_5", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [-3.5, 10, 2]},
+    {"name": "lamp_right_1", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, 10, 2]},
+    {"name": "lamp_right_2", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, 5, 2]},
+    {"name": "lamp_right_3", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, 0, 2]},
+    {"name": "lamp_right_4", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, -5, 2]},
+    {"name": "lamp_right_5", "shape": "cylinder", "size": [0.15, 0.15, 4], "location": [3.5, -10, 2]}
+    ]}
+- id: g30
+  skill: mirror
+  note: 'step 6 of 6, 12 objects'
+  question: "A castle, symmetric about x 0 and about y 0. Four boxes named tower_front_left, tower_front_right, tower_back_left and tower_back_right, each 1 wide, 1 deep and 3 high, stand on the floor. Their centres are 4 to the left or right of x 0 and 3 in front of or behind y 0. On the middle of each tower stands a cone 1.2 in diameter and 1 high: roof_front_left, roof_front_right, roof_back_left and roof_back_right. Four boxes named wall_front, wall_back, wall_left and wall_right, each 0.4 thick and 2 high, stand on the floor and fill the gaps between neighbouring towers exactly. Each wall is centred on the line between the centres of its two towers."
+  accepted:
+    names: [tower_front_left, roof_front_left, tower_front_right, roof_front_right, tower_back_left, roof_back_left, tower_back_right, roof_back_right, wall_front, wall_back, wall_left, wall_right]
+    checks:
+    - [size, 1, 1, 3, tower_front_left]
+    - [at, -4, -3, 1.5, tower_front_left]
+    - [size, 1.2, 1.2, 1, roof_front_left]
+    - [at, -4, -3, 3.5, roof_front_left]
+    - [size, 1, 1, 3, tower_front_right]
+    - [at, 4, -3, 1.5, tower_front_right]
+    - [size, 1.2, 1.2, 1, roof_front_right]
+    - [at, 4, -3, 3.5, roof_front_right]
+    - [size, 1, 1, 3, tower_back_left]
+    - [at, -4, 3, 1.5, tower_back_left]
+    - [size, 1.2, 1.2, 1, roof_back_left]
+    - [at, -4, 3, 3.5, roof_back_left]
+    - [size, 1, 1, 3, tower_back_right]
+    - [at, 4, 3, 1.5, tower_back_right]
+    - [size, 1.2, 1.2, 1, roof_back_right]
+    - [at, 4, 3, 3.5, roof_back_right]
+    - [size, 7, 0.4, 2, wall_front]
+    - [at, 0, -3, 1, wall_front]
+    - [size, 7, 0.4, 2, wall_back]
+    - [at, 0, 3, 1, wall_back]
+    - [size, 0.4, 5, 2, wall_left]
+    - [at, -4, 0, 1, wall_left]
+    - [size, 0.4, 5, 2, wall_right]
+    - [at, 4, 0, 1, wall_right]
+    - [shape, box, tower_front_left, tower_front_right, tower_back_left, tower_back_right, wall_front, wall_back, wall_left, wall_right]
+    - [shape, cone, roof_front_left, roof_front_right, roof_back_left, roof_back_right]
+  good:
+  - |-
+    {"objects": [
+    {"name": "tower_front_left", "shape": "box", "size": [1, 1, 3], "location": [-4, -3, 1.5]},
+    {"name": "roof_front_left", "shape": "cone", "size": [1.2, 1.2, 1], "location": [-4, -3, 3.5]},
+    {"name": "tower_front_right", "shape": "box", "size": [1, 1, 3], "location": [4, -3, 1.5]},
+    {"name": "roof_front_right", "shape": "cone", "size": [1.2, 1.2, 1], "location": [4, -3, 3.5]},
+    {"name": "tower_back_left", "shape": "box", "size": [1, 1, 3], "location": [-4, 3, 1.5]},
+    {"name": "roof_back_left", "shape": "cone", "size": [1.2, 1.2, 1], "location": [-4, 3, 3.5]},
+    {"name": "tower_back_right", "shape": "box", "size": [1, 1, 3], "location": [4, 3, 1.5]},
+    {"name": "roof_back_right", "shape": "cone", "size": [1.2, 1.2, 1], "location": [4, 3, 3.5]},
+    {"name": "wall_front", "shape": "box", "size": [7, 0.4, 2], "location": [0, -3, 1]},
+    {"name": "wall_back", "shape": "box", "size": [7, 0.4, 2], "location": [0, 3, 1]},
+    {"name": "wall_left", "shape": "box", "size": [0.4, 5, 2], "location": [-4, 0, 1]},
+    {"name": "wall_right", "shape": "box", "size": [0.4, 5, 2], "location": [4, 0, 1]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "tower_front_left", "shape": "box", "size": [1, 1, 3], "location": [-4, -3, 1.5]},
+    {"name": "roof_front_left", "shape": "cone", "size": [1.2, 1.2, 1], "location": [-4, -3, 3.5]},
+    {"name": "tower_front_right", "shape": "box", "size": [1, 1, 3], "location": [4, -3, 1.5]},
+    {"name": "roof_front_right", "shape": "cone", "size": [1.2, 1.2, 1], "location": [4, -3, 3.5]},
+    {"name": "tower_back_left", "shape": "box", "size": [1, 1, 3], "location": [-4, 3, 1.5]},
+    {"name": "roof_back_left", "shape": "cone", "size": [1.2, 1.2, 1], "location": [-4, 3, 3.5]},
+    {"name": "tower_back_right", "shape": "box", "size": [1, 1, 3], "location": [4, 3, 1.5]},
+    {"name": "roof_back_right", "shape": "cone", "size": [1.2, 1.2, 1], "location": [4, 3, 3.5]},
+    {"name": "wall_front", "shape": "box", "size": [8, 0.4, 2], "location": [0, -3, 1]},
+    {"name": "wall_back", "shape": "box", "size": [8, 0.4, 2], "location": [0, 3, 1]},
+    {"name": "wall_left", "shape": "box", "size": [0.4, 5, 2], "location": [-4, 0, 1]},
+    {"name": "wall_right", "shape": "box", "size": [0.4, 5, 2], "location": [4, 0, 1]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "tower_front_left", "shape": "box", "size": [1, 1, 3], "location": [-4, -3, 1.5]},
+    {"name": "roof_front_left", "shape": "cone", "size": [1.2, 1.2, 1], "location": [-4, -3, 3.5]},
+    {"name": "tower_front_right", "shape": "box", "size": [1, 1, 3], "location": [4, -3, 1.5]},
+    {"name": "roof_front_right", "shape": "cone", "size": [1.2, 1.2, 1], "location": [4, -3, 3.5]},
+    {"name": "tower_back_left", "shape": "box", "size": [1, 1, 3], "location": [-4, 3, 1.5]},
+    {"name": "roof_back_left", "shape": "cone", "size": [1.2, 1.2, 1], "location": [-4, 3, 3.5]},
+    {"name": "tower_back_right", "shape": "box", "size": [1, 1, 3], "location": [4, 3, 1.5]},
+    {"name": "roof_back_right", "shape": "cone", "size": [1.2, 1.2, 1], "location": [4, 3, 3.5]},
+    {"name": "wall_front", "shape": "box", "size": [7, 0.4, 2], "location": [0, -3, 1]},
+    {"name": "wall_back", "shape": "box", "size": [7, 0.4, 2], "location": [0, 3, 1]},
+    {"name": "wall_left", "shape": "box", "size": [5, 0.4, 2], "location": [-4, 0, 1]},
+    {"name": "wall_right", "shape": "box", "size": [5, 0.4, 2], "location": [4, 0, 1]}
+    ]}
+- id: g31
+  skill: fit
+  note: 'step 1 of 6, 3 objects'
+  question: "The floor of a room covers x 0 to 3 and y 0 to 2.5. Place three boxes on it: sofa, 2 wide, 0.9 deep and 0.8 high; table, 1 wide, 0.6 deep and 0.4 high; lamp, 0.3 wide, 0.3 deep and 1.5 high. Everything stays inside the room, nothing is turned, and there is at least 0.3 of free floor between any two of them."
+  accepted:
+    names: [sofa, table, lamp]
+    checks:
+    - [shape, box, sofa, table, lamp]
+    - [size, 2, 0.9, 0.8, sofa]
+    - [size, 1, 0.6, 0.4, table]
+    - [size, 0.3, 0.3, 1.5, lamp]
+    - [low, 'z', 0, sofa, table, lamp]
+    - [bounds, 'x', 0, 3, sofa, table, lamp]
+    - [bounds, 'y', 0, 2.5, sofa, table, lamp]
+    - [apart, 0.3, sofa, table, lamp]
+  good:
+  - |-
+    {"objects": [
+    {"name": "sofa", "shape": "box", "size": [2, 0.9, 0.8], "location": [1, 0.45, 0.4]},
+    {"name": "table", "shape": "box", "size": [1, 0.6, 0.4], "location": [0.5, 1.5, 0.2]},
+    {"name": "lamp", "shape": "box", "size": [0.3, 0.3, 1.5], "location": [2.65, 0.45, 0.75]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "sofa", "shape": "box", "size": [2, 0.9, 0.8], "location": [1, 0.45, 0.4]},
+    {"name": "table", "shape": "box", "size": [1, 0.6, 0.4], "location": [0.5, 1.3, 0.2]},
+    {"name": "lamp", "shape": "box", "size": [0.3, 0.3, 1.5], "location": [2.65, 0.45, 0.75]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "sofa", "shape": "box", "size": [2, 0.9, 0.8], "location": [0.9, 0.45, 0.4]},
+    {"name": "table", "shape": "box", "size": [1, 0.6, 0.4], "location": [0.5, 1.5, 0.2]},
+    {"name": "lamp", "shape": "box", "size": [0.3, 0.3, 1.5], "location": [2.65, 0.45, 0.75]}
+    ]}
+- id: g32
+  skill: fit
+  note: 'step 2 of 6, 4 objects'
+  question: "The floor of a bedroom covers x 0 to 4 and y 0 to 3. Place four boxes on it: bed, 1.6 wide, 2 deep and 0.5 high, touching the back wall; wardrobe, 1.2 wide, 0.6 deep and 2 high, touching the left wall; desk, 1.2 wide, 0.6 deep and 0.75 high, touching the right wall; chair, 0.5 wide, 0.5 deep and 0.9 high. Everything stays inside the room, nothing is turned, and the part of the floor from x 0 to 1 and y 0 to 1 stays empty for the door."
+  accepted:
+    names: [bed, wardrobe, desk, chair]
+    checks:
+    - [shape, box, bed, wardrobe, desk, chair]
+    - [size, 1.6, 2, 0.5, bed]
+    - [size, 1.2, 0.6, 2, wardrobe]
+    - [size, 1.2, 0.6, 0.75, desk]
+    - [size, 0.5, 0.5, 0.9, chair]
+    - [low, 'z', 0, bed, wardrobe, desk, chair]
+    - [bounds, 'x', 0, 4, bed, wardrobe, desk, chair]
+    - [bounds, 'y', 0, 3, bed, wardrobe, desk, chair]
+    - [high, 'y', 3, bed]
+    - [low, 'x', 0, wardrobe]
+    - [high, 'x', 4, desk]
+    - [empty, 0, 1, 0, 1, bed, wardrobe, desk, chair]
+  good:
+  - |-
+    {"objects": [
+    {"name": "bed", "shape": "box", "size": [1.6, 2, 0.5], "location": [2.2, 2, 0.25]},
+    {"name": "wardrobe", "shape": "box", "size": [1.2, 0.6, 2], "location": [0.6, 2.7, 1]},
+    {"name": "desk", "shape": "box", "size": [1.2, 0.6, 0.75], "location": [3.4, 0.5, 0.375]},
+    {"name": "chair", "shape": "box", "size": [0.5, 0.5, 0.9], "location": [2.4, 0.5, 0.45]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "bed", "shape": "box", "size": [1.6, 2, 0.5], "location": [2.2, 2, 0.25]},
+    {"name": "wardrobe", "shape": "box", "size": [1.2, 0.6, 2], "location": [0.6, 2.7, 1]},
+    {"name": "desk", "shape": "box", "size": [1.2, 0.6, 0.75], "location": [3.4, 0.5, 0.375]},
+    {"name": "chair", "shape": "box", "size": [0.5, 0.5, 0.9], "location": [1.2, 0.5, 0.45]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "bed", "shape": "box", "size": [1.6, 2, 0.5], "location": [2, 1, 0.25]},
+    {"name": "wardrobe", "shape": "box", "size": [1.2, 0.6, 2], "location": [0.6, 2.7, 1]},
+    {"name": "desk", "shape": "box", "size": [1.2, 0.6, 0.75], "location": [3.4, 0.5, 0.375]},
+    {"name": "chair", "shape": "box", "size": [0.5, 0.5, 0.9], "location": [2.4, 0.5, 0.45]}
+    ]}
+- id: g33
+  skill: fit
+  note: 'step 3 of 6, 5 objects'
+  question: "A box named tray, 0.6 wide, 0.4 deep and 0.02 high, lies on the floor, centred on x 0, y 0. Four boxes named a, b, c and d stand on it, each 0.1 high: a is 0.3 wide and 0.4 deep, b is 0.3 wide and 0.2 deep, c and d are each 0.15 wide and 0.2 deep. Place them, without turning them, so that nothing sticks out over the edge of the tray."
+  accepted:
+    names: [tray, 'a', 'b', 'c', 'd']
+    checks:
+    - [shape, box, tray, 'a', 'b', 'c', 'd']
+    - [size, 0.6, 0.4, 0.02, tray]
+    - [at, 0, 0, 0.01, tray]
+    - [size, 0.3, 0.4, 0.1, 'a']
+    - [size, 0.3, 0.2, 0.1, 'b']
+    - [size, 0.15, 0.2, 0.1, 'c', 'd']
+    - ['on', tray, 'a', 'b', 'c', 'd']
+    - [bounds, 'x', -0.3, 0.3, 'a', 'b', 'c', 'd']
+    - [bounds, 'y', -0.2, 0.2, 'a', 'b', 'c', 'd']
+  good:
+  - |-
+    {"objects": [
+    {"name": "tray", "shape": "box", "size": [0.6, 0.4, 0.02], "location": [0, 0, 0.01]},
+    {"name": "a", "shape": "box", "size": [0.3, 0.4, 0.1], "location": [-0.15, 0, 0.07]},
+    {"name": "b", "shape": "box", "size": [0.3, 0.2, 0.1], "location": [0.15, -0.1, 0.07]},
+    {"name": "c", "shape": "box", "size": [0.15, 0.2, 0.1], "location": [0.075, 0.1, 0.07]},
+    {"name": "d", "shape": "box", "size": [0.15, 0.2, 0.1], "location": [0.225, 0.1, 0.07]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "tray", "shape": "box", "size": [0.6, 0.4, 0.02], "location": [0, 0, 0.01]},
+    {"name": "a", "shape": "box", "size": [0.3, 0.4, 0.1], "location": [-0.15, 0, 0.07]},
+    {"name": "b", "shape": "box", "size": [0.3, 0.2, 0.1], "location": [0.15, -0.1, 0.07]},
+    {"name": "c", "shape": "box", "size": [0.15, 0.2, 0.1], "location": [0.075, 0.1, 0.07]},
+    {"name": "d", "shape": "box", "size": [0.15, 0.2, 0.1], "location": [0.3, 0.1, 0.07]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "tray", "shape": "box", "size": [0.6, 0.4, 0.02], "location": [0, 0, 0.01]},
+    {"name": "a", "shape": "box", "size": [0.3, 0.4, 0.1], "location": [-0.15, 0, 0.05]},
+    {"name": "b", "shape": "box", "size": [0.3, 0.2, 0.1], "location": [0.15, -0.1, 0.05]},
+    {"name": "c", "shape": "box", "size": [0.15, 0.2, 0.1], "location": [0.075, 0.1, 0.05]},
+    {"name": "d", "shape": "box", "size": [0.15, 0.2, 0.1], "location": [0.225, 0.1, 0.05]}
+    ]}
+- id: g34
+  skill: fit
+  note: 'step 4 of 6, 7 objects'
+  question: "A box named pallet, 1.2 wide, 0.8 deep and 0.15 high, lies on the floor, centred on x 0, y 0. Six boxes named carton_1 to carton_6, each 0.6 wide, 0.4 deep and 0.3 high, are loaded on it without turning them. Nothing sticks out over the edge of the pallet, nothing is higher than 0.75 above the floor, and every carton rests on the pallet or on another carton."
+  accepted:
+    names: [pallet, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+    checks:
+    - [shape, box, pallet, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+    - [size, 1.2, 0.8, 0.15, pallet]
+    - [at, 0, 0, 0.075, pallet]
+    - [size, 0.6, 0.4, 0.3, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+    - [bounds, 'x', -0.6, 0.6, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+    - [bounds, 'y', -0.4, 0.4, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+    - [bounds, 'z', 0.15, 0.75, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+    - [supported, carton_1, carton_2, carton_3, carton_4, carton_5, carton_6]
+  good:
+  - |-
+    {"objects": [
+    {"name": "pallet", "shape": "box", "size": [1.2, 0.8, 0.15], "location": [0, 0, 0.075]},
+    {"name": "carton_1", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, -0.2, 0.3]},
+    {"name": "carton_2", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, -0.2, 0.3]},
+    {"name": "carton_3", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, 0.2, 0.3]},
+    {"name": "carton_4", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, 0.2, 0.3]},
+    {"name": "carton_5", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, -0.2, 0.6]},
+    {"name": "carton_6", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, -0.2, 0.6]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "pallet", "shape": "box", "size": [1.2, 0.8, 0.15], "location": [0, 0, 0.075]},
+    {"name": "carton_1", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, -0.2, 0.3]},
+    {"name": "carton_2", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, -0.2, 0.3]},
+    {"name": "carton_3", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, 0.2, 0.3]},
+    {"name": "carton_4", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, 0.2, 0.3]},
+    {"name": "carton_5", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0, 0, 0.3]},
+    {"name": "carton_6", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, -0.2, 0.6]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "pallet", "shape": "box", "size": [1.2, 0.8, 0.15], "location": [0, 0, 0.075]},
+    {"name": "carton_1", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, -0.2, 0.3]},
+    {"name": "carton_2", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, -0.2, 0.3]},
+    {"name": "carton_3", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, 0.2, 0.3]},
+    {"name": "carton_4", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, 0.2, 0.3]},
+    {"name": "carton_5", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [-0.3, -0.2, 0.6]},
+    {"name": "carton_6", "shape": "box", "size": [0.6, 0.4, 0.3], "location": [0.3, -0.2, 0.9]}
+    ]}
+- id: g35
+  skill: fit
+  note: 'step 5 of 6, 8 objects'
+  question: "Eight boxes named crate_1 to crate_8, each 0.5 wide, 0.5 deep and 0.5 high. Place them so that all stay between x 0 and x 1 and between y 0 and y 1, none reaches higher than 1 above the floor, and every crate stands on the floor or directly on another crate."
+  accepted:
+    names: [crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+    checks:
+    - [shape, box, crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+    - [size, 0.5, 0.5, 0.5, crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+    - [bounds, 'x', 0, 1, crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+    - [bounds, 'y', 0, 1, crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+    - [bounds, 'z', 0, 1, crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+    - [supported, crate_1, crate_2, crate_3, crate_4, crate_5, crate_6, crate_7, crate_8]
+  good:
+  - |-
+    {"objects": [
+    {"name": "crate_1", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.25, 0.25]},
+    {"name": "crate_2", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.25, 0.25]},
+    {"name": "crate_3", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.75, 0.25]},
+    {"name": "crate_4", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.75, 0.25]},
+    {"name": "crate_5", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.25, 0.75]},
+    {"name": "crate_6", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.25, 0.75]},
+    {"name": "crate_7", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.75, 0.75]},
+    {"name": "crate_8", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.75, 0.75]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "crate_1", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.25, 0.25]},
+    {"name": "crate_2", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.25, 0.25]},
+    {"name": "crate_3", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.75, 0.25]},
+    {"name": "crate_4", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.75, 0.25]},
+    {"name": "crate_5", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.25, 0.75]},
+    {"name": "crate_6", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.25, 0.75]},
+    {"name": "crate_7", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.25, 0.75, 0.75]},
+    {"name": "crate_8", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.75, 0.75, 1.25]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "crate_1", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0, 0, 0]},
+    {"name": "crate_2", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.5, 0, 0]},
+    {"name": "crate_3", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0, 0.5, 0]},
+    {"name": "crate_4", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.5, 0.5, 0]},
+    {"name": "crate_5", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0, 0, 0.5]},
+    {"name": "crate_6", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.5, 0, 0.5]},
+    {"name": "crate_7", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0, 0.5, 0.5]},
+    {"name": "crate_8", "shape": "box", "size": [0.5, 0.5, 0.5], "location": [0.5, 0.5, 0.5]}
+    ]}
+- id: g36
+  skill: fit
+  note: 'step 6 of 6, 10 objects'
+  question: "A box named shelf, 1 wide, 0.15 deep and 0.03 high, centred on x 0, y 0, with its top 1.2 above the floor. Nine cylinders named jar_1 to jar_9, each 0.15 high, stand on the shelf in any order, and none sticks out over an edge of the shelf. Their diameters from jar_1 to jar_9 are 13, 14, 7, 12, 11, 8, 12, 10 and 9 centimetres."
+  accepted:
+    names: [shelf, jar_1, jar_2, jar_3, jar_4, jar_5, jar_6, jar_7, jar_8, jar_9]
+    checks:
+    - [shape, box, shelf]
+    - [shape, cylinder, jar_1, jar_2, jar_3, jar_4, jar_5, jar_6, jar_7, jar_8, jar_9]
+    - [size, 1, 0.15, 0.03, shelf]
+    - [at, 0, 0, 1.185, shelf]
+    - [size, 0.13, 0.13, 0.15, jar_1]
+    - [size, 0.14, 0.14, 0.15, jar_2]
+    - [size, 0.07, 0.07, 0.15, jar_3]
+    - [size, 0.12, 0.12, 0.15, jar_4]
+    - [size, 0.11, 0.11, 0.15, jar_5]
+    - [size, 0.08, 0.08, 0.15, jar_6]
+    - [size, 0.12, 0.12, 0.15, jar_7]
+    - [size, 0.1, 0.1, 0.15, jar_8]
+    - [size, 0.09, 0.09, 0.15, jar_9]
+    - ['on', shelf, jar_1, jar_2, jar_3, jar_4, jar_5, jar_6, jar_7, jar_8, jar_9]
+    - [bounds, 'x', -0.5, 0.5, jar_1, jar_2, jar_3, jar_4, jar_5, jar_6, jar_7, jar_8, jar_9]
+    - [bounds, 'y', -0.075, 0.075, jar_1, jar_2, jar_3, jar_4, jar_5, jar_6, jar_7, jar_8, jar_9]
+  good:
+  - |-
+    {"objects": [
+    {"name": "shelf", "shape": "box", "size": [1, 0.15, 0.03], "location": [0, 0, 1.185]},
+    {"name": "jar_1", "shape": "cylinder", "size": [0.13, 0.13, 0.15], "location": [-0.435, 0, 1.275]},
+    {"name": "jar_2", "shape": "cylinder", "size": [0.14, 0.14, 0.15], "location": [-0.295, 0, 1.275]},
+    {"name": "jar_3", "shape": "cylinder", "size": [0.07, 0.07, 0.15], "location": [-0.185, 0, 1.275]},
+    {"name": "jar_4", "shape": "cylinder", "size": [0.12, 0.12, 0.15], "location": [-0.085, 0, 1.275]},
+    {"name": "jar_5", "shape": "cylinder", "size": [0.11, 0.11, 0.15], "location": [0.035, 0, 1.275]},
+    {"name": "jar_6", "shape": "cylinder", "size": [0.08, 0.08, 0.15], "location": [0.135, 0, 1.275]},
+    {"name": "jar_7", "shape": "cylinder", "size": [0.12, 0.12, 0.15], "location": [0.24, 0, 1.275]},
+    {"name": "jar_8", "shape": "cylinder", "size": [0.1, 0.1, 0.15], "location": [0.355, 0, 1.275]},
+    {"name": "jar_9", "shape": "cylinder", "size": [0.09, 0.09, 0.15], "location": [0.455, 0, 1.275]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "shelf", "shape": "box", "size": [1, 0.15, 0.03], "location": [0, 0, 1.185]},
+    {"name": "jar_1", "shape": "cylinder", "size": [0.13, 0.13, 0.15], "location": [-0.44, 0, 1.275]},
+    {"name": "jar_2", "shape": "cylinder", "size": [0.14, 0.14, 0.15], "location": [-0.33, 0, 1.275]},
+    {"name": "jar_3", "shape": "cylinder", "size": [0.07, 0.07, 0.15], "location": [-0.22, 0, 1.275]},
+    {"name": "jar_4", "shape": "cylinder", "size": [0.12, 0.12, 0.15], "location": [-0.11, 0, 1.275]},
+    {"name": "jar_5", "shape": "cylinder", "size": [0.11, 0.11, 0.15], "location": [0, 0, 1.275]},
+    {"name": "jar_6", "shape": "cylinder", "size": [0.08, 0.08, 0.15], "location": [0.11, 0, 1.275]},
+    {"name": "jar_7", "shape": "cylinder", "size": [0.12, 0.12, 0.15], "location": [0.22, 0, 1.275]},
+    {"name": "jar_8", "shape": "cylinder", "size": [0.1, 0.1, 0.15], "location": [0.33, 0, 1.275]},
+    {"name": "jar_9", "shape": "cylinder", "size": [0.09, 0.09, 0.15], "location": [0.44, 0, 1.275]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "shelf", "shape": "box", "size": [1, 0.15, 0.03], "location": [0, 0, 1.185]},
+    {"name": "jar_1", "shape": "cylinder", "size": [0.13, 0.13, 0.15], "location": [-0.44, 0, 1.275]},
+    {"name": "jar_2", "shape": "cylinder", "size": [0.14, 0.14, 0.15], "location": [-0.315, 0, 1.275]},
+    {"name": "jar_3", "shape": "cylinder", "size": [0.07, 0.07, 0.15], "location": [-0.19, 0, 1.275]},
+    {"name": "jar_4", "shape": "cylinder", "size": [0.12, 0.12, 0.15], "location": [-0.065, 0, 1.275]},
+    {"name": "jar_5", "shape": "cylinder", "size": [0.11, 0.11, 0.15], "location": [0.06, 0, 1.275]},
+    {"name": "jar_6", "shape": "cylinder", "size": [0.08, 0.08, 0.15], "location": [0.185, 0, 1.275]},
+    {"name": "jar_7", "shape": "cylinder", "size": [0.12, 0.12, 0.15], "location": [0.31, 0, 1.275]},
+    {"name": "jar_8", "shape": "cylinder", "size": [0.1, 0.1, 0.15], "location": [0.435, 0, 1.275]},
+    {"name": "jar_9", "shape": "cylinder", "size": [0.09, 0.09, 0.15], "location": [0.56, 0, 1.275]}
+    ]}
+- id: g37
+  skill: circle
+  note: 'step 1 of 6, 4 objects'
+  question: "Four cylinders named candle_1 to candle_4, each 0.06 in diameter and 0.2 high, stand on the floor. Their centres are 0.5 from the point x 0, y 0: candle_1 straight to the right of it, candle_2 straight behind it, candle_3 straight to the left and candle_4 straight in front."
+  accepted:
+    names: [candle_1, candle_2, candle_3, candle_4]
+    checks:
+    - [size, 0.06, 0.06, 0.2, candle_1]
+    - [at, 0.5, 0, 0.1, candle_1]
+    - [size, 0.06, 0.06, 0.2, candle_2]
+    - [at, 0, 0.5, 0.1, candle_2]
+    - [size, 0.06, 0.06, 0.2, candle_3]
+    - [at, -0.5, 0, 0.1, candle_3]
+    - [size, 0.06, 0.06, 0.2, candle_4]
+    - [at, 0, -0.5, 0.1, candle_4]
+    - [shape, cylinder, candle_1, candle_2, candle_3, candle_4]
+  good:
+  - |-
+    {"objects": [
+    {"name": "candle_1", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0.5, 0, 0.1]},
+    {"name": "candle_2", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0, 0.5, 0.1]},
+    {"name": "candle_3", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [-0.5, 0, 0.1]},
+    {"name": "candle_4", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0, -0.5, 0.1]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "candle_1", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0.5, 0, 0.1]},
+    {"name": "candle_2", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0, -0.5, 0.1]},
+    {"name": "candle_3", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [-0.5, 0, 0.1]},
+    {"name": "candle_4", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0, 0.5, 0.1]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "candle_1", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0.25, 0, 0.1]},
+    {"name": "candle_2", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0, 0.25, 0.1]},
+    {"name": "candle_3", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [-0.25, 0, 0.1]},
+    {"name": "candle_4", "shape": "cylinder", "size": [0.06, 0.06, 0.2], "location": [0, -0.25, 0.1]}
+    ]}
+- id: g38
+  skill: circle
+  note: 'step 2 of 6, 3 objects'
+  question: "Three cones named cone_1 to cone_3, each 0.3 in diameter and 0.5 high, stand on the floor, evenly spaced on a circle with radius 1 around x 0, y 0. cone_1 is at x 1, y 0 and the others follow going counter-clockwise seen from above."
+  accepted:
+    names: [cone_1, cone_2, cone_3]
+    checks:
+    - [size, 0.3, 0.3, 0.5, cone_1]
+    - [at, 1, 0, 0.25, cone_1]
+    - [size, 0.3, 0.3, 0.5, cone_2]
+    - [at, -0.5, 0.866, 0.25, cone_2]
+    - [size, 0.3, 0.3, 0.5, cone_3]
+    - [at, -0.5, -0.866, 0.25, cone_3]
+    - [shape, cone, cone_1, cone_2, cone_3]
+  good:
+  - |-
+    {"objects": [
+    {"name": "cone_1", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [1, 0, 0.25]},
+    {"name": "cone_2", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [-0.5, 0.866, 0.25]},
+    {"name": "cone_3", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [-0.5, -0.866, 0.25]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "cone_1", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [1, 0, 0.25]},
+    {"name": "cone_2", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [-0.5, -0.866, 0.25]},
+    {"name": "cone_3", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [-0.5, 0.866, 0.25]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "cone_1", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [1, 0, 0.25]},
+    {"name": "cone_2", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [0, 1, 0.25]},
+    {"name": "cone_3", "shape": "cone", "size": [0.3, 0.3, 0.5], "location": [-1, 0, 0.25]}
+    ]}
+- id: g39
+  skill: circle
+  note: 'step 3 of 6, 7 objects'
+  question: "A cylinder named table, 1.4 in diameter and 0.75 high, on the floor at x 0, y 0. Six boxes named stool_1 to stool_6, each 0.35 wide, 0.35 deep and 0.45 high, stand on the floor evenly around it, not turned, with their centres 1.1 from the centre of the table. stool_1 is at x 1.1, y 0 and the others follow going counter-clockwise seen from above."
+  accepted:
+    names: [table, stool_1, stool_2, stool_3, stool_4, stool_5, stool_6]
+    checks:
+    - [size, 1.4, 1.4, 0.75, table]
+    - [at, 0, 0, 0.375, table]
+    - [size, 0.35, 0.35, 0.45, stool_1]
+    - [at, 1.1, 0, 0.225, stool_1]
+    - [size, 0.35, 0.35, 0.45, stool_2]
+    - [at, 0.55, 0.9526, 0.225, stool_2]
+    - [size, 0.35, 0.35, 0.45, stool_3]
+    - [at, -0.55, 0.9526, 0.225, stool_3]
+    - [size, 0.35, 0.35, 0.45, stool_4]
+    - [at, -1.1, 0, 0.225, stool_4]
+    - [size, 0.35, 0.35, 0.45, stool_5]
+    - [at, -0.55, -0.9526, 0.225, stool_5]
+    - [size, 0.35, 0.35, 0.45, stool_6]
+    - [at, 0.55, -0.9526, 0.225, stool_6]
+    - [shape, cylinder, table]
+    - [shape, box, stool_1, stool_2, stool_3, stool_4, stool_5, stool_6]
+  good:
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "cylinder", "size": [1.4, 1.4, 0.75], "location": [0, 0, 0.375]},
+    {"name": "stool_1", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [1.1, 0, 0.225]},
+    {"name": "stool_2", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [0.55, 0.9526, 0.225]},
+    {"name": "stool_3", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-0.55, 0.9526, 0.225]},
+    {"name": "stool_4", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-1.1, 0, 0.225]},
+    {"name": "stool_5", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-0.55, -0.9526, 0.225]},
+    {"name": "stool_6", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [0.55, -0.9526, 0.225]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "cylinder", "size": [1.4, 1.4, 0.75], "location": [0, 0, 0.375]},
+    {"name": "stool_1", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [1.1, 0, 0.225]},
+    {"name": "stool_2", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [0.9526, 0.55, 0.225]},
+    {"name": "stool_3", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [0.9526, -0.55, 0.225]},
+    {"name": "stool_4", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-1.1, 0, 0.225]},
+    {"name": "stool_5", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-0.9526, -0.55, 0.225]},
+    {"name": "stool_6", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-0.9526, 0.55, 0.225]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "cylinder", "size": [1.4, 1.4, 0.75], "location": [0, 0, 0.375]},
+    {"name": "stool_1", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [1.1, 0, 0.225]},
+    {"name": "stool_2", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [0.78, 0.78, 0.225]},
+    {"name": "stool_3", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-0.55, 0.9526, 0.225]},
+    {"name": "stool_4", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-1.1, 0, 0.225]},
+    {"name": "stool_5", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [-0.55, -0.9526, 0.225]},
+    {"name": "stool_6", "shape": "box", "size": [0.35, 0.35, 0.45], "location": [0.55, -0.9526, 0.225]}
+    ]}
+- id: g40
+  skill: circle
+  note: 'step 4 of 6, 8 objects'
+  question: "Eight cylinders named column_1 to column_8, each 0.4 in diameter and 3 high, stand on the floor, evenly spaced on a circle with radius 3 around x 0, y 0. column_1 is at x 3, y 0 and the others follow going counter-clockwise seen from above."
+  accepted:
+    names: [column_1, column_2, column_3, column_4, column_5, column_6, column_7, column_8]
+    checks:
+    - [size, 0.4, 0.4, 3, column_1]
+    - [at, 3, 0, 1.5, column_1]
+    - [size, 0.4, 0.4, 3, column_2]
+    - [at, 2.1213, 2.1213, 1.5, column_2]
+    - [size, 0.4, 0.4, 3, column_3]
+    - [at, 0, 3, 1.5, column_3]
+    - [size, 0.4, 0.4, 3, column_4]
+    - [at, -2.1213, 2.1213, 1.5, column_4]
+    - [size, 0.4, 0.4, 3, column_5]
+    - [at, -3, 0, 1.5, column_5]
+    - [size, 0.4, 0.4, 3, column_6]
+    - [at, -2.1213, -2.1213, 1.5, column_6]
+    - [size, 0.4, 0.4, 3, column_7]
+    - [at, 0, -3, 1.5, column_7]
+    - [size, 0.4, 0.4, 3, column_8]
+    - [at, 2.1213, -2.1213, 1.5, column_8]
+    - [shape, cylinder, column_1, column_2, column_3, column_4, column_5, column_6, column_7, column_8]
+  good:
+  - |-
+    {"objects": [
+    {"name": "column_1", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [3, 0, 1.5]},
+    {"name": "column_2", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.1213, 2.1213, 1.5]},
+    {"name": "column_3", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0, 3, 1.5]},
+    {"name": "column_4", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.1213, 2.1213, 1.5]},
+    {"name": "column_5", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-3, 0, 1.5]},
+    {"name": "column_6", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-2.1213, -2.1213, 1.5]},
+    {"name": "column_7", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0, -3, 1.5]},
+    {"name": "column_8", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [2.1213, -2.1213, 1.5]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "column_1", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [3, 0, 1.5]},
+    {"name": "column_2", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [3, 3, 1.5]},
+    {"name": "column_3", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0, 3, 1.5]},
+    {"name": "column_4", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-3, 3, 1.5]},
+    {"name": "column_5", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-3, 0, 1.5]},
+    {"name": "column_6", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-3, -3, 1.5]},
+    {"name": "column_7", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0, -3, 1.5]},
+    {"name": "column_8", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [3, -3, 1.5]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "column_1", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [3, 0, 1.5]},
+    {"name": "column_2", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [1.5, 1.5, 1.5]},
+    {"name": "column_3", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0, 3, 1.5]},
+    {"name": "column_4", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-1.5, 1.5, 1.5]},
+    {"name": "column_5", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-3, 0, 1.5]},
+    {"name": "column_6", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [-1.5, -1.5, 1.5]},
+    {"name": "column_7", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [0, -3, 1.5]},
+    {"name": "column_8", "shape": "cylinder", "size": [0.4, 0.4, 3], "location": [1.5, -1.5, 1.5]}
+    ]}
+- id: g41
+  skill: circle
+  note: 'step 5 of 6, 13 objects'
+  question: "A clock face lying on the floor, seen from above. A sphere named hub, 0.1 in diameter, stands on the floor at x 0, y 0. Twelve boxes named mark_1 to mark_12, each 0.1 wide, 0.1 deep and 0.04 high, lie on the floor at the twelve hours, not turned, with their centres 1 from the centre of the clock. mark_12 is straight behind the hub, mark_3 straight to its right, and the numbers run clockwise."
+  accepted:
+    names: [hub, mark_1, mark_2, mark_3, mark_4, mark_5, mark_6, mark_7, mark_8, mark_9, mark_10, mark_11, mark_12]
+    checks:
+    - [size, 0.1, 0.1, 0.1, hub]
+    - [at, 0, 0, 0.05, hub]
+    - [size, 0.1, 0.1, 0.04, mark_1]
+    - [at, 0.5, 0.866, 0.02, mark_1]
+    - [size, 0.1, 0.1, 0.04, mark_2]
+    - [at, 0.866, 0.5, 0.02, mark_2]
+    - [size, 0.1, 0.1, 0.04, mark_3]
+    - [at, 1, 0, 0.02, mark_3]
+    - [size, 0.1, 0.1, 0.04, mark_4]
+    - [at, 0.866, -0.5, 0.02, mark_4]
+    - [size, 0.1, 0.1, 0.04, mark_5]
+    - [at, 0.5, -0.866, 0.02, mark_5]
+    - [size, 0.1, 0.1, 0.04, mark_6]
+    - [at, 0, -1, 0.02, mark_6]
+    - [size, 0.1, 0.1, 0.04, mark_7]
+    - [at, -0.5, -0.866, 0.02, mark_7]
+    - [size, 0.1, 0.1, 0.04, mark_8]
+    - [at, -0.866, -0.5, 0.02, mark_8]
+    - [size, 0.1, 0.1, 0.04, mark_9]
+    - [at, -1, 0, 0.02, mark_9]
+    - [size, 0.1, 0.1, 0.04, mark_10]
+    - [at, -0.866, 0.5, 0.02, mark_10]
+    - [size, 0.1, 0.1, 0.04, mark_11]
+    - [at, -0.5, 0.866, 0.02, mark_11]
+    - [size, 0.1, 0.1, 0.04, mark_12]
+    - [at, 0, 1, 0.02, mark_12]
+    - [shape, sphere, hub]
+    - [shape, box, mark_1, mark_2, mark_3, mark_4, mark_5, mark_6, mark_7, mark_8, mark_9, mark_10, mark_11, mark_12]
+  good:
+  - |-
+    {"objects": [
+    {"name": "hub", "shape": "sphere", "size": [0.1, 0.1, 0.1], "location": [0, 0, 0.05]},
+    {"name": "mark_1", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.5, 0.866, 0.02]},
+    {"name": "mark_2", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.866, 0.5, 0.02]},
+    {"name": "mark_3", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [1, 0, 0.02]},
+    {"name": "mark_4", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.866, -0.5, 0.02]},
+    {"name": "mark_5", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.5, -0.866, 0.02]},
+    {"name": "mark_6", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0, -1, 0.02]},
+    {"name": "mark_7", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.5, -0.866, 0.02]},
+    {"name": "mark_8", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.866, -0.5, 0.02]},
+    {"name": "mark_9", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-1, 0, 0.02]},
+    {"name": "mark_10", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.866, 0.5, 0.02]},
+    {"name": "mark_11", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.5, 0.866, 0.02]},
+    {"name": "mark_12", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0, 1, 0.02]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "hub", "shape": "sphere", "size": [0.1, 0.1, 0.1], "location": [0, 0, 0.05]},
+    {"name": "mark_1", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.5, 0.866, 0.02]},
+    {"name": "mark_2", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.866, 0.5, 0.02]},
+    {"name": "mark_3", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-1, 0, 0.02]},
+    {"name": "mark_4", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.866, -0.5, 0.02]},
+    {"name": "mark_5", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.5, -0.866, 0.02]},
+    {"name": "mark_6", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0, -1, 0.02]},
+    {"name": "mark_7", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.5, -0.866, 0.02]},
+    {"name": "mark_8", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.866, -0.5, 0.02]},
+    {"name": "mark_9", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [1, 0, 0.02]},
+    {"name": "mark_10", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.866, 0.5, 0.02]},
+    {"name": "mark_11", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.5, 0.866, 0.02]},
+    {"name": "mark_12", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0, 1, 0.02]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "hub", "shape": "sphere", "size": [0.1, 0.1, 0.1], "location": [0, 0, 0.05]},
+    {"name": "mark_1", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.866, 0.5, 0.02]},
+    {"name": "mark_2", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [1, 0, 0.02]},
+    {"name": "mark_3", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.866, -0.5, 0.02]},
+    {"name": "mark_4", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.5, -0.866, 0.02]},
+    {"name": "mark_5", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0, -1, 0.02]},
+    {"name": "mark_6", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.5, -0.866, 0.02]},
+    {"name": "mark_7", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.866, -0.5, 0.02]},
+    {"name": "mark_8", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-1, 0, 0.02]},
+    {"name": "mark_9", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.866, 0.5, 0.02]},
+    {"name": "mark_10", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [-0.5, 0.866, 0.02]},
+    {"name": "mark_11", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0, 1, 0.02]},
+    {"name": "mark_12", "shape": "box", "size": [0.1, 0.1, 0.04], "location": [0.5, 0.866, 0.02]}
+    ]}
+- id: g42
+  skill: circle
+  note: 'step 6 of 6, 11 objects'
+  question: "A spiral staircase. A cylinder named pole, 0.2 in diameter and 2.2 high, stands on the floor at x 0, y 0. Ten boxes named step_1 to step_10, each 0.4 wide, 0.4 deep and 0.05 high, not turned, have their centres 0.8 from the axis of the pole. The top of step_1 is 0.2 above the floor and its centre is at x 0.8, y 0. Each next step is 30 degrees further, going counter-clockwise seen from above, and 0.2 higher."
+  accepted:
+    names: [pole, step_1, step_2, step_3, step_4, step_5, step_6, step_7, step_8, step_9, step_10]
+    checks:
+    - [size, 0.2, 0.2, 2.2, pole]
+    - [at, 0, 0, 1.1, pole]
+    - [size, 0.4, 0.4, 0.05, step_1]
+    - [at, 0.8, 0, 0.175, step_1]
+    - [size, 0.4, 0.4, 0.05, step_2]
+    - [at, 0.6928, 0.4, 0.375, step_2]
+    - [size, 0.4, 0.4, 0.05, step_3]
+    - [at, 0.4, 0.6928, 0.575, step_3]
+    - [size, 0.4, 0.4, 0.05, step_4]
+    - [at, 0, 0.8, 0.775, step_4]
+    - [size, 0.4, 0.4, 0.05, step_5]
+    - [at, -0.4, 0.6928, 0.975, step_5]
+    - [size, 0.4, 0.4, 0.05, step_6]
+    - [at, -0.6928, 0.4, 1.175, step_6]
+    - [size, 0.4, 0.4, 0.05, step_7]
+    - [at, -0.8, 0, 1.375, step_7]
+    - [size, 0.4, 0.4, 0.05, step_8]
+    - [at, -0.6928, -0.4, 1.575, step_8]
+    - [size, 0.4, 0.4, 0.05, step_9]
+    - [at, -0.4, -0.6928, 1.775, step_9]
+    - [size, 0.4, 0.4, 0.05, step_10]
+    - [at, 0, -0.8, 1.975, step_10]
+    - [shape, cylinder, pole]
+    - [shape, box, step_1, step_2, step_3, step_4, step_5, step_6, step_7, step_8, step_9, step_10]
+  good:
+  - |-
+    {"objects": [
+    {"name": "pole", "shape": "cylinder", "size": [0.2, 0.2, 2.2], "location": [0, 0, 1.1]},
+    {"name": "step_1", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.8, 0, 0.175]},
+    {"name": "step_2", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.6928, 0.4, 0.375]},
+    {"name": "step_3", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.4, 0.6928, 0.575]},
+    {"name": "step_4", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0, 0.8, 0.775]},
+    {"name": "step_5", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.4, 0.6928, 0.975]},
+    {"name": "step_6", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.6928, 0.4, 1.175]},
+    {"name": "step_7", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.8, 0, 1.375]},
+    {"name": "step_8", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.6928, -0.4, 1.575]},
+    {"name": "step_9", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.4, -0.6928, 1.775]},
+    {"name": "step_10", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0, -0.8, 1.975]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "pole", "shape": "cylinder", "size": [0.2, 0.2, 2.2], "location": [0, 0, 1.1]},
+    {"name": "step_1", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.8, 0, 0.2]},
+    {"name": "step_2", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.6928, 0.4, 0.4]},
+    {"name": "step_3", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.4, 0.6928, 0.6]},
+    {"name": "step_4", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0, 0.8, 0.8]},
+    {"name": "step_5", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.4, 0.6928, 1]},
+    {"name": "step_6", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.6928, 0.4, 1.2]},
+    {"name": "step_7", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.8, 0, 1.4]},
+    {"name": "step_8", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.6928, -0.4, 1.6]},
+    {"name": "step_9", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.4, -0.6928, 1.8]},
+    {"name": "step_10", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0, -0.8, 2]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "pole", "shape": "cylinder", "size": [0.2, 0.2, 2.2], "location": [0, 0, 1.1]},
+    {"name": "step_1", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.8, 0, 0.175]},
+    {"name": "step_2", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.6472, 0.4702, 0.375]},
+    {"name": "step_3", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.2472, 0.7608, 0.575]},
+    {"name": "step_4", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.2472, 0.7608, 0.775]},
+    {"name": "step_5", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.6472, 0.4702, 0.975]},
+    {"name": "step_6", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.8, 0, 1.175]},
+    {"name": "step_7", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.6472, -0.4702, 1.375]},
+    {"name": "step_8", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [-0.2472, -0.7608, 1.575]},
+    {"name": "step_9", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.2472, -0.7608, 1.775]},
+    {"name": "step_10", "shape": "box", "size": [0.4, 0.4, 0.05], "location": [0.6472, -0.4702, 1.975]}
+    ]}
+- id: g43
+  skill: edit
+  note: 'step 1 of 6, 3 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"table\", \"shape\": \"box\", \"size\": [1.2, 0.8, 0.75], \"location\": [0, 0, 0.375], \"color\": \"brown\"}, {\"name\": \"vase\", \"shape\": \"cylinder\", \"size\": [0.12, 0.12, 0.3], \"location\": [0.3, 0.1, 0.9], \"color\": \"white\"}, {\"name\": \"stool\", \"shape\": \"box\", \"size\": [0.4, 0.4, 0.45], \"location\": [-1.2, 0, 0.225], \"color\": \"grey\"}]} Move the vase from the table to the floor, to the right of the table, with a free gap of 0.5 between the right face of the table and the vase. Its y stays the same. Change nothing else and answer with the whole new scene."
+  accepted:
+    names: [table, vase, stool]
+    checks:
+    - [size, 1.2, 0.8, 0.75, table]
+    - [at, 0, 0, 0.375, table]
+    - [size, 0.12, 0.12, 0.3, vase]
+    - [at, 1.16, 0.1, 0.15, vase]
+    - [size, 0.4, 0.4, 0.45, stool]
+    - [at, -1.2, 0, 0.225, stool]
+    - [shape, box, table, stool]
+    - [shape, cylinder, vase]
+    - [color, brown, table]
+    - [color, white, vase]
+    - [color, grey, stool]
+  good:
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "box", "size": [1.2, 0.8, 0.75], "location": [0, 0, 0.375], "color": "brown"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [1.16, 0.1, 0.15], "color": "white"},
+    {"name": "stool", "shape": "box", "size": [0.4, 0.4, 0.45], "location": [-1.2, 0, 0.225], "color": "grey"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "box", "size": [1.2, 0.8, 0.75], "location": [0, 0, 0.375], "color": "brown"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [1.1, 0.1, 0.15], "color": "white"},
+    {"name": "stool", "shape": "box", "size": [0.4, 0.4, 0.45], "location": [-1.2, 0, 0.225], "color": "grey"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "table", "shape": "box", "size": [1.2, 0.8, 0.75], "location": [0, 0, 0.375], "color": "brown"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [1.16, 0.1, 0.9], "color": "white"},
+    {"name": "stool", "shape": "box", "size": [0.4, 0.4, 0.45], "location": [-1.2, 0, 0.225], "color": "grey"}
+    ]}
+- id: g44
+  skill: edit
+  note: 'step 2 of 6, 4 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"a\", \"shape\": \"box\", \"size\": [0.5, 0.5, 0.3], \"location\": [0, 0, 0.15], \"color\": \"red\"}, {\"name\": \"b\", \"shape\": \"box\", \"size\": [0.5, 0.5, 0.2], \"location\": [0, 0, 0.4], \"color\": \"orange\"}, {\"name\": \"c\", \"shape\": \"box\", \"size\": [0.5, 0.5, 0.4], \"location\": [0, 0, 0.7], \"color\": \"yellow\"}, {\"name\": \"d\", \"shape\": \"box\", \"size\": [0.5, 0.5, 0.25], \"location\": [0, 0, 1.025], \"color\": \"green\"}, {\"name\": \"e\", \"shape\": \"box\", \"size\": [0.5, 0.5, 0.15], \"location\": [0, 0, 1.225], \"color\": \"blue\"}]} Take box c away. The boxes above it drop straight down until the stack is closed again. Change nothing else and answer with the whole new scene."
+  accepted:
+    names: ['a', 'b', 'd', 'e']
+    checks:
+    - [size, 0.5, 0.5, 0.3, 'a']
+    - [at, 0, 0, 0.15, 'a']
+    - [size, 0.5, 0.5, 0.2, 'b']
+    - [at, 0, 0, 0.4, 'b']
+    - [size, 0.5, 0.5, 0.25, 'd']
+    - [at, 0, 0, 0.625, 'd']
+    - [size, 0.5, 0.5, 0.15, 'e']
+    - [at, 0, 0, 0.825, 'e']
+    - [shape, box, 'a', 'b', 'd', 'e']
+    - [color, red, 'a']
+    - [color, orange, 'b']
+    - [color, green, 'd']
+    - [color, blue, 'e']
+  good:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [0.5, 0.5, 0.3], "location": [0, 0, 0.15], "color": "red"},
+    {"name": "b", "shape": "box", "size": [0.5, 0.5, 0.2], "location": [0, 0, 0.4], "color": "orange"},
+    {"name": "d", "shape": "box", "size": [0.5, 0.5, 0.25], "location": [0, 0, 0.625], "color": "green"},
+    {"name": "e", "shape": "box", "size": [0.5, 0.5, 0.15], "location": [0, 0, 0.825], "color": "blue"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [0.5, 0.5, 0.3], "location": [0, 0, 0.15], "color": "red"},
+    {"name": "b", "shape": "box", "size": [0.5, 0.5, 0.2], "location": [0, 0, 0.4], "color": "orange"},
+    {"name": "d", "shape": "box", "size": [0.5, 0.5, 0.25], "location": [0, 0, 1.025], "color": "green"},
+    {"name": "e", "shape": "box", "size": [0.5, 0.5, 0.15], "location": [0, 0, 1.225], "color": "blue"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "a", "shape": "box", "size": [0.5, 0.5, 0.3], "location": [0, 0, 0.15], "color": "red"},
+    {"name": "b", "shape": "box", "size": [0.5, 0.5, 0.2], "location": [0, 0, 0.4], "color": "orange"},
+    {"name": "d", "shape": "box", "size": [0.5, 0.5, 0.25], "location": [0, 0, 0.825], "color": "green"},
+    {"name": "e", "shape": "box", "size": [0.5, 0.5, 0.15], "location": [0, 0, 1.025], "color": "blue"}
+    ]}
+- id: g45
+  skill: edit
+  note: 'step 3 of 6, 6 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"top\", \"shape\": \"box\", \"size\": [1.6, 0.9, 0.04], \"location\": [0, 0, 0.73], \"color\": \"brown\"}, {\"name\": \"leg_front_left\", \"shape\": \"box\", \"size\": [0.06, 0.06, 0.71], \"location\": [-0.77, -0.42, 0.355], \"color\": \"black\"}, {\"name\": \"leg_front_right\", \"shape\": \"box\", \"size\": [0.06, 0.06, 0.71], \"location\": [0.77, -0.42, 0.355], \"color\": \"black\"}, {\"name\": \"leg_back_left\", \"shape\": \"box\", \"size\": [0.06, 0.06, 0.71], \"location\": [-0.77, 0.42, 0.355], \"color\": \"black\"}, {\"name\": \"leg_back_right\", \"shape\": \"box\", \"size\": [0.06, 0.06, 0.71], \"location\": [0.77, 0.42, 0.355], \"color\": \"black\"}, {\"name\": \"vase\", \"shape\": \"cylinder\", \"size\": [0.12, 0.12, 0.3], \"location\": [0.5, 0.2, 0.9], \"color\": \"white\"}]} Make the table 0.2 higher by making only its legs longer. The legs stay on the floor, the top keeps its thickness, and the vase stays standing on the top at the same place. Change nothing else and answer with the whole new scene."
+  accepted:
+    names: [top, leg_front_left, leg_front_right, leg_back_left, leg_back_right, vase]
+    checks:
+    - [size, 1.6, 0.9, 0.04, top]
+    - [at, 0, 0, 0.93, top]
+    - [size, 0.06, 0.06, 0.91, leg_front_left]
+    - [at, -0.77, -0.42, 0.455, leg_front_left]
+    - [size, 0.06, 0.06, 0.91, leg_front_right]
+    - [at, 0.77, -0.42, 0.455, leg_front_right]
+    - [size, 0.06, 0.06, 0.91, leg_back_left]
+    - [at, -0.77, 0.42, 0.455, leg_back_left]
+    - [size, 0.06, 0.06, 0.91, leg_back_right]
+    - [at, 0.77, 0.42, 0.455, leg_back_right]
+    - [size, 0.12, 0.12, 0.3, vase]
+    - [at, 0.5, 0.2, 1.1, vase]
+    - [shape, box, top, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - [shape, cylinder, vase]
+    - [color, brown, top]
+    - [color, black, leg_front_left, leg_front_right, leg_back_left, leg_back_right]
+    - [color, white, vase]
+  good:
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.9, 0.04], "location": [0, 0, 0.93], "color": "brown"},
+    {"name": "leg_front_left", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [-0.77, -0.42, 0.455], "color": "black"},
+    {"name": "leg_front_right", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [0.77, -0.42, 0.455], "color": "black"},
+    {"name": "leg_back_left", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [-0.77, 0.42, 0.455], "color": "black"},
+    {"name": "leg_back_right", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [0.77, 0.42, 0.455], "color": "black"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [0.5, 0.2, 1.1], "color": "white"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.9, 0.04], "location": [0, 0, 0.93], "color": "brown"},
+    {"name": "leg_front_left", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [-0.77, -0.42, 0.555], "color": "black"},
+    {"name": "leg_front_right", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [0.77, -0.42, 0.555], "color": "black"},
+    {"name": "leg_back_left", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [-0.77, 0.42, 0.555], "color": "black"},
+    {"name": "leg_back_right", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [0.77, 0.42, 0.555], "color": "black"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [0.5, 0.2, 1.1], "color": "white"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "top", "shape": "box", "size": [1.6, 0.9, 0.04], "location": [0, 0, 0.93], "color": "brown"},
+    {"name": "leg_front_left", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [-0.77, -0.42, 0.455], "color": "black"},
+    {"name": "leg_front_right", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [0.77, -0.42, 0.455], "color": "black"},
+    {"name": "leg_back_left", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [-0.77, 0.42, 0.455], "color": "black"},
+    {"name": "leg_back_right", "shape": "box", "size": [0.06, 0.06, 0.91], "location": [0.77, 0.42, 0.455], "color": "black"},
+    {"name": "vase", "shape": "cylinder", "size": [0.12, 0.12, 0.3], "location": [0.5, 0.2, 0.9], "color": "white"}
+    ]}
+- id: g46
+  skill: edit
+  note: 'step 4 of 6, 6 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"plinth_a\", \"shape\": \"box\", \"size\": [0.6, 0.6, 0.4], \"location\": [-1, 0, 0.2], \"color\": \"grey\"}, {\"name\": \"plinth_b\", \"shape\": \"box\", \"size\": [0.6, 0.6, 0.9], \"location\": [1, 0, 0.45], \"color\": \"grey\"}, {\"name\": \"red_box\", \"shape\": \"box\", \"size\": [0.3, 0.3, 0.5], \"location\": [-1, 0, 0.65], \"color\": \"red\"}, {\"name\": \"blue_box\", \"shape\": \"box\", \"size\": [0.4, 0.4, 0.3], \"location\": [1, 0, 1.05], \"color\": \"blue\"}, {\"name\": \"cone_a\", \"shape\": \"cone\", \"size\": [0.2, 0.2, 0.4], \"location\": [-1, -1, 0.2], \"color\": \"yellow\"}, {\"name\": \"cone_b\", \"shape\": \"cone\", \"size\": [0.2, 0.2, 0.4], \"location\": [1, -1, 0.2], \"color\": \"yellow\"}]} Swap red_box and blue_box: each must stand in the middle of the plinth that the other stood on. Their sizes and colours stay the same. Change nothing else and answer with the whole new scene."
+  accepted:
+    names: [plinth_a, plinth_b, red_box, blue_box, cone_a, cone_b]
+    checks:
+    - [size, 0.6, 0.6, 0.4, plinth_a]
+    - [at, -1, 0, 0.2, plinth_a]
+    - [size, 0.6, 0.6, 0.9, plinth_b]
+    - [at, 1, 0, 0.45, plinth_b]
+    - [size, 0.3, 0.3, 0.5, red_box]
+    - [at, 1, 0, 1.15, red_box]
+    - [size, 0.4, 0.4, 0.3, blue_box]
+    - [at, -1, 0, 0.55, blue_box]
+    - [size, 0.2, 0.2, 0.4, cone_a]
+    - [at, -1, -1, 0.2, cone_a]
+    - [size, 0.2, 0.2, 0.4, cone_b]
+    - [at, 1, -1, 0.2, cone_b]
+    - [shape, box, plinth_a, plinth_b, red_box, blue_box]
+    - [shape, cone, cone_a, cone_b]
+    - [color, grey, plinth_a, plinth_b]
+    - [color, red, red_box]
+    - [color, blue, blue_box]
+    - [color, yellow, cone_a, cone_b]
+  good:
+  - |-
+    {"objects": [
+    {"name": "plinth_a", "shape": "box", "size": [0.6, 0.6, 0.4], "location": [-1, 0, 0.2], "color": "grey"},
+    {"name": "plinth_b", "shape": "box", "size": [0.6, 0.6, 0.9], "location": [1, 0, 0.45], "color": "grey"},
+    {"name": "red_box", "shape": "box", "size": [0.3, 0.3, 0.5], "location": [1, 0, 1.15], "color": "red"},
+    {"name": "blue_box", "shape": "box", "size": [0.4, 0.4, 0.3], "location": [-1, 0, 0.55], "color": "blue"},
+    {"name": "cone_a", "shape": "cone", "size": [0.2, 0.2, 0.4], "location": [-1, -1, 0.2], "color": "yellow"},
+    {"name": "cone_b", "shape": "cone", "size": [0.2, 0.2, 0.4], "location": [1, -1, 0.2], "color": "yellow"}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "plinth_a", "shape": "box", "size": [0.6, 0.6, 0.4], "location": [-1, 0, 0.2], "color": "grey"},
+    {"name": "plinth_b", "shape": "box", "size": [0.6, 0.6, 0.9], "location": [1, 0, 0.45], "color": "grey"},
+    {"name": "red_box", "shape": "box", "size": [0.3, 0.3, 0.5], "location": [1, 0, 1.05], "color": "red"},
+    {"name": "blue_box", "shape": "box", "size": [0.4, 0.4, 0.3], "location": [-1, 0, 0.65], "color": "blue"},
+    {"name": "cone_a", "shape": "cone", "size": [0.2, 0.2, 0.4], "location": [-1, -1, 0.2], "color": "yellow"},
+    {"name": "cone_b", "shape": "cone", "size": [0.2, 0.2, 0.4], "location": [1, -1, 0.2], "color": "yellow"}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "plinth_a", "shape": "box", "size": [0.6, 0.6, 0.4], "location": [-1, 0, 0.2], "color": "grey"},
+    {"name": "plinth_b", "shape": "box", "size": [0.6, 0.6, 0.9], "location": [1, 0, 0.45], "color": "grey"},
+    {"name": "red_box", "shape": "box", "size": [0.3, 0.3, 0.5], "location": [1, 0, 1.15], "color": "blue"},
+    {"name": "blue_box", "shape": "box", "size": [0.4, 0.4, 0.3], "location": [-1, 0, 0.55], "color": "red"},
+    {"name": "cone_a", "shape": "cone", "size": [0.2, 0.2, 0.4], "location": [-1, -1, 0.2], "color": "yellow"},
+    {"name": "cone_b", "shape": "cone", "size": [0.2, 0.2, 0.4], "location": [1, -1, 0.2], "color": "yellow"}
+    ]}
+- id: g47
+  skill: edit
+  note: 'step 5 of 6, 8 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"floor_slab\", \"shape\": \"box\", \"size\": [6, 4, 0.2], \"location\": [0, 0, 0.1]}, {\"name\": \"house\", \"shape\": \"box\", \"size\": [3, 2, 2], \"location\": [-1, 0.6, 1.2]}, {\"name\": \"roof\", \"shape\": \"box\", \"size\": [3.4, 2.4, 0.3], \"location\": [-1, 0.6, 2.35]}, {\"name\": \"chimney\", \"shape\": \"box\", \"size\": [0.4, 0.4, 0.8], \"location\": [-2, 1, 2.9]}, {\"name\": \"door\", \"shape\": \"box\", \"size\": [0.8, 0.06, 1.6], \"location\": [-1, -0.43, 1]}, {\"name\": \"trunk\", \"shape\": \"cylinder\", \"size\": [0.3, 0.3, 1], \"location\": [2, -1, 0.7]}, {\"name\": \"crown\", \"shape\": \"sphere\", \"size\": [1.4, 1.4, 1.4], \"location\": [2, -1, 1.9]}, {\"name\": \"bench\", \"shape\": \"box\", \"size\": [1.2, 0.4, 0.45], \"location\": [0.6, -1.4, 0.425]}]} Scale the whole scene to half its size around the point x 0, y 0, z 0. Answer with the whole new scene."
+  accepted:
+    names: [floor_slab, house, roof, chimney, door, trunk, crown, bench]
+    checks:
+    - [size, 3, 2, 0.1, floor_slab]
+    - [at, 0, 0, 0.05, floor_slab]
+    - [size, 1.5, 1, 1, house]
+    - [at, -0.5, 0.3, 0.6, house]
+    - [size, 1.7, 1.2, 0.15, roof]
+    - [at, -0.5, 0.3, 1.175, roof]
+    - [size, 0.2, 0.2, 0.4, chimney]
+    - [at, -1, 0.5, 1.45, chimney]
+    - [size, 0.4, 0.03, 0.8, door]
+    - [at, -0.5, -0.215, 0.5, door]
+    - [size, 0.15, 0.15, 0.5, trunk]
+    - [at, 1, -0.5, 0.35, trunk]
+    - [size, 0.7, 0.7, 0.7, crown]
+    - [at, 1, -0.5, 0.95, crown]
+    - [size, 0.6, 0.2, 0.225, bench]
+    - [at, 0.3, -0.7, 0.2125, bench]
+    - [shape, box, floor_slab, house, roof, chimney, door, bench]
+    - [shape, cylinder, trunk]
+    - [shape, sphere, crown]
+  good:
+  - |-
+    {"objects": [
+    {"name": "floor_slab", "shape": "box", "size": [3, 2, 0.1], "location": [0, 0, 0.05]},
+    {"name": "house", "shape": "box", "size": [1.5, 1, 1], "location": [-0.5, 0.3, 0.6]},
+    {"name": "roof", "shape": "box", "size": [1.7, 1.2, 0.15], "location": [-0.5, 0.3, 1.175]},
+    {"name": "chimney", "shape": "box", "size": [0.2, 0.2, 0.4], "location": [-1, 0.5, 1.45]},
+    {"name": "door", "shape": "box", "size": [0.4, 0.03, 0.8], "location": [-0.5, -0.215, 0.5]},
+    {"name": "trunk", "shape": "cylinder", "size": [0.15, 0.15, 0.5], "location": [1, -0.5, 0.35]},
+    {"name": "crown", "shape": "sphere", "size": [0.7, 0.7, 0.7], "location": [1, -0.5, 0.95]},
+    {"name": "bench", "shape": "box", "size": [0.6, 0.2, 0.225], "location": [0.3, -0.7, 0.2125]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "floor_slab", "shape": "box", "size": [3, 2, 0.1], "location": [0, 0, 0.1]},
+    {"name": "house", "shape": "box", "size": [1.5, 1, 1], "location": [-1, 0.6, 1.2]},
+    {"name": "roof", "shape": "box", "size": [1.7, 1.2, 0.15], "location": [-1, 0.6, 2.35]},
+    {"name": "chimney", "shape": "box", "size": [0.2, 0.2, 0.4], "location": [-2, 1, 2.9]},
+    {"name": "door", "shape": "box", "size": [0.4, 0.03, 0.8], "location": [-1, -0.43, 1]},
+    {"name": "trunk", "shape": "cylinder", "size": [0.15, 0.15, 0.5], "location": [2, -1, 0.7]},
+    {"name": "crown", "shape": "sphere", "size": [0.7, 0.7, 0.7], "location": [2, -1, 1.9]},
+    {"name": "bench", "shape": "box", "size": [0.6, 0.2, 0.225], "location": [0.6, -1.4, 0.425]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "floor_slab", "shape": "box", "size": [3, 2, 0.1], "location": [0, 0, 0.1]},
+    {"name": "house", "shape": "box", "size": [1.5, 1, 1], "location": [-0.5, 0.3, 1.2]},
+    {"name": "roof", "shape": "box", "size": [1.7, 1.2, 0.15], "location": [-0.5, 0.3, 2.35]},
+    {"name": "chimney", "shape": "box", "size": [0.2, 0.2, 0.4], "location": [-1, 0.5, 2.9]},
+    {"name": "door", "shape": "box", "size": [0.4, 0.03, 0.8], "location": [-0.5, -0.215, 1]},
+    {"name": "trunk", "shape": "cylinder", "size": [0.15, 0.15, 0.5], "location": [1, -0.5, 0.7]},
+    {"name": "crown", "shape": "sphere", "size": [0.7, 0.7, 0.7], "location": [1, -0.5, 1.9]},
+    {"name": "bench", "shape": "box", "size": [0.6, 0.2, 0.225], "location": [0.3, -0.7, 0.425]}
+    ]}
+- id: g48
+  skill: edit
+  note: 'step 6 of 6, 10 objects'
+  question: "This is a scene: {\"objects\": [{\"name\": \"rug\", \"shape\": \"box\", \"size\": [3, 2, 0.02], \"location\": [0.5, -0.5, 0.01]}, {\"name\": \"sofa\", \"shape\": \"box\", \"size\": [2.2, 0.9, 0.8], \"location\": [0.5, 1.2, 0.4]}, {\"name\": \"armchair\", \"shape\": \"box\", \"size\": [0.9, 0.8, 0.8], \"location\": [-1.8, -0.4, 0.4]}, {\"name\": \"coffee_table\", \"shape\": \"box\", \"size\": [1.2, 0.6, 0.4], \"location\": [0.5, -0.4, 0.22]}, {\"name\": \"bowl\", \"shape\": \"cylinder\", \"size\": [0.3, 0.3, 0.1], \"location\": [0.8, -0.3, 0.47]}, {\"name\": \"tv_stand\", \"shape\": \"box\", \"size\": [1.8, 0.4, 0.5], \"location\": [0.4, -2.4, 0.25]}, {\"name\": \"tv\", \"shape\": \"box\", \"size\": [1.4, 0.08, 0.8], \"location\": [0.4, -2.4, 0.9]}, {\"name\": \"plant_pot\", \"shape\": \"cylinder\", \"size\": [0.4, 0.4, 0.4], \"location\": [2.4, 1.3, 0.2]}, {\"name\": \"plant\", \"shape\": \"sphere\", \"size\": [0.9, 0.9, 0.9], \"location\": [2.4, 1.3, 0.85]}, {\"name\": \"bookcase\", \"shape\": \"box\", \"size\": [0.3, 1.2, 2], \"location\": [-2.6, 1.4, 1]}]} Turn the whole scene 90 degrees counter-clockwise, seen from above, around the point x 0, y 0. Because boxes cannot be turned themselves, give each one its new width and depth. Answer with the whole new scene."
+  accepted:
+    names: [rug, sofa, armchair, coffee_table, bowl, tv_stand, tv, plant_pot, plant, bookcase]
+    checks:
+    - [size, 2, 3, 0.02, rug]
+    - [at, 0.5, 0.5, 0.01, rug]
+    - [size, 0.9, 2.2, 0.8, sofa]
+    - [at, -1.2, 0.5, 0.4, sofa]
+    - [size, 0.8, 0.9, 0.8, armchair]
+    - [at, 0.4, -1.8, 0.4, armchair]
+    - [size, 0.6, 1.2, 0.4, coffee_table]
+    - [at, 0.4, 0.5, 0.22, coffee_table]
+    - [size, 0.3, 0.3, 0.1, bowl]
+    - [at, 0.3, 0.8, 0.47, bowl]
+    - [size, 0.4, 1.8, 0.5, tv_stand]
+    - [at, 2.4, 0.4, 0.25, tv_stand]
+    - [size, 0.08, 1.4, 0.8, tv]
+    - [at, 2.4, 0.4, 0.9, tv]
+    - [size, 0.4, 0.4, 0.4, plant_pot]
+    - [at, -1.3, 2.4, 0.2, plant_pot]
+    - [size, 0.9, 0.9, 0.9, plant]
+    - [at, -1.3, 2.4, 0.85, plant]
+    - [size, 1.2, 0.3, 2, bookcase]
+    - [at, -1.4, -2.6, 1, bookcase]
+    - [shape, box, rug, sofa, armchair, coffee_table, tv_stand, tv, bookcase]
+    - [shape, cylinder, bowl, plant_pot]
+    - [shape, sphere, plant]
+  good:
+  - |-
+    {"objects": [
+    {"name": "rug", "shape": "box", "size": [2, 3, 0.02], "location": [0.5, 0.5, 0.01]},
+    {"name": "sofa", "shape": "box", "size": [0.9, 2.2, 0.8], "location": [-1.2, 0.5, 0.4]},
+    {"name": "armchair", "shape": "box", "size": [0.8, 0.9, 0.8], "location": [0.4, -1.8, 0.4]},
+    {"name": "coffee_table", "shape": "box", "size": [0.6, 1.2, 0.4], "location": [0.4, 0.5, 0.22]},
+    {"name": "bowl", "shape": "cylinder", "size": [0.3, 0.3, 0.1], "location": [0.3, 0.8, 0.47]},
+    {"name": "tv_stand", "shape": "box", "size": [0.4, 1.8, 0.5], "location": [2.4, 0.4, 0.25]},
+    {"name": "tv", "shape": "box", "size": [0.08, 1.4, 0.8], "location": [2.4, 0.4, 0.9]},
+    {"name": "plant_pot", "shape": "cylinder", "size": [0.4, 0.4, 0.4], "location": [-1.3, 2.4, 0.2]},
+    {"name": "plant", "shape": "sphere", "size": [0.9, 0.9, 0.9], "location": [-1.3, 2.4, 0.85]},
+    {"name": "bookcase", "shape": "box", "size": [1.2, 0.3, 2], "location": [-1.4, -2.6, 1]}
+    ]}
+  bad:
+  - |-
+    {"objects": [
+    {"name": "rug", "shape": "box", "size": [2, 3, 0.02], "location": [-0.5, -0.5, 0.01]},
+    {"name": "sofa", "shape": "box", "size": [0.9, 2.2, 0.8], "location": [1.2, -0.5, 0.4]},
+    {"name": "armchair", "shape": "box", "size": [0.8, 0.9, 0.8], "location": [-0.4, 1.8, 0.4]},
+    {"name": "coffee_table", "shape": "box", "size": [0.6, 1.2, 0.4], "location": [-0.4, -0.5, 0.22]},
+    {"name": "bowl", "shape": "cylinder", "size": [0.3, 0.3, 0.1], "location": [-0.3, -0.8, 0.47]},
+    {"name": "tv_stand", "shape": "box", "size": [0.4, 1.8, 0.5], "location": [-2.4, -0.4, 0.25]},
+    {"name": "tv", "shape": "box", "size": [0.08, 1.4, 0.8], "location": [-2.4, -0.4, 0.9]},
+    {"name": "plant_pot", "shape": "cylinder", "size": [0.4, 0.4, 0.4], "location": [1.3, -2.4, 0.2]},
+    {"name": "plant", "shape": "sphere", "size": [0.9, 0.9, 0.9], "location": [1.3, -2.4, 0.85]},
+    {"name": "bookcase", "shape": "box", "size": [1.2, 0.3, 2], "location": [1.4, 2.6, 1]}
+    ]}
+  - |-
+    {"objects": [
+    {"name": "rug", "shape": "box", "size": [3, 2, 0.02], "location": [0.5, 0.5, 0.01]},
+    {"name": "sofa", "shape": "box", "size": [2.2, 0.9, 0.8], "location": [-1.2, 0.5, 0.4]},
+    {"name": "armchair", "shape": "box", "size": [0.9, 0.8, 0.8], "location": [0.4, -1.8, 0.4]},
+    {"name": "coffee_table", "shape": "box", "size": [1.2, 0.6, 0.4], "location": [0.4, 0.5, 0.22]},
+    {"name": "bowl", "shape": "cylinder", "size": [0.3, 0.3, 0.1], "location": [0.3, 0.8, 0.47]},
+    {"name": "tv_stand", "shape": "box", "size": [1.8, 0.4, 0.5], "location": [2.4, 0.4, 0.25]},
+    {"name": "tv", "shape": "box", "size": [1.4, 0.08, 0.8], "location": [2.4, 0.4, 0.9]},
+    {"name": "plant_pot", "shape": "cylinder", "size": [0.4, 0.4, 0.4], "location": [-1.3, 2.4, 0.2]},
+    {"name": "plant", "shape": "sphere", "size": [0.9, 0.9, 0.9], "location": [-1.3, 2.4, 0.85]},
+    {"name": "bookcase", "shape": "box", "size": [0.3, 1.2, 2], "location": [-1.4, -2.6, 1]}
+    ]}

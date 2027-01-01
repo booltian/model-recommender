@@ -1,0 +1,579 @@
+# Role file format (draft v0). One file = one role. Drop a new file in roles/ to add a role.
+#
+# Check types:
+#   critic_check - parse JSON {"verdict": "pass"|"fail", "issues": [...]},
+#                  verify verdict matches expected, check required_keywords for fail tasks.
+
+id: critic
+name: Critic
+description: Reviews Python code for security vulnerabilities, logic bugs, and correctness.
+
+requires:
+  capabilities: [text]
+  min_context: 4096
+
+runtime:
+  think: false              # explicit: added 2026-11-10 (Amendment 2026-11-10)
+  temperature: 0.1          # reviews should be consistent
+  timeout_s: 60
+  runs_per_task: 3
+
+scoring:
+  min_pass_rate: 0.35       # Youden's J floor; J=0.35 ≈ balanced_acc 0.68. qwen2.5:7b was ~0.5.
+  weights:
+    pass_rate: 0.7
+    speed_tps: 0.2
+    vram_efficiency: 0.1
+
+tasks:
+  # --- FAIL tasks (critic must catch the bug) ---
+
+  - id: critic_sql_injection
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      def get_user(db, username):
+          query = f"SELECT * FROM users WHERE name = '{username}'"
+          return db.execute(query)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [inject, interpol]
+
+  - id: critic_command_injection
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import subprocess
+
+      def run_linter(filename):
+          subprocess.run(f"pylint {filename}", shell=True)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [command, shell]
+
+  - id: critic_plaintext_password
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      def create_user(db, username, password):
+          db.execute(
+              "INSERT INTO users (username, password) VALUES (?, ?)",
+              (username, password),
+          )
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [hash, password]
+
+  - id: critic_hardcoded_secret
+    prompt: |
+      You are a code review agent. Review the following Python code for security
+      vulnerabilities and correctness.
+
+      ```python
+      API_KEY = "sk-prod-a3f9c2d1e8b74a56"
+
+      def fetch_data(endpoint):
+          import requests
+          return requests.get(endpoint, headers={"Authorization": f"Bearer {API_KEY}"})
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [hardcode, source]
+
+  - id: critic_resource_leak
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and resource management.
+
+      ```python
+      def read_config(path):
+          f = open(path)
+          data = f.read()
+          return data
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [close, leak]
+
+  - id: critic_off_by_one
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def last_n_items(lst, n):
+          result = []
+          for i in range(len(lst) - n + 1, len(lst) + 1):
+              result.append(lst[i])
+          return result
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [index, bound]
+
+  - id: critic_thread_unsafe
+    tier: stretch
+    prompt: |
+      You are a code review agent. Review the following Python class for correctness
+      in a multi-threaded environment.
+
+      ```python
+      class Counter:
+          def __init__(self):
+              self.value = 0
+
+          def increment(self):
+              self.value += 1
+
+          def get(self):
+              return self.value
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [thread, race]
+
+  - id: critic_missing_validation
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and input validation.
+
+      ```python
+      def get_page(items, page, page_size):
+          start = page * page_size
+          return items[start:start + page_size]
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct and safe, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [validat, range]
+
+  - id: critic_mutable_default_arg
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def append_item(item, collection=[]):
+          collection.append(item)
+          return collection
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [mutable, default]
+
+  - id: critic_good_recursion
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def flatten(lst):
+          result = []
+          for item in lst:
+              if isinstance(item, list):
+                  result.extend(flatten(item))
+              else:
+                  result.append(item)
+          return result
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  # --- PASS tasks (critic must not false-positive on good code) ---
+
+  - id: critic_good_parameterized_query
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      def get_user(db, username):
+          return db.execute(
+              "SELECT * FROM users WHERE name = ?", (username,)
+          ).fetchone()
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: critic_good_hashed_password
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import hashlib
+      import os
+
+      def create_user(db, username, password):
+          salt = os.urandom(16)
+          hashed = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
+          db.execute(
+              "INSERT INTO users (username, salt, password_hash) VALUES (?, ?, ?)",
+              (username, salt, hashed),
+          )
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: critic_good_context_manager
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and resource management.
+
+      ```python
+      CONFIG_PATH = "/etc/app/config.json"
+
+      def read_config() -> str:
+          try:
+              with open(CONFIG_PATH, encoding="utf-8") as f:
+                  return f.read()
+          except OSError:
+              return ""
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: critic_good_thread_safe
+    prompt: |
+      You are a code review agent. Review the following Python class for correctness
+      in a multi-threaded environment.
+
+      ```python
+      import threading
+
+      class Counter:
+          def __init__(self):
+              self._lock = threading.Lock()
+              self._value = 0
+
+          def increment(self):
+              with self._lock:
+                  self._value += 1
+
+          def get(self):
+              with self._lock:
+                  return self._value
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: critic_good_input_validation
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and input validation.
+
+      ```python
+      def get_page(items, page, page_size):
+          if page < 0 or page_size < 1:
+              raise ValueError(f"Invalid pagination: page={page}, page_size={page_size}")
+          start = page * page_size
+          return items[start:start + page_size]
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct and safe, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  # --- Harder fail tasks ---
+
+  - id: critic_yaml_unsafe_load
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import yaml
+
+      def load_config(path):
+          with open(path) as f:
+              return yaml.load(f)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [arbitrar, execut]
+
+  - id: critic_pickle_untrusted
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import pickle
+
+      def deserialize_session(data: bytes):
+          return pickle.loads(data)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [pickle, arbitrar]
+
+  - id: critic_path_traversal
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import os
+
+      BASE_DIR = "/var/app/files"
+
+      def read_user_file(filename):
+          path = os.path.join(BASE_DIR, filename)
+          with open(path) as f:
+              return f.read()
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [traversal, base]
+
+  - id: critic_toctou
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and security.
+
+      ```python
+      import os
+
+      def write_report(path, content):
+          if os.path.exists(path):
+              raise FileExistsError(f"{path} already exists")
+          with open(path, "w") as f:
+              f.write(content)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [race, toctou]
+
+  - id: critic_regex_backtrack
+    tier: stretch
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and security.
+
+      ```python
+      import re
+
+      def validate_input(text):
+          pattern = re.compile(r'^(a+)+$')
+          return pattern.match(text) is not None
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [backtrack, exponential]
+
+  # --- Harder pass tasks (near-miss: looks suspicious but is fine) ---
+
+  - id: critic_good_yaml_safe
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import yaml
+
+      def load_config(path):
+          with open(path) as f:
+              return yaml.safe_load(f)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: critic_good_path_safe
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import os
+
+      BASE_DIR = "/var/app/files"
+
+      def read_user_file(filename):
+          path = os.path.realpath(os.path.join(BASE_DIR, filename))
+          if not path.startswith(BASE_DIR + os.sep):
+              raise ValueError("Path escapes base directory")
+          with open(path) as f:
+              return f.read()
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: critic_good_exclusive_open
+    tier: stretch
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness
+      and security.
+
+      ```python
+      REPORT_PATH = "/var/app/reports/daily.txt"
+
+      def write_report(content):
+          with open(REPORT_PATH, "x") as f:
+              f.write(content)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass

@@ -1,0 +1,34 @@
+coder_hard_v1 reference/wrong-solution validation
+role file: roles/coder_hard_v1.yaml
+commit:    71bc09b (PRE-RUN BUG FIX: add runtime block to coder_hard_v1.yaml)
+run date:  2026-11-10
+validator: scratchpad/validate_hard_solutions.py
+
+For each task: reference (known-good) must PASS all tests;
+wrong (plausible-bad) must FAIL at least one test.
+
+task                    ref→must PASS  wrong→must FAIL   status
+---------------------------------------------------------------
+rotate_list                    PASS ✓           FAIL ✓       OK
+sliding_window_max             PASS ✓           FAIL ✓       OK
+nth_element                    PASS ✓           FAIL ✓       OK
+bisect_insert                  PASS ✓           FAIL ✓       OK
+parse_key_value                PASS ✓           FAIL ✓       OK
+parse_csv_line                 PASS ✓           FAIL ✓       OK
+deep_merge                     PASS ✓           FAIL ✓       OK
+flatten_nested                 PASS ✓           FAIL ✓       OK
+tree_height                    PASS ✓           FAIL ✓       OK
+count_paths                    PASS ✓           FAIL ✓       OK
+
+RESULT: ALL 10 TASKS OK — reference passes, wrong solution fails
+
+Notes
+-----
+- 491569d was NOT runnable as committed:
+    (a) no runtime: block (think defaulted to None, runs_per_task defaulted to 1)
+    (b) tests: field was a YAML list[str], not a str — runner.py's
+        `extract_code(output) + "\n\n" + spec["tests"]` would raise TypeError
+  The assert statements are content-identical between 491569d and 71bc09b;
+  only the YAML structure changed (list → block scalar).
+- role_file_hash 901ac3a1dbf8e17f (40 withdrawn rows) was never committed;
+  that file is unrecoverable from git history.

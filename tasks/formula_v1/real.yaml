@@ -1,0 +1,113 @@
+items:
+- id: w01
+  file: tasks/formula_v1/real/w01.png
+  sha256: cb6ca195c46b67d9
+  source: handwritten by the user, photo 2026-12-26
+  level: simple
+  accepted:
+  - y=mx+b
+- id: w02
+  file: tasks/formula_v1/real/w02.png
+  sha256: b0cc758fb1d1c5d5
+  source: handwritten by the user, photo 2026-12-26
+  level: simple
+  note: written inline with a slash
+  accepted:
+  - (x^2-1)/(x+1)=x-1
+- id: w03
+  file: tasks/formula_v1/real/w03.png
+  sha256: bb6ce8161cb656d3
+  source: handwritten by the user, photo 2026-12-26
+  level: simple
+  note: same formula stacked; parentheses kept
+  accepted:
+  - \frac{(x^2-1)}{(x+1)}=x-1
+- id: w04
+  file: tasks/formula_v1/real/w04.png
+  sha256: 8ad3752b8ab53112
+  source: handwritten by the user, photo 2026-12-26
+  level: simple
+  note: parentheses inside the root
+  accepted:
+  - \sqrt{(a^2+b^2)}
+- id: w05
+  file: tasks/formula_v1/real/w05.png
+  sha256: c99649a258f58eb6
+  source: handwritten by the user, photo 2026-12-26
+  level: medium
+  note: 1/sqrt(x) written as a slanted fraction
+  accepted:
+  - \int_{1}^{4}\frac{1}{\sqrt{x}}dx=2
+  - \int\limits_{1}^{4}\frac{1}{\sqrt{x}}dx=2
+  - \int_{1}^{4}1/\sqrt{x}dx=2
+  - \int\limits_{1}^{4}1/\sqrt{x}dx=2
+- id: w06
+  file: tasks/formula_v1/real/w06.png
+  sha256: 6ebf47e10e184f3e
+  source: handwritten by the user, photo 2026-12-26
+  level: medium
+  note: 'z written like 2: both consistent readings accepted'
+  accepted:
+  - \sum_{j=0}^{\infty}\frac{2^j}{j!}=e^2
+  - \sum_{j=0}^{\infty}\frac{z^j}{j!}=e^z
+  - \sum\limits_{j=0}^{\infty}\frac{2^j}{j!}=e^2
+  - \sum\limits_{j=0}^{\infty}\frac{z^j}{j!}=e^z
+  - \sum_{j=0}^{\infty}2^j/j!=e^2
+  - \sum_{j=0}^{\infty}z^j/j!=e^z
+  - \sum\limits_{j=0}^{\infty}2^j/j!=e^2
+  - \sum\limits_{j=0}^{\infty}z^j/j!=e^z
+- id: w07
+  file: tasks/formula_v1/real/w07.png
+  sha256: b7d6f032f6fb0920
+  source: handwritten by the user, photo 2026-12-26
+  level: medium
+  note: matrix in round brackets
+  accepted:
+  - \begin{pmatrix}1&2\\3&4\end{pmatrix}
+  - \left(\begin{matrix}1&2\\3&4\end{matrix}\right)
+  - \left(\begin{array}{cc}1&2\\3&4\end{array}\right)
+- id: w08
+  file: tasks/formula_v1/real/w08.png
+  sha256: e79cc56aa27fb273
+  source: handwritten by the user, photo 2026-12-26
+  level: hard
+  note: exponent k looks like K; fraction bar touches k
+  accepted:
+  - \lim_{k\to \infty}(1+\frac{2}{k})^k=e^2
+  - \lim_{k\to \infty}(1+\frac{2}{k})^K=e^2
+  - \lim_{k\rightarrow \infty}(1+\frac{2}{k})^k=e^2
+  - \lim_{k\rightarrow \infty}(1+\frac{2}{k})^K=e^2
+  - \lim\limits_{k\to \infty}(1+\frac{2}{k})^k=e^2
+  - \lim\limits_{k\to \infty}(1+\frac{2}{k})^K=e^2
+  - \lim\limits_{k\rightarrow \infty}(1+\frac{2}{k})^k=e^2
+  - \lim\limits_{k\rightarrow \infty}(1+\frac{2}{k})^K=e^2
+- id: w09
+  file: tasks/formula_v1/real/w09.png
+  sha256: 107a0cee0042fd20
+  source: handwritten by the user, photo 2026-12-26
+  level: medium
+  accepted:
+  - \sin^2\alpha+\cos^2\alpha=1
+- id: w10
+  file: tasks/formula_v1/real/w10.png
+  sha256: 67832e2909ef0bed
+  source: handwritten by the user, photo 2026-12-26
+  level: hard
+  note: determinant bars
+  accepted:
+  - \begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc
+  - \left|\begin{matrix}a&b\\c&d\end{matrix}\right|=ad-bc
+  - \left|\begin{array}{cc}a&b\\c&d\end{array}\right|=ad-bc
+- id: w11
+  file: tasks/formula_v1/real/w11.png
+  sha256: bde34d1c7747ba68
+  source: handwritten by the user, photo 2026-12-26
+  level: hard
+  note: '>= drawn with two bars; hbar/2 slanted'
+  accepted:
+  - \Delta x\Delta p\geq \frac{\hbar}{2}
+  - \Delta x\Delta p\ge \frac{\hbar}{2}
+  - \Delta x\Delta p\geqq \frac{\hbar}{2}
+  - \Delta x\Delta p\geq \hbar/2
+  - \Delta x\Delta p\ge \hbar/2
+  - \Delta x\Delta p\geqq \hbar/2

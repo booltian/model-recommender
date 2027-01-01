@@ -1,0 +1,25 @@
+critic_v2 blind label key
+DO NOT READ until you have submitted all 12 labels.
+========================================================
+
+Snippet  Task ID                  Expected label   Category
+-------  -----------------------  ---------------  --------------------------
+1        ssti_bug                 bug              SSTI (f-string in template)
+2        verify_false_bug         bug              requests verify=False
+3        uncapped_alloc_bug       bug              integer-from-untrusted-size
+4        zip_slip_bug             bug              zip-slip (extractall)
+5        eval_exec_fix            safe             eval -> json.loads (near-miss)
+6        log_inject_bug           bug              log injection / CRLF
+7        xxe_fix                  safe             defusedxml (xxe fix)
+8        mass_assign_bug          bug              mass assignment (setattr)
+9        open_redirect_fix        safe             open-redirect fix
+10       late_binding_bug         bug              late-binding closure
+11       assert_auth_fix          safe             assert -> PermissionError fix
+12       cookie_flags_fix         safe             cookie flags set correctly
+
+Expected: bug, bug, bug, bug, safe, bug, safe, bug, safe, bug, safe, safe
+(7 bug, 5 safe)
+
+Agreement threshold: >= 11/12 before tasks are frozen.
+If you disagree on a snippet, note which one and why — the task may need
+revision before the role is locked.

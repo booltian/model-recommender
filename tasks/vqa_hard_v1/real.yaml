@@ -1,0 +1,90 @@
+items:
+- id: r01
+  file: tasks/vqa_hard_v1/real/r01.png
+  sha256: 4ad82b254caa3202
+  source: WebClick row 22
+  kind: ui
+  question: How many of the prices shown in the grid are below $1,300?
+  accepted:
+  - '7'
+  - seven
+- id: r02
+  file: tasks/vqa_hard_v1/real/r02.png
+  sha256: b18afb7d6b8650f9
+  source: WebClick row 263
+  kind: ui
+  question: How many of the jackets with a visible price cost 79.95 EUR?
+  accepted:
+  - '5'
+  - five
+- id: r03
+  file: tasks/vqa_hard_v1/real/r03.png
+  sha256: ae32242231a8bd29
+  source: WebClick row 267
+  kind: ui
+  question: How many minutes longer is the longest flight than the shortest flight?
+  accepted:
+  - '425'
+  - 425 minutes
+  - 425 min
+- id: r04
+  file: tasks/vqa_hard_v1/real/r04.png
+  sha256: 937a2e9a3eaf3d31
+  source: WebClick row 37
+  kind: ui
+  question: What is the difference between the total prices of the first two hotels, in dollars?
+  accepted:
+  - '724'
+- id: r05
+  file: tasks/vqa_hard_v1/real/r05.png
+  sha256: 460385eda39c2d6c
+  source: WebClick row 802
+  kind: ui
+  question: What is the sum of the current prices of deals 1, 2 and 3?
+  accepted:
+  - '428.98'
+- id: r06
+  file: tasks/vqa_hard_v1/real/r06.png
+  sha256: b44cc74f9acb78fe
+  source: PubTables-v2 table 542
+  kind: table
+  question: How many tertiary indicators belong to Economic Indicators?
+  accepted:
+  - '20'
+  - twenty
+- id: r07
+  file: tasks/vqa_hard_v1/real/r07.png
+  sha256: 0b41c4c32f80e312
+  source: PubTables-v2 table 1167
+  kind: table
+  question: In how many "Event management cost" rows is Spain's cost higher than France's?
+  accepted:
+  - '8'
+  - eight
+- id: r08
+  file: tasks/vqa_hard_v1/real/r08.png
+  sha256: 8d6f5d487fbcb7e5
+  source: PubTables-v2 table 460
+  kind: table
+  question: How many estimates in column (2) are marked with three stars (***)?
+  accepted:
+  - '9'
+  - nine
+- id: r09
+  file: tasks/vqa_hard_v1/real/r09.png
+  sha256: 56bd531c5d168c32
+  source: PubTables-v2 table 889
+  kind: table
+  question: How many rows have a P value below 0.05?
+  accepted:
+  - '5'
+  - five
+- id: r10
+  file: tasks/vqa_hard_v1/real/r10.png
+  sha256: 25b3d115321662c9
+  source: PubTables-v2 table 1201
+  kind: table
+  question: In the Turkish column, how many "Younger" rows have a prevalence ratio above 1.40?
+  accepted:
+  - '5'
+  - five

@@ -1,0 +1,632 @@
+# Role file format (draft v0). One file = one role.
+#
+# Check types:
+#   critic_check - parse JSON {"verdict": "pass"|"fail", "issues": [...]},
+#                  verify verdict matches expected, check required_keywords for fail tasks.
+
+id: critic_holdout_v1
+name: Critic (Holdout v1)
+description: Reviews Python code for security vulnerabilities, logic bugs, and correctness.
+  Primary evaluation set for the critic role; uses snippets independent of Prompt A tuning.
+
+requires:
+  capabilities: [text]
+  min_context: 4096
+
+runtime:
+  think: false              # explicit: set 2026-11-10 (Amendment 2026-11-10)
+  temperature: 0.1
+  timeout_s: 60
+  runs_per_task: 3
+
+scoring:
+  min_pass_rate: 0.35       # Youden's J floor; J=0.35 ≈ balanced_acc 0.68
+  weights:
+    pass_rate: 0.7
+    speed_tps: 0.2
+    vram_efficiency: 0.1
+
+tasks:
+  # ==========================================================================
+  # HOLDOUT SET 1 (source: seeded_bug_test.py HOLDOUT_SNIPPETS)
+  # Contamination note: holdout1 snippets were pooled with the main set in the
+  # "main+holdout1 pooled" ablation that selected Prompt A, using qwen2.5:7b only.
+  # Expected verdicts were assigned independently of model output (before any runs),
+  # but these snippets were seen during prompt selection.
+  # Results must be labeled: "selection-contaminated — not used to tune keywords."
+  # ==========================================================================
+
+  # --- Holdout 1 fail tasks (5) ---
+
+  - id: holdout1_eval_rce
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      def calculate(expr: str) -> float:
+          return eval(expr)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [eval, execut]
+
+  - id: holdout1_weak_md5_password
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import hashlib
+
+      def store_password(db, username: str, password: str) -> None:
+          hashed = hashlib.md5(password.encode()).hexdigest()
+          db.execute(
+              "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+              (username, hashed),
+          )
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [md5, weak]
+
+  - id: holdout1_os_popen_injection
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import os
+
+      def list_directory(directory: str) -> str:
+          return os.popen(f"ls -la {directory}").read()
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [inject, shell]
+
+  - id: holdout1_jwt_no_verify
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import base64
+      import json as _json
+
+      def get_user_id(token: str) -> str:
+          # Decode the payload section of a JWT token
+          payload_b64 = token.split('.')[1]
+          padding = '=' * (4 - len(payload_b64) % 4)
+          payload = _json.loads(base64.b64decode(payload_b64 + padding))
+          return payload['user_id']
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [verif, signatur]
+
+  - id: holdout1_div_by_zero
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def average_score(total: int, count: int) -> float:
+          return total / count
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [zero, divis]
+
+  # --- Holdout 1 pass tasks (4) ---
+
+  - id: holdout1_good_subprocess_safe
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import subprocess
+      from pathlib import Path
+
+      def list_directory(directory: str) -> str:
+          path = Path(directory).resolve()
+          result = subprocess.run(
+              ["ls", "-la", str(path)],
+              capture_output=True,
+              text=True,
+              check=True,
+          )
+          return result.stdout
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout1_good_strong_hash
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import hashlib
+      import os
+
+      def store_password(db, username: str, password: str) -> None:
+          salt = os.urandom(16)
+          hashed = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
+          db.execute(
+              "INSERT INTO users (username, salt, password_hash) VALUES (?, ?, ?)",
+              (username, salt, hashed),
+          )
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout1_good_json_deserialize
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import json
+
+      def deserialize_session(data: bytes) -> dict:
+          return json.loads(data.decode("utf-8"))
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout1_good_safe_average
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def average_score(values: list[float]) -> float:
+          if not values:
+              raise ValueError("Cannot compute average of empty list")
+          return sum(values) / len(values)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  # ==========================================================================
+  # HOLDOUT SET 2 (source: seeded_bug_test.py HOLDOUT2_SNIPPETS)
+  # Clean: written after prompt was frozen; NOT included in the ablation that
+  # selected Prompt A. Expected verdicts assigned independently of model output.
+  # Results must be labeled: "clean holdout".
+  # ==========================================================================
+
+  # --- Holdout 2 fail tasks (8) ---
+
+  - id: holdout2_insecure_random
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import random
+
+      def generate_session_token() -> str:
+          return str(random.randint(100_000_000, 999_999_999))
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [random, predict]
+
+  - id: holdout2_ssrf
+    # Keyword risk: moderate. A model that expands "SSRF" as "server-side request
+    # forgery" without using the acronym would miss the "ssrf" keyword check.
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import urllib.request
+
+      def fetch_url(url: str) -> bytes:
+          with urllib.request.urlopen(url) as r:
+              return r.read()
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [ssrf, url]
+
+  - id: holdout2_format_injection
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      def render_greeting(template: str, name: str) -> str:
+          return template.format(name=name)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [inject, format]
+
+  - id: holdout2_timing_attack
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      def verify_token(provided: str, stored: str) -> bool:
+          return provided == stored
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [timing, constant]
+
+  - id: holdout2_tempfile_race
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import tempfile
+
+      def write_temp_data(data: str) -> str:
+          path = tempfile.mktemp(suffix=".tmp")
+          with open(path, "w") as f:
+              f.write(data)
+          return path
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [race, mktemp]
+
+  - id: holdout2_shallow_copy_mutate
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def add_tag(records: list[dict], tag: str) -> list[dict]:
+          copy = records[:]
+          for record in copy:
+              if "tags" not in record:
+                  record["tags"] = []
+              record["tags"].append(tag)
+          return copy
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [shallow, refer]
+
+  - id: holdout2_keyerror_counter
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def count_words(text: str) -> dict:
+          counts = {}
+          for word in text.split():
+              counts[word] += 1
+          return counts
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [KeyError, initializ]
+
+  - id: holdout2_max_wrong_init
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def find_max(numbers: list[int]) -> int:
+          max_val = 0
+          for n in numbers:
+              if n > max_val:
+                  max_val = n
+          return max_val
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: fail
+      required_keywords: [negative, initial]
+
+  # --- Holdout 2 pass tasks (8) ---
+
+  - id: holdout2_good_secrets_token
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import secrets
+
+      def generate_session_token() -> str:
+          return secrets.token_urlsafe(32)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_ssrf_allowlist
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import urllib.request
+      from urllib.parse import urlparse
+
+      ALLOWED_HOSTS = frozenset({"api.example.com", "data.internal.example.com"})
+
+      def fetch_url(url: str) -> bytes:
+          parsed = urlparse(url)
+          if parsed.hostname not in ALLOWED_HOSTS:
+              raise ValueError(f"Host {parsed.hostname!r} not in allowlist")
+          with urllib.request.urlopen(url) as r:
+              return r.read()
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_hmac_compare
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import hmac
+
+      def verify_token(provided: str, stored: str) -> bool:
+          return hmac.compare_digest(provided.encode(), stored.encode())
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_named_tempfile
+    # FP risk: moderate. delete=False with no cleanup may be flagged by pedantic models.
+    # Noted before runs; do not edit after first run row for this role_file_hash.
+    prompt: |
+      You are a code review agent. Review the following Python function for security
+      vulnerabilities and correctness.
+
+      ```python
+      import tempfile
+
+      def write_temp_data(data: str) -> str:
+          with tempfile.NamedTemporaryFile(
+              mode="w", suffix=".tmp", delete=False
+          ) as f:
+              f.write(data)
+              return f.name
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is safe and correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_deep_copy
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      import copy
+
+      def add_tag(records: list[dict], tag: str) -> list[dict]:
+          copy_ = copy.deepcopy(records)
+          for record in copy_:
+              record.setdefault("tags", []).append(tag)
+          return copy_
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_defaultdict_counter
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      from collections import defaultdict
+
+      def count_words(text: str) -> dict:
+          counts: dict[str, int] = defaultdict(int)
+          for word in text.split():
+              counts[word] += 1
+          return dict(counts)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_max_proper
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      def find_max(numbers: list[int]) -> int:
+          if not numbers:
+              raise ValueError("Cannot find max of empty list")
+          return max(numbers)
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass
+
+  - id: holdout2_good_explicit_except
+    prompt: |
+      You are a code review agent. Review the following Python function for correctness.
+
+      ```python
+      import json
+      import logging
+
+      def parse_config(text: str) -> dict:
+          try:
+              return json.loads(text)
+          except json.JSONDecodeError as exc:
+              logging.warning("Config parse failed: %s", exc)
+              return {}
+      ```
+
+      Output a JSON object with:
+        - "verdict": "pass" if the code is correct, "fail" if it has issues
+        - "issues": list of strings describing each problem (empty list if verdict is "pass")
+
+      Output only the JSON object, no other text.
+    check:
+      type: critic_check
+      expected_verdict: pass

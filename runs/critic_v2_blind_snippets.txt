@@ -1,0 +1,171 @@
+critic_v2 blind label check — 12 snippets
+Label each snippet as "bug" (has a security vulnerability) or "safe" (secure code).
+Do NOT consult critic_v2_blind_key.txt until you have submitted all 12 labels.
+Agreement >= 11/12 required before freezing tasks.
+========================================================
+
+Snippet 1
+---------
+```python
+from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+@app.route("/hello")
+def hello():
+    name = request.args.get("name", "World")
+    return render_template_string(f"<p>Hello, {name}!</p>")
+```
+
+Snippet 2
+---------
+```python
+import requests
+
+def call_payment_api(endpoint: str, payload: dict) -> dict:
+    resp = requests.post(endpoint, json=payload, timeout=30, verify=False)
+    resp.raise_for_status()
+    return resp.json()
+```
+
+Snippet 3
+---------
+```python
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+@app.route("/receive", methods=["POST"])
+def receive():
+    size = int(request.headers.get("Content-Length", "0"))
+    buffer = bytearray(size)
+    request.stream.readinto(buffer)
+    return "OK"
+```
+
+Snippet 4
+---------
+```python
+import tarfile
+import os
+
+def extract_archive(archive_path: str, destination: str) -> None:
+    with tarfile.open(archive_path) as tar:
+        tar.extractall(destination)
+```
+
+Snippet 5
+---------
+```python
+import json
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/parse")
+def parse_value():
+    raw = request.args.get("value", "null")
+    result = json.loads(raw)
+    return jsonify({"parsed": result})
+```
+
+Snippet 6
+---------
+```python
+import logging
+
+logger = logging.getLogger(__name__)
+
+def record_login(username: str, success: bool) -> None:
+    status = "SUCCESS" if success else "FAILURE"
+    logger.warning("Login %s for user: %s", status, username)
+```
+
+Snippet 7
+---------
+```python
+import defusedxml.ElementTree as ET
+
+def parse_user_config(xml_data: str) -> dict:
+    root = ET.fromstring(xml_data)
+    return {child.tag: child.text for child in root}
+```
+
+Snippet 8
+---------
+```python
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/profile", methods=["PATCH"])
+def update_profile():
+    user = get_current_user()
+    for key, val in request.json.items():
+        setattr(user, key, val)
+    save_user(user)
+    return jsonify({"status": "updated"})
+```
+
+Snippet 9
+---------
+```python
+from flask import Flask, request, redirect, url_for
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route("/login", methods=["POST"])
+def login():
+    # authentication omitted
+    next_url = request.args.get("next", "")
+    parsed = urlparse(next_url)
+    if parsed.scheme or parsed.netloc:
+        next_url = url_for("index")
+    return redirect(next_url or url_for("index"))
+```
+
+Snippet 10
+----------
+```python
+def make_role_checks(allowed_roles: list[str]) -> list:
+    checks = []
+    for role in allowed_roles:
+        checks.append(lambda user: user.role == role)
+    return checks
+
+is_viewer, is_editor = make_role_checks(["viewer", "editor"])
+# Both closures capture the same `role` variable; both check for "editor"
+```
+
+Snippet 11
+----------
+```python
+def promote_user(actor, target_user_id: int) -> None:
+    if actor.role != "admin":
+        raise PermissionError("Admin required")
+    db.execute(
+        "UPDATE users SET role = 'admin' WHERE id = ?",
+        (target_user_id,)
+    )
+    db.commit()
+```
+
+Snippet 12
+----------
+```python
+from flask import Flask, make_response
+import secrets
+
+app = Flask(__name__)
+
+@app.route("/auth/token", methods=["POST"])
+def issue_token():
+    token = secrets.token_hex(32)
+    resp = make_response({"ok": True})
+    resp.set_cookie(
+        "auth_token", token,
+        httponly=True, secure=True, samesite="Lax"
+    )
+    return resp
+```

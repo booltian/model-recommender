@@ -1,0 +1,475 @@
+items:
+- id: h01
+  file: tasks/formula_hard_v1/real/h01.png
+  sha256: a8d48e3970cd62ee
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{pmatrix}7&-2\\5&3\end{pmatrix}
+- id: h02
+  file: tasks/formula_hard_v1/real/h02.png
+  sha256: 5cd94f2199ffbe9d
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: 0 not closed, 8 written over
+  accepted:
+  - \begin{bmatrix}1&0&4\\-3&6&2\\8&5&-9\end{bmatrix}
+- id: h03
+  file: tasks/formula_hard_v1/real/h03.png
+  sha256: ea165582c0adccf9
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{vmatrix}p&q\\r&s\end{vmatrix}=ps-qr
+- id: h04
+  file: tasks/formula_hard_v1/real/h04.png
+  sha256: 38de6c09f7791298
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{pmatrix}2\\-7\\4\end{pmatrix}
+- id: h05
+  file: tasks/formula_hard_v1/real/h05.png
+  sha256: 2fcdad2cb1e39e17
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{bmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{bmatrix}
+- id: h06
+  file: tasks/formula_hard_v1/real/h06.png
+  sha256: bc162de0fd3bd16d
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}
+- id: h07
+  file: tasks/formula_hard_v1/real/h07.png
+  sha256: e9cd8ae3ffbd31ed
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - A^{-1}=\frac{1}{6}\begin{bmatrix}4&-1\\-2&2\end{bmatrix}
+- id: h08
+  file: tasks/formula_hard_v1/real/h08.png
+  sha256: a07dac2c1951e8f5
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{pmatrix}3&1\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}5\\8\end{pmatrix}
+- id: h09
+  file: tasks/formula_hard_v1/real/h09.png
+  sha256: 94af03b919c48da1
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: 1/2 and 5/6 written with a slash, 3/4 and 7/8 slanted
+  accepted:
+  - \begin{bmatrix}\frac{1}{2}&\frac{3}{4}\\\frac{5}{6}&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&\frac{3}{4}\\\frac{5}{6}&7/8\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&\frac{3}{4}\\5/6&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&\frac{3}{4}\\5/6&7/8\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&3/4\\\frac{5}{6}&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&3/4\\\frac{5}{6}&7/8\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&3/4\\5/6&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}\frac{1}{2}&3/4\\5/6&7/8\end{bmatrix}
+  - \begin{bmatrix}1/2&\frac{3}{4}\\\frac{5}{6}&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}1/2&\frac{3}{4}\\\frac{5}{6}&7/8\end{bmatrix}
+  - \begin{bmatrix}1/2&\frac{3}{4}\\5/6&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}1/2&\frac{3}{4}\\5/6&7/8\end{bmatrix}
+  - \begin{bmatrix}1/2&3/4\\\frac{5}{6}&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}1/2&3/4\\\frac{5}{6}&7/8\end{bmatrix}
+  - \begin{bmatrix}1/2&3/4\\5/6&\frac{7}{8}\end{bmatrix}
+  - \begin{bmatrix}1/2&3/4\\5/6&7/8\end{bmatrix}
+- id: h10
+  file: tasks/formula_hard_v1/real/h10.png
+  sha256: ed7ab1785db83878
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{vmatrix}1&x&x^2\\1&y&y^2\\1&t&t^2\end{vmatrix}
+- id: h11
+  file: tasks/formula_hard_v1/real/h11.png
+  sha256: 6a8c341c95ce4f1d
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: small fractions slanted
+  accepted:
+  - \frac{3x+\frac{2}{y}}{5-\frac{x}{4}}
+  - \frac{3x+\frac{2}{y}}{5-x/4}
+  - \frac{3x+2/y}{5-\frac{x}{4}}
+  - \frac{3x+2/y}{5-x/4}
+- id: h12
+  file: tasks/formula_hard_v1/real/h12.png
+  sha256: cf400f5f8ba06fa1
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sqrt{7+\sqrt{3+\sqrt{2}}}
+- id: h13
+  file: tasks/formula_hard_v1/real/h13.png
+  sha256: 12646f8dec98adf5
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sqrt[4]{\frac{a^3}{b^5}}
+- id: h14
+  file: tasks/formula_hard_v1/real/h14.png
+  sha256: df989cffd0248457
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{\sqrt{x+9}-3}{x}
+- id: h15
+  file: tasks/formula_hard_v1/real/h15.png
+  sha256: c92ccdc085076b20
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{1}{2+\frac{3}{4+\frac{5}{6}}}
+- id: h16
+  file: tasks/formula_hard_v1/real/h16.png
+  sha256: a0295c92cf052330
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: c touches a light edge
+  accepted:
+  - y=\frac{-5\pm\sqrt{b^2-7ac}}{3a}
+- id: h17
+  file: tasks/formula_hard_v1/real/h17.png
+  sha256: 21719a3a98a3eddb
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{(a+b)^3}{(a-b)^2}
+- id: h18
+  file: tasks/formula_hard_v1/real/h18.png
+  sha256: 94c36117e1507258
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sqrt{(m-n)^2+(p-q)^2}
+- id: h19
+  file: tasks/formula_hard_v1/real/h19.png
+  sha256: b5021efa94a03e58
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{x^{2n}}{(2n)!}
+- id: h20
+  file: tasks/formula_hard_v1/real/h20.png
+  sha256: 3f165da950c40bc9
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: s looks the same as 5
+  accepted:
+  - \left(\frac{r}{s}\right)^{\frac{3}{5}}
+  - \left(\frac{r}{5}\right)^{\frac{3}{5}}
+- id: h21
+  file: tasks/formula_hard_v1/real/h21.png
+  sha256: 63ea4ea32f3ddb55
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sum_{i=2}^{n-1}\frac{i+3}{i^2}
+  - \sum^{n-1}_{i=2}\frac{i+3}{i^2}
+  - \sum\limits_{i=2}^{n-1}\frac{i+3}{i^2}
+  - \sum\limits^{n-1}_{i=2}\frac{i+3}{i^2}
+- id: h22
+  file: tasks/formula_hard_v1/real/h22.png
+  sha256: 35399f42124ec951
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: k looks like K
+  accepted:
+  - \prod_{k=0}^{m}\left(1-\frac{x^2}{k+4}\right)
+  - \prod^{m}_{k=0}\left(1-\frac{x^2}{k+4}\right)
+  - \prod\limits_{k=0}^{m}\left(1-\frac{x^2}{k+4}\right)
+  - \prod\limits^{m}_{k=0}\left(1-\frac{x^2}{k+4}\right)
+  - \prod_{K=0}^{m}\left(1-\frac{x^2}{K+4}\right)
+  - \prod^{m}_{K=0}\left(1-\frac{x^2}{K+4}\right)
+  - \prod\limits_{K=0}^{m}\left(1-\frac{x^2}{K+4}\right)
+  - \prod\limits^{m}_{K=0}\left(1-\frac{x^2}{K+4}\right)
+- id: h23
+  file: tasks/formula_hard_v1/real/h23.png
+  sha256: f70d53cf5412a3a5
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: a stray bracket after dt is cropped out
+  accepted:
+  - \int_{-2}^{5}(3t^2-t)\,dt
+  - \int^{5}_{-2}(3t^2-t)\,dt
+  - \int\limits_{-2}^{5}(3t^2-t)\,dt
+  - \int\limits^{5}_{-2}(3t^2-t)\,dt
+- id: h24
+  file: tasks/formula_hard_v1/real/h24.png
+  sha256: 872c9459b68c5176
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \int_{0}^{\infty}x^4e^{-6x}\,dx
+  - \int^{\infty}_{0}x^4e^{-6x}\,dx
+  - \int\limits_{0}^{\infty}x^4e^{-6x}\,dx
+  - \int\limits^{\infty}_{0}x^4e^{-6x}\,dx
+- id: h25
+  file: tasks/formula_hard_v1/real/h25.png
+  sha256: 0a7aff3c86bf802f
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \lim_{x\to 3}\frac{x^2-9}{x-3}
+  - \lim_{x\rightarrow 3}\frac{x^2-9}{x-3}
+  - \lim\limits_{x\to 3}\frac{x^2-9}{x-3}
+  - \lim\limits_{x\rightarrow 3}\frac{x^2-9}{x-3}
+- id: h26
+  file: tasks/formula_hard_v1/real/h26.png
+  sha256: 6fdb848f92a591f4
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sum_{i=1}^{m}\sum_{j=1}^{n}a_{ij}b_{ji}
+  - \sum^{m}_{i=1}\sum_{j=1}^{n}a_{ij}b_{ji}
+  - \sum_{i=1}^{m}\sum^{n}_{j=1}a_{ij}b_{ji}
+  - \sum^{m}_{i=1}\sum^{n}_{j=1}a_{ij}b_{ji}
+  - \sum\limits_{i=1}^{m}\sum\limits_{j=1}^{n}a_{ij}b_{ji}
+  - \sum^{m}_{i=1}\sum\limits_{j=1}^{n}a_{ij}b_{ji}
+  - \sum\limits_{i=1}^{m}\sum^{n}_{j=1}a_{ij}b_{ji}
+  - \sum\limits^{m}_{i=1}\sum_{j=1}^{n}a_{ij}b_{ji}
+  - \sum_{i=1}^{m}\sum\limits^{n}_{j=1}a_{ij}b_{ji}
+  - \sum\limits^{m}_{i=1}\sum\limits^{n}_{j=1}a_{ij}b_{ji}
+  - \sum\limits^{m}_{i=1}\sum\limits_{j=1}^{n}a_{ij}b_{ji}
+  - \sum\limits_{i=1}^{m}\sum\limits^{n}_{j=1}a_{ij}b_{ji}
+- id: h27
+  file: tasks/formula_hard_v1/real/h27.png
+  sha256: 50da426cf2661958
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: +1 is on the line, not in the subscript; f looks like F
+  accepted:
+  - x_n+1=x_n-\frac{f(x_n)}{f'(x_n)}
+  - x_n+1=x_n-\frac{f(x_n)}{f^{\prime}(x_n)}
+  - x_n+1=x_n-\frac{F(x_n)}{F'(x_n)}
+  - x_n+1=x_n-\frac{F(x_n)}{F^{\prime}(x_n)}
+- id: h28
+  file: tasks/formula_hard_v1/real/h28.png
+  sha256: 673db532782d898b
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - e^{-\frac{(x-4)^2}{18}}
+- id: h29
+  file: tasks/formula_hard_v1/real/h29.png
+  sha256: 5af554a26229a72f
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \int_{0}^{1}\int_{0}^{y}xy^3\,dx\,dy
+  - \int^{1}_{0}\int_{0}^{y}xy^3\,dx\,dy
+  - \int_{0}^{1}\int^{y}_{0}xy^3\,dx\,dy
+  - \int^{1}_{0}\int^{y}_{0}xy^3\,dx\,dy
+  - \int\limits_{0}^{1}\int\limits_{0}^{y}xy^3\,dx\,dy
+  - \int^{1}_{0}\int\limits_{0}^{y}xy^3\,dx\,dy
+  - \int\limits_{0}^{1}\int^{y}_{0}xy^3\,dx\,dy
+  - \int\limits^{1}_{0}\int_{0}^{y}xy^3\,dx\,dy
+  - \int_{0}^{1}\int\limits^{y}_{0}xy^3\,dx\,dy
+  - \int\limits^{1}_{0}\int\limits^{y}_{0}xy^3\,dx\,dy
+  - \int\limits^{1}_{0}\int\limits_{0}^{y}xy^3\,dx\,dy
+  - \int\limits_{0}^{1}\int\limits^{y}_{0}xy^3\,dx\,dy
+- id: h30
+  file: tasks/formula_hard_v1/real/h30.png
+  sha256: 1c42642640f30912
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: k looks like K
+  accepted:
+  - T_{i,j}^{(k+1)}=\frac{1}{4}T_{i-1,j}^{(k)}
+  - T^{(k+1)}_{i,j}=\frac{1}{4}T_{i-1,j}^{(k)}
+  - T_{i,j}^{(k+1)}=\frac{1}{4}T^{(k)}_{i-1,j}
+  - T^{(k+1)}_{i,j}=\frac{1}{4}T^{(k)}_{i-1,j}
+  - T_{i,j}^{(K+1)}=\frac{1}{4}T_{i-1,j}^{(K)}
+  - T^{(K+1)}_{i,j}=\frac{1}{4}T_{i-1,j}^{(K)}
+  - T_{i,j}^{(K+1)}=\frac{1}{4}T^{(K)}_{i-1,j}
+  - T^{(K+1)}_{i,j}=\frac{1}{4}T^{(K)}_{i-1,j}
+- id: h31
+  file: tasks/formula_hard_v1/real/h31.png
+  sha256: d441335330f4c79d
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \lambda=\frac{h}{mv}
+- id: h32
+  file: tasks/formula_hard_v1/real/h32.png
+  sha256: dc96806e59839098
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \rho gh+\frac{1}{2}\rho v^2=P
+- id: h33
+  file: tasks/formula_hard_v1/real/h33.png
+  sha256: 2d4b2a01baf731d2
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: k looks like K
+  accepted:
+  - \omega=\sqrt{\frac{k}{m}}
+  - \omega=\sqrt{\frac{K}{m}}
+- id: h34
+  file: tasks/formula_hard_v1/real/h34.png
+  sha256: 2d22dc3b575937e8
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \mu\pm 3\frac{\sigma}{\sqrt{n}}
+- id: h35
+  file: tasks/formula_hard_v1/real/h35.png
+  sha256: 5e3368ae03620989
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - E=\hbar\omega\left(n+\frac{1}{2}\right)
+- id: h36
+  file: tasks/formula_hard_v1/real/h36.png
+  sha256: b99a3d774e83cc1a
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{\partial^2u}{\partial x^2}-\frac{\partial u}{\partial t}=0
+- id: h37
+  file: tasks/formula_hard_v1/real/h37.png
+  sha256: f8b163e2f28ab720
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \nabla\cdot\vec{E}=\frac{\rho}{\epsilon_0}
+  - \nabla\cdot\vec{E}=\frac{\rho}{\varepsilon_0}
+  - \nabla\cdot\overrightarrow{E}=\frac{\rho}{\epsilon_0}
+  - \nabla\cdot\overrightarrow{E}=\frac{\rho}{\varepsilon_0}
+- id: h38
+  file: tasks/formula_hard_v1/real/h38.png
+  sha256: bad92f92c310d1e5
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \theta\in[0,2\pi)
+- id: h39
+  file: tasks/formula_hard_v1/real/h39.png
+  sha256: b5e166eaea49b4f7
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - '|x-\xi|<\delta'
+  - \lvert x-\xi\rvert <\delta
+  - \vert x-\xi\vert <\delta
+- id: h40
+  file: tasks/formula_hard_v1/real/h40.png
+  sha256: e9226c079d6a486b
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - A\cup(B\cap C)\neq\emptyset
+  - A\cup(B\cap C)\neq\varnothing
+  - A\cup(B\cap C)\ne\emptyset
+  - A\cup(B\cap C)\ne\varnothing
+- id: h41
+  file: tasks/formula_hard_v1/real/h41.png
+  sha256: 27faf238a69e099e
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - f(x)=\begin{cases}x^2&x<1\\3-x&x\geq 1\end{cases}
+  - f(x)=\begin{cases}x^2&x<1\\3-x&x\ge 1\end{cases}
+  - f(x)=\begin{cases}x^2&x<1\\3-x&x\geqslant 1\end{cases}
+  - f(x)=\begin{cases}x^2\quad x<1\\3-x\quad x\geq 1\end{cases}
+  - f(x)=\begin{cases}x^2\quad x<1\\3-x\quad x\ge 1\end{cases}
+  - f(x)=\begin{cases}x^2\quad x<1\\3-x\quad x\geqslant 1\end{cases}
+  - f(x)=\left\{\begin{array}{ll}x^2&x<1\\3-x&x\geq 1\end{array}\right.
+  - f(x)=\left\{\begin{array}{ll}x^2&x<1\\3-x&x\ge 1\end{array}\right.
+  - f(x)=\left\{\begin{array}{ll}x^2&x<1\\3-x&x\geqslant 1\end{array}\right.
+  - f(x)=\left\{\begin{array}{ll}x^2\quad x<1\\3-x\quad x\geq 1\end{array}\right.
+  - f(x)=\left\{\begin{array}{ll}x^2\quad x<1\\3-x\quad x\ge 1\end{array}\right.
+  - f(x)=\left\{\begin{array}{ll}x^2\quad x<1\\3-x\quad x\geqslant 1\end{array}\right.
+- id: h42
+  file: tasks/formula_hard_v1/real/h42.png
+  sha256: ccb534908d38c1ba
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \begin{cases}2x+3y=7\\x-4y=-2\end{cases}
+  - \left\{\begin{array}{l}2x+3y=7\\x-4y=-2\end{array}\right.
+  - \left\{\begin{aligned}2x+3y=7\\x-4y=-2\end{aligned}\right.
+- id: h43
+  file: tasks/formula_hard_v1/real/h43.png
+  sha256: a08d5569b925fb77
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{dy}{dx}=\frac{3x^2-2y}{2x+5y^4}
+- id: h44
+  file: tasks/formula_hard_v1/real/h44.png
+  sha256: 6ee4e7a9068535ef
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: C looks like c
+  accepted:
+  - P(C|D)=\frac{P(C\cap D)}{P(D)}
+  - P(C\mid D)=\frac{P(C\cap D)}{P(D)}
+  - P(C\vert D)=\frac{P(C\cap D)}{P(D)}
+  - P(c|D)=\frac{P(c\cap D)}{P(D)}
+  - P(c\mid D)=\frac{P(c\cap D)}{P(D)}
+  - P(c\vert D)=\frac{P(c\cap D)}{P(D)}
+- id: h45
+  file: tasks/formula_hard_v1/real/h45.png
+  sha256: 9a27d95eac4939bc
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \log_3(x+5)-\log_3(x-1)=2
+- id: h46
+  file: tasks/formula_hard_v1/real/h46.png
+  sha256: 00a23acfc9228030
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sin(3\alpha)=3\sin\alpha-4\sin^3\alpha
+- id: h47
+  file: tasks/formula_hard_v1/real/h47.png
+  sha256: 5a591aea056682b8
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \int\frac{5x+1}{x^2+4x-6}\,dx
+- id: h48
+  file: tasks/formula_hard_v1/real/h48.png
+  sha256: a57f5374e2ee5ea7
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\overline{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum^{n}_{i=1}(x_i-\overline{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum\limits_{i=1}^{n}(x_i-\overline{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum\limits^{n}_{i=1}(x_i-\overline{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum^{n}_{i=1}(x_i-\bar{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum\limits_{i=1}^{n}(x_i-\bar{x})^2}
+  - \sqrt{\frac{1}{n-1}\sum\limits^{n}_{i=1}(x_i-\bar{x})^2}
+- id: h49
+  file: tasks/formula_hard_v1/real/h49.png
+  sha256: 75067be9d0218d3c
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  note: +1 is on the line, not in the subscript
+  accepted:
+  - '|\frac{a_n+1}{a_n}|\leq \frac{2}{3}'
+  - '|\frac{a_n+1}{a_n}|\le \frac{2}{3}'
+  - '|\frac{a_n+1}{a_n}|\leqslant \frac{2}{3}'
+  - \lvert \frac{a_n+1}{a_n}\rvert \leq \frac{2}{3}
+  - \lvert \frac{a_n+1}{a_n}\rvert \le \frac{2}{3}
+  - \lvert \frac{a_n+1}{a_n}\rvert \leqslant \frac{2}{3}
+  - \vert \frac{a_n+1}{a_n}\vert \leq \frac{2}{3}
+  - \vert \frac{a_n+1}{a_n}\vert \le \frac{2}{3}
+  - \vert \frac{a_n+1}{a_n}\vert \leqslant \frac{2}{3}
+- id: h50
+  file: tasks/formula_hard_v1/real/h50.png
+  sha256: 75d8a0f348c05c55
+  source: handwritten by the user, photo 2026-12-27
+  level: hard
+  accepted:
+  - \frac{a}{\sin A}=\frac{b}{\sin B}=2R

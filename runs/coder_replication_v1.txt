@@ -1,0 +1,62 @@
+﻿================================================================================
+REPLICATION: first-pass (3 runs, majority) vs re-measure (1 run)
+First-pass run_id:  20261109T212112Z_728c4f26
+Re-measure run_id:  20261109T224701Z_728c4f26
+================================================================================
+
+deepseek-coder:6.7b
+  first-pass: 11/17  tps=63.5  vram=7778MB[api]
+  re-measure: 12/17  tps=64.3  vram=8017MB
+  DISAGREE  roman_to_int                 fp=0  rm=1
+
+deepseek-r1:8b
+  first-pass: 16/17  tps=48.0  vram=6019MB[api]
+  re-measure: 14/17  tps=44.5  vram=6151MB
+  DISAGREE  lookup_user                  fp=1  rm=0
+  DISAGREE  parse_duration               fp=1  rm=0
+  TIMEOUT in re-measure: camel_to_snake, parse_duration
+
+gemma4:e4b
+  first-pass: 16/17  tps=189.3  vram=475MB[api]
+  re-measure: 16/17  tps=192.0  vram=4909MB
+  all tasks agree
+
+granite4.1:8b
+  first-pass: 16/17  tps=48.9  vram=6386MB[api]
+  re-measure: 16/17  tps=49.1  vram=6521MB
+  all tasks agree
+
+llama3.1:8b
+  first-pass: 14/17  tps=49.9  vram=5675MB[api]
+  re-measure: 14/17  tps=54.7  vram=5809MB
+  all tasks agree
+
+mistral-nemo:12b
+  first-pass: 14/17  tps=38.3  vram=7920MB[api]
+  re-measure: 13/17  tps=38.6  vram=8055MB
+  DISAGREE  camel_to_snake               fp=1  rm=0
+
+mistral:7b
+  first-pass: 11/17  tps=55.1  vram=5369MB[api]
+  re-measure: 11/17  tps=58.2  vram=5503MB
+  all tasks agree
+
+phi3.5:latest
+  first-pass: 9/17  tps=102.0  vram=5253MB[api]
+  re-measure: 7/17  tps=105.5  vram=5380MB
+  DISAGREE  dedupe_keep_order            fp=1  rm=0
+  DISAGREE  word_count                   fp=1  rm=0
+
+qwen2.5-coder:7b
+  first-pass: 16/17  tps=53.0  vram=4910MB[api]
+  re-measure: 15/17  tps=58.0  vram=5044MB
+  DISAGREE  fix_off_by_one               fp=1  rm=0
+
+qwen3.5:9b
+  first-pass: 17/17  tps=46.1  vram=5478MB[api]
+  re-measure: 17/17  tps=46.6  vram=6610MB
+  all tasks agree
+
+================================================================================
+Re-measure timeouts (all models):
+  deepseek-r1:8b: camel_to_snake, parse_duration

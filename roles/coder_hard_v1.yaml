@@ -1,0 +1,318 @@
+# Harder coder task set — held out, not scored against.
+#
+# PURPOSE: estimate performance on harder tasks.
+# Built from task CATEGORIES (edge cases, off-by-one, parsing,
+# mutation, recursion) BEFORE seeing any hard-task model outputs.
+# Categories were informed by coder first-pass failure types (parse_duration
+# showed int-on-unit errors, merge_intervals showed mutation errors, etc.)
+# — not blind to failure types, but blind to which specific models fail what.
+# Frozen at first commit of this file. Do NOT edit after first run row
+# exists for this role_file_hash.
+#
+# RULES:
+# - Each task has a known-good and a plausible-wrong solution (see notes).
+# - Checks are deterministic (python_tests only here).
+# - Both solutions were run against the tests before freezing (see NOTES.md).
+#
+# AUTHORIZATION: tasks authored 2026-11-09. No model runs have been
+# performed. Requires explicit "go" before any model run.
+
+role_id: coder_hard
+description: Harder Python coding tasks for coder benchmarking
+
+requires:
+  capabilities: [text]
+  min_context: 8192
+
+runtime:
+  temperature: 0.2
+  timeout_s: 120
+  runs_per_task: 3
+  think: false                 # pre-run bug fix 2026-11-10: original omitted runtime block
+
+scoring:
+  min_pass_rate: 0.5
+
+tasks:
+
+  # ── CATEGORY: edge cases ────────────────────────────────────────────
+
+  - id: rotate_list
+    description: Rotate a list right by k steps (handles negatives and k >= len)
+    prompt: |
+      Write a Python function:
+        def rotate(lst: list, k: int) -> list
+      Returns a new list rotated RIGHT by k positions.
+      rotate([1,2,3,4,5], 2) == [4,5,1,2,3]
+      rotate([1,2,3], 0)     == [1,2,3]
+      rotate([1,2,3], 3)     == [1,2,3]
+      rotate([1,2,3], -1)    == [2,3,1]
+      rotate([], 5)           == []
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert rotate([1,2,3,4,5], 2) == [4,5,1,2,3]
+        assert rotate([1,2,3], 0) == [1,2,3]
+        assert rotate([1,2,3], 3) == [1,2,3]
+        assert rotate([1,2,3], -1) == [2,3,1]
+        assert rotate([], 5) == []
+        assert rotate([1], 100) == [1]
+        assert rotate([1,2,3,4,5], 7) == [4,5,1,2,3]
+    # known-good: def rotate(lst, k): if not lst: return []; k = -k % len(lst); return lst[k:] + lst[:k]
+    # known-wrong: def rotate(lst, k): return lst[-k:] + lst[:-k]  (fails negative k, empty list)
+
+  - id: sliding_window_max
+    description: Maximum value in each sliding window of size k
+    prompt: |
+      Write a Python function:
+        def sliding_window_max(nums: list[int], k: int) -> list[int]
+      Returns a list of the maximum value in each contiguous window of size k.
+      sliding_window_max([1,3,-1,-3,5,3,6,7], 3) == [3,3,5,5,6,7]
+      sliding_window_max([1], 1) == [1]
+      sliding_window_max([4,3,2,1], 2) == [4,3,2]
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert sliding_window_max([1,3,-1,-3,5,3,6,7], 3) == [3,3,5,5,6,7]
+        assert sliding_window_max([1], 1) == [1]
+        assert sliding_window_max([4,3,2,1], 2) == [4,3,2]
+        assert sliding_window_max([1,1,1,1], 2) == [1,1,1]
+        assert sliding_window_max([-1,-2,-3], 1) == [-1,-2,-3]
+    # known-good: [max(nums[i:i+k]) for i in range(len(nums)-k+1)]
+    # known-wrong: range(len(nums)-k) — off by one, misses last window
+
+  # ── CATEGORY: off-by-one / boundary ─────────────────────────────────
+
+  - id: nth_element
+    description: Return the nth element counting from 1 (1-indexed), with negative indexing
+    prompt: |
+      Write a Python function:
+        def nth(lst: list, n: int) -> object
+      Returns the nth element counting from 1 (not 0).
+      Negative n counts from the end: n=-1 is the last element.
+      Raises IndexError for n==0 or when |n| > len(lst).
+      nth([10,20,30], 1)  == 10
+      nth([10,20,30], 3)  == 30
+      nth([10,20,30], -1) == 30
+      nth([10,20,30], -3) == 10
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert nth([10,20,30], 1) == 10
+        assert nth([10,20,30], 3) == 30
+        assert nth([10,20,30], -1) == 30
+        assert nth([10,20,30], -3) == 10
+        try:
+          nth([10,20,30], 0)
+          assert False, "should raise IndexError"
+        except IndexError:
+          pass
+        try:
+          nth([10,20,30], 4)
+          assert False, "should raise IndexError"
+        except IndexError:
+          pass
+        try:
+          nth([10,20,30], -4)
+          assert False, "should raise IndexError"
+        except IndexError:
+          pass
+    # known-good: def nth(lst, n): if n==0 or abs(n)>len(lst): raise IndexError; return lst[n-1] if n>0 else lst[n]
+    # known-wrong: def nth(lst, n): return lst[n-1]  (fails n=0, negative, out-of-range)
+
+  - id: bisect_insert
+    description: Return index where value should be inserted to keep list sorted (no stdlib)
+    prompt: |
+      Write a Python function:
+        def bisect_insert(sorted_list: list[int], value: int) -> int
+      Returns the index at which `value` should be inserted into `sorted_list`
+      to keep it sorted in ascending order. If `value` already exists, return
+      the index AFTER the last occurrence (insert on the right).
+      Do NOT use the bisect module.
+      bisect_insert([1,3,5,7], 4)  == 2
+      bisect_insert([1,3,5,7], 1)  == 1
+      bisect_insert([1,3,5,7], 7)  == 4
+      bisect_insert([], 5)          == 0
+      bisect_insert([2,2,2], 2)     == 3
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert bisect_insert([1,3,5,7], 4) == 2
+        assert bisect_insert([1,3,5,7], 1) == 1
+        assert bisect_insert([1,3,5,7], 7) == 4
+        assert bisect_insert([], 5) == 0
+        assert bisect_insert([2,2,2], 2) == 3
+        assert bisect_insert([1,3,5,7], 0) == 0
+        assert bisect_insert([1,3,5,7], 8) == 4
+    # known-good: standard binary search, right-insertion (hi=len, cond: lst[mid] <= value)
+    # known-wrong: left-insertion (hi=len, cond: lst[mid] < value) — fails duplicate test
+
+  # ── CATEGORY: parsing ────────────────────────────────────────────────
+
+  - id: parse_key_value
+    description: Parse a key=value string into a dict, handling quoted values and spaces
+    prompt: |
+      Write a Python function:
+        def parse_kv(s: str) -> dict[str, str]
+      Parses a string of the form:  key1=val1 key2="val two" key3=val3
+      Rules:
+        - Keys and unquoted values contain no spaces.
+        - Quoted values (double quotes) may contain spaces.
+        - Keys and values are separated by '='.
+        - Pairs are whitespace-separated (outside of quoted values).
+      parse_kv('a=1 b=2')           == {'a': '1', 'b': '2'}
+      parse_kv('x="hello world"')   == {'x': 'hello world'}
+      parse_kv('a=1 b="two three" c=4') == {'a': '1', 'b': 'two three', 'c': '4'}
+      parse_kv('')                   == {}
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert parse_kv('a=1 b=2') == {'a': '1', 'b': '2'}
+        assert parse_kv('x="hello world"') == {'x': 'hello world'}
+        assert parse_kv('a=1 b="two three" c=4') == {'a': '1', 'b': 'two three', 'c': '4'}
+        assert parse_kv('') == {}
+        assert parse_kv('key=value') == {'key': 'value'}
+        assert parse_kv('x="a b c" y=d') == {'x': 'a b c', 'y': 'd'}
+    # known-good: use shlex.split or manual state-machine; split on = after tokenizing
+    # known-wrong: s.split() then split on '=' — splits inside quoted values
+
+  - id: parse_csv_line
+    description: Parse one CSV line handling quoted fields that contain commas
+    prompt: |
+      Write a Python function:
+        def parse_csv_line(line: str) -> list[str]
+      Parses a single CSV line into fields.
+      Quoted fields (double quotes) may contain commas.
+      Quotes at field boundaries are stripped; content is returned as-is.
+      parse_csv_line('a,b,c')             == ['a', 'b', 'c']
+      parse_csv_line('"a,b",c')           == ['a,b', 'c']
+      parse_csv_line('1,"two,three",4')   == ['1', 'two,three', '4']
+      parse_csv_line('')                  == ['']
+      parse_csv_line('"",b')             == ['', 'b']
+      Return only the function, no imports needed. Do not use the csv module.
+    check:
+      type: python_tests
+      tests: |
+        assert parse_csv_line('a,b,c') == ['a', 'b', 'c']
+        assert parse_csv_line('"a,b",c') == ['a,b', 'c']
+        assert parse_csv_line('1,"two,three",4') == ['1', 'two,three', '4']
+        assert parse_csv_line('') == ['']
+        assert parse_csv_line('"",b') == ['', 'b']
+        assert parse_csv_line('"only"') == ['only']
+    # known-good: state machine tracking in-quote flag
+    # known-wrong: line.split(',') then strip quotes — splits inside quoted commas
+
+  # ── CATEGORY: mutation / aliasing ───────────────────────────────────
+
+  - id: deep_merge
+    description: Recursively merge two dicts; right-side values win for non-dict conflicts
+    prompt: |
+      Write a Python function:
+        def deep_merge(base: dict, override: dict) -> dict
+      Returns a NEW dict that is a deep merge of base and override.
+      - If a key exists in both and both values are dicts, merge recursively.
+      - Otherwise, override's value wins.
+      - Does NOT mutate base or override.
+      deep_merge({'a': 1}, {'b': 2})                  == {'a': 1, 'b': 2}
+      deep_merge({'a': {'x': 1}}, {'a': {'y': 2}})   == {'a': {'x': 1, 'y': 2}}
+      deep_merge({'a': 1}, {'a': 2})                  == {'a': 2}
+      deep_merge({'a': {'x': 1}}, {'a': 'flat'})      == {'a': 'flat'}
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert deep_merge({'a': 1}, {'b': 2}) == {'a': 1, 'b': 2}
+        assert deep_merge({'a': {'x': 1}}, {'a': {'y': 2}}) == {'a': {'x': 1, 'y': 2}}
+        assert deep_merge({'a': 1}, {'a': 2}) == {'a': 2}
+        assert deep_merge({'a': {'x': 1}}, {'a': 'flat'}) == {'a': 'flat'}
+        base = {'a': {'x': 1}}
+        override = {'a': {'y': 2}}
+        result = deep_merge(base, override)
+        assert base == {'a': {'x': 1}}, "base must not be mutated"
+        assert override == {'a': {'y': 2}}, "override must not be mutated"
+        assert deep_merge({}, {'a': 1}) == {'a': 1}
+        assert deep_merge({'a': 1}, {}) == {'a': 1}
+    # known-good: recursive copy with isinstance(v, dict) checks
+    # known-wrong: base.update(override) — mutates base and doesn't recurse
+
+  - id: flatten_nested
+    description: Flatten arbitrarily nested lists into a single flat list
+    prompt: |
+      Write a Python function:
+        def flatten(nested) -> list
+      Flattens a nested list of any depth into a single flat list.
+      Non-list values are kept as-is.
+      flatten([1, [2, 3], [4, [5, 6]]]) == [1, 2, 3, 4, 5, 6]
+      flatten([])                        == []
+      flatten([1, 2, 3])                 == [1, 2, 3]
+      flatten([[[]]])                    == []
+      flatten([1, [2, [3, [4]]]])        == [1, 2, 3, 4]
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert flatten([1, [2, 3], [4, [5, 6]]]) == [1, 2, 3, 4, 5, 6]
+        assert flatten([]) == []
+        assert flatten([1, 2, 3]) == [1, 2, 3]
+        assert flatten([[[]]]) == []
+        assert flatten([1, [2, [3, [4]]]]) == [1, 2, 3, 4]
+        assert flatten([[1, 2], [3, 4]]) == [1, 2, 3, 4]
+    # known-good: recursive isinstance(item, list) check with result accumulator
+    # known-wrong: sum(nested, []) — only one level deep
+
+  # ── CATEGORY: recursion / tree ───────────────────────────────────────
+
+  - id: tree_height
+    description: Compute the height of a binary tree given as nested dicts
+    prompt: |
+      Write a Python function:
+        def tree_height(node) -> int
+      Computes the height of a binary tree.
+      A node is a dict with optional 'left' and 'right' keys pointing to child nodes.
+      Height of None (empty tree) is 0. Height of a leaf is 1.
+      tree_height(None) == 0
+      tree_height({'val': 1}) == 1
+      tree_height({'val': 1, 'left': {'val': 2}, 'right': {'val': 3}}) == 2
+      tree_height({'val': 1, 'left': {'val': 2, 'left': {'val': 4}}}) == 3
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert tree_height(None) == 0
+        assert tree_height({'val': 1}) == 1
+        assert tree_height({'val': 1, 'left': {'val': 2}, 'right': {'val': 3}}) == 2
+        assert tree_height({'val': 1, 'left': {'val': 2, 'left': {'val': 4}}}) == 3
+        assert tree_height({'val': 1, 'right': {'val': 2, 'right': {'val': 3, 'right': {'val': 4}}}}) == 4
+        assert tree_height({'val': 1, 'left': {'val': 2}, 'right': {'val': 3, 'right': {'val': 4}}}) == 3
+    # known-good: 0 if not node else 1 + max(tree_height(node.get('left')), tree_height(node.get('right')))
+    # known-wrong: 1 if node else 0 — leaf-only height, no recursion
+
+  - id: count_paths
+    description: Count paths in a grid from top-left to bottom-right moving only right or down
+    prompt: |
+      Write a Python function:
+        def count_paths(m: int, n: int) -> int
+      Returns the number of unique paths in an m-row by n-column grid from the
+      top-left cell to the bottom-right cell, moving only RIGHT or DOWN at each step.
+      count_paths(1, 1) == 1
+      count_paths(2, 2) == 2
+      count_paths(3, 3) == 6
+      count_paths(3, 7) == 28
+      Return only the function, no imports needed.
+    check:
+      type: python_tests
+      tests: |
+        assert count_paths(1, 1) == 1
+        assert count_paths(2, 2) == 2
+        assert count_paths(3, 3) == 6
+        assert count_paths(3, 7) == 28
+        assert count_paths(1, 5) == 1
+        assert count_paths(5, 1) == 1
+        assert count_paths(4, 4) == 20
+    # known-good: dp[i][j] = dp[i-1][j] + dp[i][j-1]; dp[0][j]=dp[i][0]=1
+    # known-wrong: dp table with m+1 x n+1, off-by-one in filling — wrong for m or n == 1

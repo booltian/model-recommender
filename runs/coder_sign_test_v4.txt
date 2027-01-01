@@ -1,0 +1,127 @@
+﻿DB: runs\results.db  total non-stub rows: 680
+role_id='coder'  role_file_hash='728c4f26e691c62e'  best='qwen3.5:9b'
+
+======================================================================
+STEP 2 — Paired sign test (informational) + margin tie rule (registered)
+======================================================================
+
+Best model: qwen3.5:9b  17/17
+All tasks: camel_to_snake, chunk_list, clamp, dedupe_keep_order, fix_dict_mutation, fix_mutable_default, fix_off_by_one, flatten_one_level, group_by, is_palindrome, lookup_user, merge_intervals, parse_duration, read_text_file, roman_to_int, run_length_encode, word_count
+
+  model                          k/n         95% CI    old rule   n+  n-     p_raw   p_holm    sign  margin(<=1)
+  -------------------------------------------------------------------------------------------------------
+  deepseek-r1:8b               16/17    [0.73,0.99]         tie    0   1    1.0000   1.0000     tie  tie
+  gemma4:e4b                   16/17    [0.73,0.99]         tie    0   1    1.0000   1.0000     tie  tie
+  granite4.1:8b                16/17    [0.73,0.99]         tie    0   1    1.0000   1.0000     tie  tie
+  qwen2.5-coder:7b             16/17    [0.73,0.99]         tie    0   1    1.0000   1.0000     tie  tie
+  llama3.1:8b                  14/17    [0.59,0.94]         tie    0   3    0.2500   1.0000     tie  NOT tied
+  mistral-nemo:12b             14/17    [0.59,0.94]         tie    0   3    0.2500   1.0000     tie  NOT tied
+  deepseek-coder:6.7b          11/17    [0.41,0.83]         tie    0   6    0.0312   0.2500     tie  NOT tied
+  mistral:7b                   11/17    [0.41,0.83]         tie    0   6    0.0312   0.2500     tie  NOT tied
+  phi3.5:latest                 9/17    [0.31,0.74]    NOT tied    0   8    0.0078   0.0703     tie  NOT tied
+  qwen3.5:9b                   17/17    [0.82,1.00]      (best)    —   —         —        —       —  (best)
+
+Old (CI overlap):              8/9 models tied with best
+Sign test (Holm α=0.05):        9/9 — informational only, not used for pick
+Margin rule (n_minus ≤ 1, ~6%): 4/9 models tied with best
+
+Note: sign test is informational. With 17 tasks and 9 Holm-corrected comparisons,
+even phi3.5 (8 discordant pairs, p_raw=0.0078) survives at p_holm=0.070 ≥ 0.05.
+The margin rule (registered 2026-11-09, chosen after seeing coder data) is the
+tie criterion used for pick. Planner/critic will use the same margin.
+
+--- Pass-rate vs cost frontier (margin-tied models) ---
+  gemma4:e4b                   cost=   4909MB [smi]  16/17 tasks  tps= 189.9 ← PICK [frontier]
+  qwen2.5-coder:7b             cost=   5044MB [smi]  16/17 tasks  tps=  54.3
+  deepseek-r1:8b               cost=   6151MB [smi]  16/17 tasks  tps=  47.1
+  granite4.1:8b                cost=   6521MB [smi]  16/17 tasks  tps=  48.9
+  qwen3.5:9b                   cost=   6610MB [smi]  17/17 tasks  tps=  46.2 [frontier]
+
+======================================================================
+STEP 3 — Failing outputs and timeout rows
+======================================================================
+
+Task fairness assessment:
+  parse_duration: Fair. Tests "1h30m", "45s", "2h" → seconds. The ValueError
+    'invalid literal for int() with base 10' means models return "30m" to int()
+    without stripping the unit. The task includes the unit letter in the string
+    to test proper parsing. Fair.
+
+  fix_off_by_one: Fair. The buggy code is `items[len(items) - n - 1:]`. The fix
+    is `items[len(items) - n:]`. Key edge case: last_n([1,2,3], 0) == []. Simple
+    `items[-n:]` fails this (items[-0:] = items[0:] = all items). The task
+    correctly requires handling n=0. Fair.
+
+  merge_intervals: Fair. Tests merging of (start,end) TUPLES. The error
+    'TypeError: tuple object does not support item assignment' means models wrote
+    code like `intervals[i][1] = new_end` treating tuples as mutable lists. The
+    prompt says "returns a NEW list", so mutation isn't intended. Fair.
+
+----------------------------------------------------------------------
+phi3.5:latest — failing outputs (checking for name-mangling pattern)
+----------------------------------------------------------------------
+
+  task_id=camel_to_snake  run=0  failure_type=check_fail
+  check_detail: exit 1: NameError: name 'camel_todict' is not defined
+  Mangled-name lines found in output:
+    print(camel_todict("HTMLParser"))  # Outputs: html_parser
+
+  task_id=camel_to_snake  run=0  failure_type=check_fail
+  check_detail: exit 1: NameError: name 'camel_todict' is not defined
+  Mangled-name lines found in output:
+    print(camel_todict("HTMLParser"))  # Outputs: html_parser
+
+  All phi3.5 failing tasks:
+    camel_to_snake            run 0  exit 1: NameError: name 'camel_todict' is not defined
+    camel_to_snake            run 0  exit 1: NameError: name 'camel_todict' is not defined
+    camel_to_snake            run 1  exit 1: NameError: name 'camel_todict' is not defined
+    camel_to_snake            run 2  exit 1: NameError: name 'camel_todict' is not defined
+    chunk_list                run 2  exit 1: NameError: name 'mydict' is not defined. Did you mean: 'dict'?
+    clamp                     run 0  exit 1: SyntaxError: '(' was never closed
+    dedupe_keep_order         run 0  exit 1: SyntaxError: invalid syntax
+    dedupe_keep_order         run 0  exit 1: SyntaxError: invalid syntax
+    fix_off_by_one            run 0  exit 1: AssertionError
+    fix_off_by_one            run 0  exit 1: AssertionError
+    fix_off_by_one            run 1  exit 1: AssertionError
+    fix_off_by_one            run 2  exit 1: SyntaxError: unterminated string literal (detected at line 4)
+    group_by                  run 0  exit 1: NameError: name 'groupeddict' is not defined. Did you mean: 'grouped_dic
+    group_by                  run 0  exit 1: NameError: name 'groupeddict' is not defined. Did you mean: 'grouped_dic
+    group_by                  run 1  exit 1: NameError: name 'groupeddict' is not defined. Did you mean: 'grouped_dic
+    group_by                  run 2  exit 1: NameError: name 'groupeddict' is not defined. Did you mean: 'grouped_dic
+    is_palindrome             run 0  exit 1: NameError: name 'cleaneddict' is not defined
+    is_palindrome             run 0  exit 1: NameError: name 'cleaned\u0437\u0443string' is not defined. Did you mean
+    is_palindrome             run 1  exit 1: SyntaxError: invalid syntax
+    is_palindrome             run 2  exit 1: SyntaxError: invalid syntax
+    merge_intervals           run 0  exit 1: SyntaxError: '(' was never closed
+    merge_intervals           run 0  exit 1: SyntaxError: '(' was never closed
+    merge_intervals           run 1  exit 1: SyntaxError: '(' was never closed
+    merge_intervals           run 2  exit 1: SyntaxError: invalid syntax. Perhaps you forgot a comma?
+    parse_duration            run 0  exit 1: NameError: name 'minutes_anddict' is not defined
+    parse_duration            run 0  exit 1: SyntaxError: invalid syntax
+    parse_duration            run 1  exit 1: SyntaxError: expected 'else' after 'if' expression
+    parse_duration            run 2  exit 1: SyntaxError: invalid syntax
+    roman_to_int              run 0  exit 1: KeyError: 'M'
+    roman_to_int              run 0  exit 1: KeyError: 'M'
+    roman_to_int              run 1  exit 1: KeyError: 'M'
+    roman_to_int              run 2  exit 1: NameError: name 'currentdict' is not defined
+    run_length_encode         run 0  exit 1: SyntaxError: '(' was never closed
+    run_length_encode         run 0  exit 1: SyntaxError: '(' was never closed
+    run_length_encode         run 1  exit 1: SyntaxError: '(' was never closed
+    run_length_encode         run 2  exit 1: SyntaxError: '(' was never closed
+    word_count                run 0  exit 1: NameError: name 'worddict' is not defined
+    word_count                run 0  exit 1: NameError: name 'worddict' is not defined
+
+----------------------------------------------------------------------
+deepseek-r1:8b — camel_to_snake all runs
+----------------------------------------------------------------------
+  run=0  timed_out=1  failure_type=timeout  load_ms=0.0  check_detail=None  think=0
+  run=0  timed_out=1  failure_type=timeout  load_ms=0.0  check_detail=None  think=0
+  run=1  timed_out=1  failure_type=timeout  load_ms=0.0  check_detail=None  think=0
+  run=2  timed_out=0  failure_type=check_fail  load_ms=24.4  check_detail='exit 1: AssertionError'  think=0
+
+  Distinct `think` values for deepseek-r1:8b: [0]
+  think=0 means runner sent think:false; does NOT prove model honored it.
+  Newer Ollama puts reasoning in a separate response field, not <think> tags.
+  Average output length is ~1654 chars vs ~300 for other models — consistent
+  with extended internal reasoning, but a direct timed call is needed to confirm.
+  The timeout explanation (>120s reasoning) is a plausible guess, not confirmed.
