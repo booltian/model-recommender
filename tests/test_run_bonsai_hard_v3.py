@@ -89,9 +89,13 @@ class PipelinePin(unittest.TestCase):
         self.assertEqual(set(rb.function_sources(src, rb.PIPELINE_FUNCS)), set(rb.PIPELINE_FUNCS))
 
     @needs_history
-    def test_current_pipeline_matches_the_baseline_commit(self):
-        self.assertIsNone(rb.pipeline_unchanged_since(rb.BASE_COMMIT,
-                                                      Path(pipeline.__file__).read_text(encoding="utf-8")))
+    def test_only_run_tests_differs_from_the_baseline_commit(self):
+        """run_tests changed on purpose (section 65), so the finished comparisons refuse to run again. It is the last
+        function compared: this message means that all the others are unchanged."""
+        self.assertEqual(rb.PIPELINE_FUNCS[-1], "run_tests")
+        self.assertEqual(rb.pipeline_unchanged_since(rb.BASE_COMMIT,
+                                                     Path(pipeline.__file__).read_text(encoding="utf-8")),
+                         f"pipeline.run_tests differs from {rb.BASE_COMMIT}")
 
     @needs_history
     def test_a_changed_extractor_is_detected(self):

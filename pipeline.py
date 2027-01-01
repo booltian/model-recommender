@@ -30,14 +30,15 @@ implemented yet, so a pick for one of them is reported as NOT RUN.
 
 --tests FILE is the deterministic check that stands in while there is no
 critic: FILE holds plain Python assertions about the code (the same form as a
-role's python_tests check). They run once, after generation, through the same
-runner.check the benchmark uses. Exit code 1 means the tests failed.
+role's python_tests check). They run once, after generation, in the sandbox.
+Exit code 1 means the tests failed.
 """
 import argparse
 import ast
 import hashlib
 import json
 import re
+import secrets
 import shutil
 import sys
 import textwrap
@@ -393,12 +394,16 @@ def describe_details(d: dict) -> str:
 
 def run_tests(code: str, tests: str) -> dict:
     """Run the user's assertions against code inside the sandbox, as runner.check's python_tests branch does
-    (same 10 s limit and detail strings) but without its runner.extract_code, which would cut the code again."""
-    returncode, _stdout, stderr, timed_out = sandbox.run_python(code + "\n\n" + tests + "\n", timeout_s=10)
+    (same 10 s limit and detail strings) but without its runner.extract_code, which would cut the code again.
+    Unlike there, passing needs a secret line printed after the last test: exit() in the code ends with 0 too."""
+    end = secrets.token_hex(16)
+    returncode, stdout, stderr, timed_out = sandbox.run_python(f"{code}\n\n{tests}\nprint()\nprint({end!r})\n",
+                                                               timeout_s=10)
     if timed_out:
         passed, detail = False, "check timeout (10s)"
     elif returncode == 0:
-        passed, detail = True, "exit 0"
+        passed = end in stdout.split()
+        detail = "exit 0" if passed else "ended before the tests were done"
     else:
         first_err = stderr.strip().splitlines()[-1] if stderr.strip() else ""
         passed, detail = False, f"exit {returncode}: {first_err[:120]}"

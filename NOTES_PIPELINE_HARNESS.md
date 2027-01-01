@@ -84,6 +84,9 @@ Sections, in file order:
 - 62.A llmfit comparison amendment: context 4096 is sent, any Ollama version (2026-12-30)
 - 62.R llmfit comparison result: its points were the same for every model, so speed made the pick (2026-12-30)
 - 63 try_models.py: test models on your own tasks with one file and one command (2026-12-30)
+- 64 The scores ship with the repo, without the replies (2026-12-31)
+- 65 The exit() gap in pipeline.run_tests is closed (2027-01-01)
+- 66 Public on GitHub, tried on Linux and Docker; demo code keeps counting (2027-01-01)
 
 ## 1. Where the roles stand
 
@@ -2534,7 +2537,7 @@ Lighter record: a tool for other people, not a role. It writes nothing to `runs/
 - **What it is.** `python3 try_models.py my_tasks.yaml [--models A B] [--current A] [--go]`. A task is a question with a short answer, or with tests for the code it asks for (`examples/my_tasks.yaml`). It reuses `run_ocr_v1.ask`, `vqa_check`, `pipeline.extract_code`, `sandbox` and `analyze_embedding_v1.decide`. Replies are saved next to the tasks file.
 - **The rule** is the one of the role packs: sign test, Holm 0.05, at least 4 more tasks, a floor of half the tasks. One difference: a proven lead counts at the 90% ceiling too, because the question is which model to use and not whether a benchmark is hard enough. Without `--current` the smallest model is the one to beat.
 - **What it refuses or says beforehand:** tests that pass without any code, answers with nothing to compare, questions too long for the context, more than 5 models unless they are named, and too few tasks to prove a lead (6 clean wins against 1 other model, 8 against 4 or 5). Ollama's cloud models are left out, because they would send the tasks to another computer.
-- **Hole found in the older code check.** `runner.check` and `pipeline.run_tests` count a reply as passed when the program ends with code 0, so a reply that calls `exit()` before the tests passes without being tested. `try_models.py` asks for a secret line printed after the last test. None of the 921 stored coder passes and none of the passed replies of section 62 contains an exit call, so no result changes. The two older checks are not fixed: that is a scoring change and needs the user's decision.
+- **Hole found in the older code check.** `runner.check` and `pipeline.run_tests` count a reply as passed when the program ends with code 0, so a reply that calls `exit()` before the tests passes without being tested. `try_models.py` asks for a secret line printed after the last test. None of the 921 stored coder passes and none of the passed replies of section 62 contains an exit call, so no result changes. The two older checks are not fixed: that is a scoring change and needs the user's decision. (Decided 2027-01-01: fixed in `pipeline.run_tests`, section 65.)
 - **Checked:** `tests/test_try_models.py` (17 tests, a right and a wrong reply for each example task, a full run against a fake Ollama), and by hand without `--go`, also in a fresh clone.
 - **First real run (2026-12-30, commit 1c18839, Ollama 0.40.17, 82 s, no errors).** The 6 example tasks with qwen3.5:9b (the one to beat), gemma4:e4b and phi4:14b: 5 of 6 each, "NO PROVEN DIFFERENCE". All three ran fully on the GPU and none wrote thinking text. All 18 replies were read. One verdict was too kind: gemma4's `parse_size` also accepts "10 MB extra", and the example tests did not try that.
 - **Changed after it:** the example tests now include "10 MB extra" (graded again from the saved replies: gemma4 4 of 6, the others unchanged), and the output names the failed tasks instead of counting them. The time per task includes loading the model on the first question (8 to 9 s here), so with few tasks it looks slower than it is.
@@ -2567,3 +2570,21 @@ Lighter record: a tool for other people, not a role. It writes nothing to `runs/
 - **How it is used.** `recommend.scores_db()` takes `results.db` when it holds a registered run. Otherwise it makes `runs/scores.db` from the SQL file. So a stranger's own first run, which creates a new `results.db`, does not break the report.
 - **Checked:** on this PC the report from the shipped scores is the same as the one from `results.db`, as text and as JSON. Three tests in `tests/test_recommend.py`: the picks match the registry, every registered run is there and no reply is, and the choice between the two files.
 - **Not included:** the llmfit estimates and the runs that no role uses.
+
+## 65 The exit() gap in pipeline.run_tests is closed (2027-01-01)
+
+Lighter record: a scoring change the user approved, no model calls.
+
+- **The gap (found in section 63).** Code that ends the program with code 0 before the tests, for example with `exit()`, counted as passed.
+- **The fix.** `pipeline.run_tests` prints a secret line after the last test, as `try_models.py` does. Without that line the result is a FAIL with the detail "ended before the tests were done". Every other result and detail text stays the same.
+- **No stored result changes.** All 921 stored coder passes were run again with the new check (Windows sandbox). 889 pass against the tests they were scored with. The other 32 are the withdrawn run 20261110T015345Z_901ac3a1, whose role file was never committed; they pass against the committed `roles/coder_hard_v1.yaml`, which has the same 10 task ids. The 200 replies of section 62 give the same counts (36, 35, 35, 35, 25 of 40). Of the 96 finished folders in `C:/Claude/pipeline_tasks` none ends early; 5 fail with an ordinary error.
+- **What it blocks.** `run_bonsai_hard_v3.py`, `run_e19_bonsai_ladder.py` and `run_e21_qwen38_step.py` compare `run_tests` with commit df3567c and now refuse to run. Those comparisons are finished, so the check was not loosened. The bare `--escalate` ladder does not use it and still works.
+- **Left as it is.** `runner.check` has the same gap, because `runner.py` is not edited (the planner_v2 role files pin its commit).
+
+## 66 Public on GitHub, tried on Linux and Docker; demo code keeps counting (2027-01-01)
+
+- **Public copy.** https://github.com/booltian/model-recommender, MIT. It starts with one commit; the README section "What the public copy leaves out" lists what is missing there. Commit ids in these notes belong to the private repo.
+- **Linux (Ubuntu 24.04.1 in WSL, Python 3.12.3, built-in sandbox).** All 43 public test files pass in a fresh clone from GitHub, after two fixes (commit c82a8ce): the README's install step for a system without pip, and three tests that read a file outside the repo. A real run of the README's `--go` command (6 example tasks, 77 s) worked: qwen3.5:9b 6 of 6, gemma4:e4b 5 of 6, TOO EASY, as in the run on Windows. The models ran in the Ollama on Windows.
+- **Docker.** With a Linux PC's normal file permissions, recreated in a Docker volume, the container could not read the code, so every code task would have counted as failed (fixed in 8f822fa, with a test). On Windows, right answers pass, wrong ones fail, and the loop, internet, write and memory limits hold.
+- **Not tested:** another computer, a Mac, Docker installed directly on a Linux PC, Ollama inside Linux.
+- **Demo code below a function.** The code runs as the main program, so an `if __name__ == "__main__":` block runs too, and a broken one fails a right function. Measured without a model: of the 56 code replies of the author's 22 tasks (4 models), 2 have such a block and no result changes without it. Of 11 older failed coder replies that contain `__main__`, 9 still fail without the block and 2 are not valid Python. So the scoring stays as it is, and the README says it.

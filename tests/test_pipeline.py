@@ -33,6 +33,11 @@ def _full(content, tps=50.0, load_ms=10.0, thinking="", done_reason="stop", outp
             "output_tokens": output_tokens, "prompt_tokens": 20, "done_reason": done_reason}
 
 
+def _ran(program, returncode=0, err=""):
+    """What the fake sandbox returns. A program that reaches its end has printed its last line, the secret one."""
+    return returncode, program.split("'")[-2] if returncode == 0 else "", err, False
+
+
 def _run(argv, report=FINAL_REPORT, ask_return=(RAW, 50.0, 10.0), confirm=None, log_dir=None, details=FAKE_DETAILS,
          ask_error=None, full=None):
     """Run pipeline.main with the recommender and Ollama mocked. Returns (exit_code, ask_mock, stdout)."""
@@ -275,10 +280,10 @@ def test_tests_pass_runs_in_sandbox_and_is_logged():
     order = []
     with patch.object(pipeline.sandbox, "preflight", side_effect=lambda c: order.append("preflight") or "fake-box"), \
          patch.object(pipeline.sandbox, "active_label", return_value="fake-box"), \
-         patch.object(pipeline.sandbox, "run_python", return_value=(0, "", "", False)) as box:
+         patch.object(pipeline.sandbox, "run_python", side_effect=lambda p, **k: _ran(p)) as box:
         code, ask, out = _run(["write f", "--go", "--tests", str(_tests_file())], log_dir=log_dir)
     assert code == 0 and ask.call_count == 1 and box.call_count == 1
-    assert box.call_args[0][0] == "def f():\n    return 1\n\n\nassert f() == 1\n\n", repr(box.call_args[0][0])
+    assert box.call_args[0][0].startswith("def f():\n    return 1\n\n\nassert f() == 1\n\n"), repr(box.call_args[0][0])
     assert "tests: PASS  [exit 0]  sandbox: fake-box" in out and "sandbox:     fake-box" in out
     rec = json.loads(next(log_dir.glob("*.json")).read_text(encoding="utf-8"))
     assert rec["check"] == {"passed": True, "detail": "exit 0", "sandbox": "fake-box"}
@@ -366,7 +371,7 @@ def test_log_holds_tests_text_and_sha256():
         log_dir = Path(tempfile.mkdtemp())
         with patch.object(pipeline.sandbox, "preflight", return_value="fake-box"), \
              patch.object(pipeline.sandbox, "active_label", return_value="fake-box"), \
-             patch.object(pipeline.sandbox, "run_python", return_value=(0, "", "", False)):
+             patch.object(pipeline.sandbox, "run_python", side_effect=lambda p, **k: _ran(p)):
             _run(["write f", "--go", "--tests", str(_tests_file(text))], log_dir=log_dir)
         rec = json.loads(next(log_dir.glob("*.json")).read_text(encoding="utf-8"))
         assert rec["tests_text"] == text, repr(rec["tests_text"])
@@ -400,7 +405,7 @@ def _run_check(argv, returncode=0, err=""):
          patch.object(pipeline, "LOG_DIR", log_dir), \
          patch.object(pipeline.sandbox, "preflight", return_value="fake-box"), \
          patch.object(pipeline.sandbox, "active_label", return_value="fake-box"), \
-         patch.object(pipeline.sandbox, "run_python", return_value=(returncode, "", err, False)) as box, \
+         patch.object(pipeline.sandbox, "run_python", side_effect=lambda p, **k: _ran(p, returncode, err)) as box, \
          contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
         code = pipeline.main(argv)
     return code, rep, ask, box, log_dir, out.getvalue()
@@ -410,7 +415,7 @@ def test_check_only_pass_no_model_no_recommender_no_log():
     code, rep, ask, box, log_dir, out = _run_check(["--check", str(_code_file()), "--tests", str(_tests_file())])
     assert code == 0 and rep.call_count == 0 and ask.call_count == 0 and box.call_count == 1
     # the file runs as written: no strip_think, no fence extraction
-    assert box.call_args[0][0] == "def f():\n    return 1\n\n\nassert f() == 1\n\n", repr(box.call_args[0][0])
+    assert box.call_args[0][0].startswith("def f():\n    return 1\n\n\nassert f() == 1\n\n"), repr(box.call_args[0][0])
     assert out.strip() == "tests: PASS  [exit 0]  sandbox: fake-box", out
     assert list(log_dir.iterdir()) == []
     print("PASS  --check: file + tests run in the sandbox once; no model, no recommender, no log; exit 0")
@@ -458,6 +463,20 @@ def test_live_check_only_in_real_sandbox():
     print(f"PASS  LIVE --check {label}: correct file passes (exit 0), wrong file fails (exit 1)")
 
 
+def test_live_code_that_stops_before_the_tests_fails():
+    try:
+        label = pipeline.sandbox.preflight("auto")
+    except pipeline.sandbox.SandboxUnavailable as e:
+        print(f"SKIP  (no sandbox available: {str(e)[:80]})")
+        return
+    for end in ("exit()", "raise SystemExit(0)", "import os; os._exit(0)"):
+        check = pipeline.run_tests(f"def f():\n    return 2\n{end}\n", "assert f() == 1\n")
+        assert (check["passed"], check["detail"]) == (False, "ended before the tests were done"), (end, check)
+    check = pipeline.run_tests("def f():\n    return 1\nprint('no newline', end='')\n", "assert f() == 1\n")
+    assert (check["passed"], check["detail"]) == (True, "exit 0"), check
+    print(f"PASS  LIVE {label}: code that ends the program before the tests fails; code that prints still passes")
+
+
 def _task_dir(task="write f", tests="assert f() == 1\n") -> Path:
     """A task folder inside its own temp parent, so nothing lands next to the system temp dir."""
     d = Path(tempfile.mkdtemp()) / "my_task"
@@ -473,12 +492,13 @@ def _run_dir(argv, codes=(0,), confirm=lambda q: True, ollama_version="0.0-test"
     """_run with a fake sandbox and fake run details; run_python returns the exit codes in order.
 
     Returns (exit, ask, run_python, stdout)."""
-    results = iter([(c, "", "" if c == 0 else "Traceback\nAssertionError\n", False) for c in codes])
+    results = iter(codes)
     details = {**FAKE_DETAILS, "hardware": {**FAKE_DETAILS["hardware"], "ollama_version": ollama_version},
                "model_vram_mb": vram[0], "model_size_mb": vram[1]}
     with patch.object(pipeline.sandbox, "preflight", return_value="fake-box"), \
          patch.object(pipeline.sandbox, "active_label", return_value="fake-box"), \
-         patch.object(pipeline.sandbox, "run_python", side_effect=lambda *a, **k: next(results)) as box:
+         patch.object(pipeline.sandbox, "run_python",
+                      side_effect=lambda p, **k: _ran(p, next(results), "Traceback\nAssertionError\n")) as box:
         code, ask, out = _run(argv, confirm=confirm, details=details, **kw)
     return code, ask, box, out
 
@@ -500,7 +520,7 @@ def test_task_dir_reads_task_and_tests_and_writes_result():
     code, ask, box, out = _run_dir(["--task-dir", str(d), "--go"])
     assert code == 0 and ask.call_count == 1 and box.call_count == 1
     assert ask.call_args[0][1].startswith("write f please"), ask.call_args[0][1]
-    assert box.call_args[0][0].endswith("assert f() == 1\n\n"), repr(box.call_args[0][0])
+    assert "\n\nassert f() == 1\n\n" in box.call_args[0][0], repr(box.call_args[0][0])
     assert f"tests from {d / 'tests.py'}" in out
     assert (d / "result.py").read_text(encoding="utf-8") == "def f():\n    return 1\n"
     print("PASS  --task-dir: task.txt is the prompt, tests.py runs in the sandbox, result.py written")
@@ -1207,6 +1227,7 @@ if __name__ == "__main__":
         test_check_only_fail_exits_1,
         test_check_only_rejects_go_task_file_and_missing_tests,
         test_live_check_only_in_real_sandbox,
+        test_live_code_that_stops_before_the_tests_fails,
         test_log_holds_tests_text_and_sha256,
         test_log_without_tests_has_no_tests_text,
         test_task_dir_reads_task_and_tests_and_writes_result,

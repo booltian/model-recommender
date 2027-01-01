@@ -21,8 +21,8 @@ BETTER: use hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS. It solves 14 of 22 tasks 
 
 - **Ollama**, running, with at least two chat models. `ollama list` shows what you have, `ollama pull qwen3.5:9b` gets
   one more (6.6 GB).
-- **Python 3.11 or newer** (used with 3.11 on Windows 11; tried on Ubuntu 24.04 in WSL without asking a model;
-  not tested on a Mac yet).
+- **Python 3.11 or newer** (used with 3.11 on Windows 11, and with 3.12 on Ubuntu 24.04 in WSL while Ollama ran on
+  Windows; not tested on a Mac yet).
 - **This project**: download or clone it, and open a terminal in its folder.
 - **PyYAML**, the only package it needs:
 
@@ -60,6 +60,9 @@ tasks:
 
 Use tasks you really have, some easy and some hard. **20 tasks is a start, 40 to 60 is good.** The 6 example tasks only
 show the format. The comments at the top of the file explain the rest.
+
+Code from a model runs as a whole, with any example lines it adds below the function. If one of those lines crashes, the
+task counts as failed, even when the function is right.
 
 ### 3. See what would run
 
