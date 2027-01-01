@@ -15,6 +15,8 @@ One real run, with 22 of the author's own tasks (the lines that name the failed 
 BETTER: use hf.co/unsloth/Qwen3.8-27B-GGUF:UD-IQ3_XXS. It solves 14 of 22 tasks and qwen3.5:9b solves 3. A lead like that is unlikely to be luck.
 ```
 
+The code in this project was written with Claude Code, an AI coding tool.
+
 ## Test models on your own tasks
 
 ### 1. Install
